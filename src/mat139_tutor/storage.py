@@ -119,6 +119,11 @@ class StudentStorage:
                 if not isinstance(raw_items, list):
                     raise BundleValidationError("teaching_items.json must contain a JSON list")
                 items = [TeachingItem.model_validate(item) for item in raw_items]
+                if manifest.item_count != len(items):
+                    raise BundleValidationError(
+                        f"Bundle manifest item_count ({manifest.item_count}) does not match "
+                        f"actual teaching_items count ({len(items)})"
+                    )
         except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, ValidationError) as exc:
             raise BundleValidationError(f"Failed to validate teaching bundle: {exc}") from exc
 

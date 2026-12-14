@@ -16,7 +16,7 @@
   },
   {
     "problem_id": "ser_var_01",
-    "title": "Variant: Rational Series with Subtracted Square Root",
+    "title": "Variant: Rational Series with Subtracted Quadratic Term",
     "role": "variant",
     "paired_core_id": "ser_core_01",
     "latex_statement": "Prove whether the series \\sum_{n=3}^{\\infty} \\frac{2n + 5}{n^3 - 2n^2} converges or diverges.",
@@ -82,7 +82,7 @@
     "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n} + \\ln(n+1)} converges or diverges.",
     "answer_type": "diverges",
     "valid_strategies": ["direct_comparison", "limit_comparison"],
-    "reference_proof": "For all n >= 1, \\ln(n+1) <= n and more simply for n >= 1, \\ln(n+1) <= 2\\sqrt{n} (or compare with 1/\\sqrt{n} via LCT: lim (1/(\\sqrt{n}+\\ln(n+1)))/(1/\\sqrt{n}) = lim 1/(1 + \\ln(n+1)/\\sqrt{n}) = 1). Since a_n, b_n > 0 and \\sum 1/\\sqrt{n} diverges (p = 1/2 <= 1), the series diverges.",
+    "reference_proof": "For all n >= 1, a_n = 1/(\\sqrt{n} + \\ln(n+1)) > 0 and b_n = 1/\\sqrt{n} > 0. By L'Hopital's Rule, lim_{n->infty} \\ln(n+1)/\\sqrt{n} = 0, so lim_{n->infty} (a_n / b_n) = lim_{n->infty} 1/(1 + \\ln(n+1)/\\sqrt{n}) = 1 in (0, infty). Since the p-series \\sum 1/\\sqrt{n} diverges (p = 1/2 <= 1), by the Limit Comparison Test the series diverges.",
     "common_misconceptions": [
       "Assuming ln(n+1) grows faster than sqrt(n)",
       "Using an upper bound to argue divergence"

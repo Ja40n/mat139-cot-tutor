@@ -189,11 +189,13 @@ def build_sft_dataset(
     student_samples: list[dict] = []
     correct_samples: list[dict] = []
 
-    # 1. Include genuine student traces first
+    # 1. Include genuine student traces matching the target problem bank
     for trace in traces:
         if len(student_samples) >= target_student_style:
             break
-        prob = bank_by_id.get(trace.problem_id) or bank[0]
+        prob = bank_by_id.get(trace.problem_id)
+        if prob is None:
+            continue
         draft = (trace.draft_text or trace.ocr_transcription or "").strip()
         if draft:
             student_samples.append(

@@ -9,6 +9,17 @@ from openai import OpenAI
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
 _UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
+_LATEX_CONTROL_CMD_RE = re.compile(
+    r"(?<!\\)\\(?=(?:frac|forall|beta|binom|big|rho|right|theta|times|to|tan|neq|nabla|nu)\b)"
+)
+_INVALID_JSON_ESCAPE_RE = re.compile(r'(?<!\\)\\(?!["\\/bfnrtu])')
+
+
+def _repair_unescaped_latex(text: str) -> str:
+    """Double-escape single backslashes before LaTeX commands inside LLM JSON output."""
+    fixed = _LATEX_CONTROL_CMD_RE.sub(r"\\\\", text)
+    fixed = _INVALID_JSON_ESCAPE_RE.sub(r"\\\\", fixed)
+    return fixed
 
 
 def parse_bool_strict(value: object, default: bool = False) -> bool:
@@ -27,21 +38,29 @@ def parse_bool_strict(value: object, default: bool = False) -> bool:
 
 
 def parse_json_payload(raw_text: str) -> dict:
-    """Parse JSON from raw LLM text, stripping Markdown code fences if present."""
+    """Parse JSON from raw LLM text, stripping Markdown fences and repairing unescaped LaTeX."""
     text = (raw_text or "").strip()
     if not text:
         raise ValueError("Empty LLM response")
     match = _FENCE_RE.search(text)
     if match:
         text = match.group(1).strip()
+
+    def _loads_slice(candidate: str) -> object:
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            start = candidate.find("{")
+            end = candidate.rfind("}")
+            if start == -1 or end == -1 or end <= start:
+                raise
+            return json.loads(candidate[start : end + 1])
+
+    repaired = _repair_unescaped_latex(text)
     try:
-        parsed = json.loads(text)
+        parsed = _loads_slice(repaired)
     except json.JSONDecodeError:
-        start = text.find("{")
-        end = text.rfind("}")
-        if start == -1 or end == -1 or end <= start:
-            raise
-        parsed = json.loads(text[start : end + 1])
+        parsed = _loads_slice(text)
     if not isinstance(parsed, dict):
         raise ValueError(f"Expected JSON object, got {type(parsed).__name__}")
     return parsed

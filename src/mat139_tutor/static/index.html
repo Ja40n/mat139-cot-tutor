@@ -251,6 +251,12 @@
     let eraserMode = false;
     let drawing = false;
 
+    function formatProofHtml(raw) {
+      const escaped = escapeHtml(raw);
+      if (escaped.includes("$")) return escaped;
+      return escaped.replace(/(\\(?:sum|int|sqrt|ln|frac|infty|cdot|left|right)[A-Za-z0-9_{}^()\/+-]*)/g, "$$$1$$");
+    }
+
     function escapeHtml(raw) {
       return String(raw ?? "")
         .replace(/&/g, "&amp;")
@@ -659,7 +665,7 @@
             <div class="card">
               <h3>对照组视图（标准参考证明）</h3>
               ${probHtml}
-              <p>${escapeHtml(data.reference_proof)}</p>
+              <p>${formatProofHtml(data.reference_proof)}</p>
             </div>
             ${varHtml}
           `;

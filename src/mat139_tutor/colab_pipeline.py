@@ -132,17 +132,19 @@ def select_preference_pairs(
             )
         )
     elif len(rigorous) >= 2:
-        # All rigorous -> prefer lowest-KL student-aligned path over highest-KL textbook path
-        pairs.append(
-            PreferencePair(
-                problem_id=problem.problem_id,
-                prompt=prompt,
-                chosen=best_cot,
-                rejected=rigorous[-1][1],
-                source="dpo_sampling",
-                kl_score=best_kl,
+        # All rigorous -> prefer lowest-KL student-aligned path over highest-KL distinct path
+        distinct_worse = [cand for _kl, cand in reversed(rigorous[1:]) if cand.strip() != best_cot.strip()]
+        if distinct_worse:
+            pairs.append(
+                PreferencePair(
+                    problem_id=problem.problem_id,
+                    prompt=prompt,
+                    chosen=best_cot,
+                    rejected=distinct_worse[0],
+                    source="dpo_sampling",
+                    kl_score=best_kl,
+                )
             )
-        )
     return pairs
 
 
