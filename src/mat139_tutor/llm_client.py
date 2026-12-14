@@ -226,7 +226,24 @@ class OfflineMockLLMClient:
                 "cloze_expected_concept": "极限比较判别法 (LCT) 且先验证 a_n > 0, b_n > 0",
             }
         if "cloze" in sp:
-            ok = any(k in user_prompt.lower() for k in ("lct", "极限比较", "limit comparison", "ratio", "比值", "integral", "积分", "单调", "正项"))
+            try:
+                student_fill = str(json.loads(user_prompt).get("student_fill", "")).lower()
+            except Exception:  # noqa: BLE001
+                student_fill = user_prompt.lower()
+            ok = any(
+                k in student_fill
+                for k in (
+                    "lct",
+                    "极限比较",
+                    "limit comparison",
+                    "ratio",
+                    "比值",
+                    "integral",
+                    "积分",
+                    "单调",
+                    "正项",
+                )
+            )
             return {
                 "is_correct": ok,
                 "feedback": "回答命中关键转折点！" if ok else "还差一点点：注意不要直接硬放缩，请对照下方补丁再补一次。",

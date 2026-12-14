@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import json
+from typing import Literal
+
+from mat139_tutor.llm_client import LLMClient
+from mat139_tutor.schemas import (
+    IfThenPatch,
+    ProofProblem,
+    StudentProfile,
+    TeachingItem,
+    ThinkingDiffStep,
+)
+
+
+def _normalize_diff_steps(
+    raw_steps: list[dict], student_draft: str, master_cot: str
+) -> list[ThinkingDiffStep]:
+    """Ensure 1 to 2 minimal_edit pivots; convert excess minimal_edit entries to continuation."""
+    steps: list[ThinkingDiffStep] = []
+    minimal_edit_count = 0
+    for idx, entry in enumerate(raw_steps, start=1):
+        if not isinstance(entry, dict):
+            continue
+        kind = str(entry.get("kind", "continuation"))
+        if kind not in ("keep", "minimal_edit", "continuation"):
+            kind = "continuation"
+        if kind == "minimal_edit":
+            minimal_edit_count += 1
+            if minimal_edit_count > 2:
+                kind = "continuation"
+        steps.append(
+            ThinkingDiffStep(
+                step_index=int(entry.get("step_index") or idx),
+                kind=kind,
+                student_segment=str(entry.get("student_segment", "")),
+                master_segment=str(entry.get("master_segment", "")),
+                rationale=str(entry.get("rationale", "")),
+            )
+        )
+
+    if not steps:
+        steps = [
+            ThinkingDiffStep(
+                step_index=1,
+                kind="keep",
+                student_segment=student_draft.strip() or "Initial intuition",
+                master_segment="Retain your initial structural observation.",
+                rationale="Valid opening intuition.",
+            ),
+            ThinkingDiffStep(
+                step_index=2,
+                kind="minimal_edit",
+                student_segment="Stuck point",
+                master_segment=master_cot,
+                rationale="Minimal pivot to complete proof rigorously.",
+            ),
+        ]
+    elif minimal_edit_count == 0:
+        steps[-1].kind = "minimal_edit"
+    return steps
+
+
+def build_teaching_item(
+    problem: ProofProblem,
+    variant_problem: ProofProblem,
+    student_draft: str,
+    master_cot: str,
+    profile: StudentProfile,
+    llm: LLMClient,
+) -> TeachingItem:
+    """Convert a trained minimal-edit master CoT into a complete patch-based TeachingItem."""
+    system_prompt = (
+        "You build a Thinking Diff and If-Then cognitive patch for a UTM MAT139H5 series proof. "
+        "Align the student's draft against the minimal-edit master CoT, highlighting ONLY 1 to 2 "
+        "'minimal_edit' pivots while marking valid intuition as 'keep'. Also provide a two-column "
+        "Think-to-Formal breakdown and a short cloze verification prompt. "
+        'Return JSON: {"thinking_diff": [{"step_index": int, "kind": "keep"|"minimal_edit"|"continuation", '
+        '"student_segment": str, "master_segment": str, "rationale": str}], '
+        '"if_then_patch": {"patch_id": str, "trigger_when": str, "avoid_habit": str, "do_instead": str}, '
+        '"think_column": [str], "formal_column": [str], "cloze_prompt": str, "cloze_expected_concept": str}.'
+    )
+    user_prompt = json.dumps(
+        {
+            "problem": problem.latex_statement,
+            "reference_proof": problem.reference_proof,
+            "student_profile": profile.model_dump(),
+            "student_draft": student_draft,
+            "master_cot": master_cot,
+        },
+        ensure_ascii=False,
+    )
+    raw = llm.complete_json("strong", system_prompt, user_prompt)
+    diff_steps = _normalize_diff_steps(raw.get("thinking_diff", []), student_draft, master_cot)
+
+    raw_patch = raw.get("if_then_patch") or {}
+    patch = IfThenPatch(
+        patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
+        trigger_when=str(raw_patch.get("trigger_when") or f"遇到类似 {problem.title} 的级数题时"),
+        avoid_habit=str(raw_patch.get("avoid_habit") or "直接套用易反转方向的不等式或省略前提"),
+        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并显式验证前提"),
+    )
+    think_col = [str(x) for x in raw.get("think_column", []) if str(x).strip()] or [
+        line for line in master_cot.splitlines() if line.strip()
+    ]
+    formal_col = [str(x) for x in raw.get("formal_column", []) if str(x).strip()] or [
+        problem.reference_proof
+    ]
+    return TeachingItem(
+        item_id=f"item_{problem.problem_id}",
+        problem_id=problem.problem_id,
+        variant_problem_id=variant_problem.problem_id,
+        student_draft=student_draft,
+        master_cot=master_cot,
+        thinking_diff=diff_steps,
+        if_then_patch=patch,
+        think_column=think_col,
+        formal_column=formal_col,
+        formal_proof=problem.reference_proof,
+        cloze_prompt=str(raw.get("cloze_prompt") or "请用你自己的话补全刚才最关键的那一步转折："),
+        cloze_expected_concept=str(
+            raw.get("cloze_expected_concept") or ", ".join(problem.valid_strategies)
+        ),
+    )
+
+
+def render_teaching_view(
+    item: TeachingItem, mode: Literal["treatment", "control"] = "treatment"
+) -> dict:
+    """Render either treatment (Thinking Diff + Patch + Two-Column) or strict control view."""
+    if mode == "control":
+        return {
+            "mode": "control",
+            "item_id": item.item_id,
+            "problem_id": item.problem_id,
+            "variant_problem_id": item.variant_problem_id,
+            "reference_proof": item.formal_proof,
+        }
+
+    return {
+        "mode": "treatment",
+        "item_id": item.item_id,
+        "problem_id": item.problem_id,
+        "variant_problem_id": item.variant_problem_id,
+        "student_draft": item.student_draft,
+        "thinking_diff": [step.model_dump() for step in item.thinking_diff],
+        "if_then_patch": item.if_then_patch.model_dump(),
+        "think_column": list(item.think_column),
+        "formal_column": list(item.formal_column),
+        "cloze_prompt": item.cloze_prompt,
+        "kl_score": item.kl_score,
+    }
+
+
+def evaluate_cloze_and_hint(
+    item: TeachingItem, student_fill: str, llm: LLMClient
+) -> dict:
+    """Evaluate student cloze/variant attempt; on slip-back return If-Then patch without spoiling proof."""
+    cleaned = (student_fill or "").strip()
+    if not cleaned:
+        return {
+            "is_correct": False,
+            "feedback": "先试着用自己的话写一两句关键转折，再提交检查。",
+            "patch_hint": item.if_then_patch.model_dump(),
+        }
+
+    system_prompt = (
+        "You grade a student's cloze fill-in for a UTM MAT139H5 series proof pivot. "
+        "Do NOT reveal the full formal proof if incorrect; give a brief encouraging hint. "
+        'Return JSON: {"is_correct": bool, "feedback": str}.'
+    )
+    user_prompt = json.dumps(
+        {
+            "cloze_prompt": item.cloze_prompt,
+            "expected_concept": item.cloze_expected_concept,
+            "student_fill": cleaned,
+        },
+        ensure_ascii=False,
+    )
+    raw = llm.complete_json("fast", system_prompt, user_prompt)
+    is_correct = bool(raw.get("is_correct", False))
+    feedback = str(raw.get("feedback", "")).strip()
+    if not feedback:
+        feedback = "关键转折准确！" if is_correct else "思路还差一步转折，请看下方补丁提示再试一次。"
+
+    result: dict = {
+        "is_correct": is_correct,
+        "feedback": feedback,
+    }
+    if not is_correct:
+        result["patch_hint"] = item.if_then_patch.model_dump()
+    return result
