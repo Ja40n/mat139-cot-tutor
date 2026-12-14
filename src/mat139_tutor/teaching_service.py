@@ -206,3 +206,50 @@ def evaluate_cloze_and_hint(
     if not is_correct:
         result["patch_hint"] = item.if_then_patch.model_dump()
     return result
+
+
+def evaluate_variant_submission(
+    variant_problem: ProofProblem,
+    item: TeachingItem,
+    student_proof: str,
+    mode: Literal["treatment", "control"],
+    llm: LLMClient,
+) -> dict:
+    """Strictly verify a student's independent proof attempt on the paired variant problem."""
+    from mat139_tutor.judge_and_augment import evaluate_proof_two_stage
+
+    cleaned = (student_proof or "").strip()
+    if not cleaned:
+        resp: dict = {
+            "is_rigorous": False,
+            "first_error_step": 1,
+            "feedback": "请先尝试写出你的完整证明步骤，再提交检查。",
+        }
+        if mode == "treatment":
+            resp["patch_hint"] = item.if_then_patch.model_dump()
+        return resp
+
+    judge = evaluate_proof_two_stage(variant_problem, cleaned, student_draft="", llm=llm)
+    if judge.is_rigorous:
+        return {
+            "is_rigorous": True,
+            "first_error_step": None,
+            "feedback": "太棒了！你在变体迁移题上写出了严谨的证明，说明真正掌握了这一类题的思路。",
+        }
+
+    step_msg = f"（第 {judge.first_error_step} 步附近）" if judge.first_error_step else ""
+    reason = judge.error_reason or "推导中存在逻辑缺口或遗漏判别法前提"
+    # Never spoil variant_problem.reference_proof inside feedback
+    safe_reason = reason.replace(variant_problem.reference_proof, "[已隐藏参考证明]")
+    if mode == "treatment":
+        return {
+            "is_rigorous": False,
+            "first_error_step": judge.first_error_step,
+            "feedback": f"还差一步严谨完善{step_msg}：{safe_reason}。先按下方补丁再改一下，不直接给答案。",
+            "patch_hint": item.if_then_patch.model_dump(),
+        }
+    return {
+        "is_rigorous": False,
+        "first_error_step": judge.first_error_step,
+        "feedback": f"证明尚未完全严谨{step_msg}：{safe_reason}。请重新核对判别法前提与推导方向。",
+    }

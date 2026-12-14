@@ -8,12 +8,14 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from mat139_tutor.schemas import (
+    AlignmentRating,
     AuditDecision,
     RawTrace,
     StudentBundleManifest,
     StudentProfile,
     TeachingBundleManifest,
     TeachingItem,
+    VariantSubmission,
 )
 
 _STUDENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -169,3 +171,56 @@ class StudentStorage:
             return {}
         raw = json.loads(target.read_text(encoding="utf-8"))
         return {k: AuditDecision.model_validate(v) for k, v in raw.items()}
+
+    def list_students(self) -> list[str]:
+        if not self.students_root.exists():
+            return []
+        return sorted(
+            p.name
+            for p in self.students_root.iterdir()
+            if p.is_dir() and _STUDENT_ID_RE.match(p.name)
+        )
+
+    def save_variant_submission(self, student_id: str, submission: VariantSubmission) -> Path:
+        if submission.student_id != student_id:
+            raise ValueError(
+                f"Submission student_id {submission.student_id!r} does not match {student_id!r}"
+            )
+        if not _STUDENT_ID_RE.match(submission.submission_id):
+            raise ValueError(f"Invalid submission_id: {submission.submission_id!r}")
+        target_dir = self._student_dir(student_id) / "variant_submissions"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / f"{submission.submission_id}.json"
+        target.write_text(submission.model_dump_json(indent=2), encoding="utf-8")
+        return target
+
+    def list_variant_submissions(self, student_id: str) -> list[VariantSubmission]:
+        target_dir = self._student_dir(student_id) / "variant_submissions"
+        if not target_dir.exists():
+            return []
+        return [
+            VariantSubmission.model_validate_json(path.read_text(encoding="utf-8"))
+            for path in sorted(target_dir.glob("*.json"))
+        ]
+
+    def save_alignment_rating(self, student_id: str, rating: AlignmentRating) -> Path:
+        if rating.student_id != student_id:
+            raise ValueError(
+                f"Rating student_id {rating.student_id!r} does not match {student_id!r}"
+            )
+        ratings = self.list_alignment_ratings(student_id)
+        updated = [r for r in ratings if not (r.item_id == rating.item_id and r.mode == rating.mode)]
+        updated.append(rating)
+        target = self._student_dir(student_id) / "alignment_ratings.json"
+        target.write_text(
+            json.dumps([r.model_dump() for r in updated], ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return target
+
+    def list_alignment_ratings(self, student_id: str) -> list[AlignmentRating]:
+        target = self._student_dir(student_id) / "alignment_ratings.json"
+        if not target.exists():
+            return []
+        raw = json.loads(target.read_text(encoding="utf-8"))
+        return [AlignmentRating.model_validate(item) for item in raw]

@@ -27,6 +27,7 @@ class TraceEvent(BaseModel):
     timestamp_ms: int = Field(ge=0)
     kind: Literal["input", "pause", "delete", "revisit_prompt", "canvas_erase"]
     payload: str = ""
+    snapshot_b64: str | None = None
 
 
 class CuedRecallQA(BaseModel):
@@ -135,3 +136,28 @@ class TeachingBundleManifest(BaseModel):
     base_model_id: str = ""
     final_beta: float | None = None
     created_at: str = Field(default_factory=_utc_now_iso)
+
+
+class VariantSubmission(BaseModel):
+    submission_id: str
+    student_id: str
+    item_id: str
+    variant_problem_id: str
+    mode: Literal["treatment", "control"]
+    student_proof: str
+    is_rigorous: bool
+    first_error_step: int | None = None
+    feedback: str = ""
+    used_patch_hint: bool = False
+    time_spent_sec: int | None = Field(default=None, ge=0)
+    submitted_at: str = Field(default_factory=_utc_now_iso)
+
+
+class AlignmentRating(BaseModel):
+    student_id: str
+    item_id: str
+    mode: Literal["treatment", "control"]
+    feels_like_my_thinking: int = Field(ge=1, le=5)
+    clarity_score: int = Field(ge=1, le=5)
+    comment: str = ""
+    rated_at: str = Field(default_factory=_utc_now_iso)
