@@ -9,9 +9,15 @@ from openai import OpenAI
 
 _FENCE_ALL_RE = re.compile(r"```([a-zA-Z0-9_-]*)\s*(.*?)\s*```", re.DOTALL)
 _UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
-# Double-escape single backslashes before LaTeX commands starting with JSON control letters (b,f,n,r,t)
+# Double-escape single backslashes before explicit LaTeX commands starting with JSON control letters (b,f,n,r,t)
 _LATEX_CONTROL_CMD_RE = re.compile(
-    r"(?<!\\)\\(?=(?:[bfnrt][A-Za-z]{2,}|to\b|nu\b|bf\b|rm\b|not(?=[^A-Za-z])))"
+    r"(?<!\\)\\(?=(?:"
+    r"bar|begin|beta|bf|big|Big|bigg|Bigg|binom|bmod|bot|boxed|bullet|"
+    r"fbox|flat|forall|frac|"
+    r"nabla|natural|neg|neq|newline|ni|nu|"
+    r"rangle|rceil|rfloor|rho|right|rightarrow|Rightarrow|rm|root|"
+    r"tan|tau|text|textbf|textit|textrm|tfrac|theta|Theta|tilde|times|to|top|triangle"
+    r")\b|not(?=[^A-Za-z]))"
 )
 _INVALID_JSON_ESCAPE_RE = re.compile(r'(?<!\\)\\(?!["\\/bfnrtu])')
 
@@ -197,8 +203,10 @@ class OpenAICompatLLMClient:
 
 def _detect_mock_strategy(user_prompt: str) -> str:
     low = user_prompt.lower()
-    if "\\sin(n)" in low or "\\cos^2(n)" in low or "direct comparison test" in low and "limit comparison" not in low:
-        return "dct"
+    if "\\sin(n)" in low or "\\cos^2(n)" in low:
+        return "dct_oscillation"
+    if "\\sqrt{n^2 - 1}" in low or ("direct comparison" in low and "diverges" in low and "limit comparison" not in low):
+        return "dct_lower_bound"
     if "(-1)" in low or "alternating series" in low:
         return "ast"
     if "n!" in low or "ratio test" in low:
@@ -303,10 +311,15 @@ class OfflineMockLLMClient:
         if "minimal-edit repair" in sp:
             strat = _detect_mock_strategy(user_prompt)
             repairs = {
-                "dct": (
+                "dct_oscillation": (
                     "Step 1 (保留原直觉): 你注意到了分母类似 $p$-级数。\n"
                     "Step 2 (最小改动): 分子含震荡项（如 $\\sin n$ 或 $\\cos^2 n$），极限不存在不能用 LCT；改用直接比较判别法 (DCT)，先写非负性与上界不等式 $0 < a_n \\le c/n^p$。\n"
                     "Step 3: 由收敛的 $p$-级数与 DCT 得出原级数收敛。"
+                ),
+                "dct_lower_bound": (
+                    "Step 1 (保留原直觉): 你看出了通项在 $n$ 很大时表现像调和级数 $1/n$。\n"
+                    "Step 2 (最小改动): 证明发散时要用直接比较判别法 (DCT) 构造下界（大夹小）：对 $n \\ge 2$，由 $0 < \\sqrt{n^2-1} < n$ 得 $a_n > 1/n > 0$。\n"
+                    "Step 3: 由调和级数 $\\sum 1/n$ 发散与 DCT 得出原级数发散。"
                 ),
                 "ratio": (
                     "Step 1 (保留原直觉): 看到阶乘/指数增长竞争。\n"
@@ -349,7 +362,7 @@ class OfflineMockLLMClient:
         if "thinking diff" in sp:
             strat = _detect_mock_strategy(user_prompt)
             templates = {
-                "dct": {
+                "dct_oscillation": {
                     "patch_id": "patch_dct_oscillation",
                     "trigger_when": "分子出现 $\\sin n$ 或 $\\cos^2 n$ 等有界震荡项时",
                     "avoid_habit": "套用极限比较判别法（极限不存在会失效）",
@@ -359,6 +372,17 @@ class OfflineMockLLMClient:
                     "rationale": "震荡项极限不存在，必须靠有界上下界走 DCT",
                     "cloze": "遇到含 $\\sin n$ 的正项级数时，为什么不能用 LCT，应该改用什么判别法？",
                     "concept": "直接比较判别法 (DCT) 与正项有界放缩",
+                },
+                "dct_lower_bound": {
+                    "patch_id": "patch_dct_lower_bound",
+                    "trigger_when": "正项级数疑似像调和级数 $1/n$ 或发散 $p$-级数一样发散，且分母变小使通项更大时",
+                    "avoid_habit": "找上界或只口头写“分母像 $n$ 所以发散”",
+                    "do_instead": "改用直接比较判别法 (DCT) 证发散：写出明确下界 $a_n > 1/n > 0$ 并引用调和级数发散",
+                    "student_seg": "只凭直觉写分母约等于 $n$，或写错比较不等号方向",
+                    "master_seg": "利用 $0 < \\sqrt{n^2-1} < n$ 严格推出下界 $a_n > 1/n > 0$，由 DCT 证发散",
+                    "rationale": "证发散必须比一个发散级数更大（下界），且要写清正项前提",
+                    "cloze": "用直接比较判别法 (DCT) 证明正项级数发散时，不等号方向应该构造上界还是下界？",
+                    "concept": "直接比较判别法 (DCT) 构造下界 a_n >= b_n > 0 证发散",
                 },
                 "ratio": {
                     "patch_id": "patch_ratio_factorial",

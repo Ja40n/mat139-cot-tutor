@@ -261,3 +261,56 @@ def test_persistent_student_group_config_and_ui_fixes(tmp_path: Path):
     assert "student_view" in html
     # P1-9: Tab 2 uses div.cot-box instead of <pre> so KaTeX renders
     assert "cot-box" in html
+
+
+# --- v0.1.2 Retest Regressions (#1, #2, #3) ---
+def test_parse_json_payload_preserves_multiline_english_newlines_with_latex():
+    raw = r'{"master_cot": "Step 1: Check positivity.\nStep 2: Apply LCT.\nTherefore $\\frac{1}{n^2}$ converges."}'
+    parsed = parse_json_payload(raw)
+    assert "\nStep 2:" in parsed["master_cot"]
+    assert "\nTherefore" in parsed["master_cot"]
+    assert "\\frac{1}{n^2}" in parsed["master_cot"]
+
+
+def test_retry_time_sums_delta_attempts_until_first_pass(tmp_path: Path):
+    store = StudentStorage(tmp_path)
+    store.save_variant_submission(
+        "s1",
+        VariantSubmission(
+            submission_id="sub_1",
+            student_id="s1",
+            item_id="item_ser_core_01",
+            variant_problem_id="ser_var_01",
+            mode="treatment",
+            student_proof="fail",
+            is_rigorous=False,
+            time_spent_sec=45,
+            submitted_at="2026-12-14T04:00:00+00:00",
+        ),
+    )
+    store.save_variant_submission(
+        "s1",
+        VariantSubmission(
+            submission_id="sub_2",
+            student_id="s1",
+            item_id="item_ser_core_01",
+            variant_problem_id="ser_var_01",
+            mode="treatment",
+            student_proof="pass",
+            is_rigorous=True,
+            time_spent_sec=10,
+            submitted_at="2026-12-14T04:00:10+00:00",
+        ),
+    )
+    m = compute_experiment_metrics(store)
+    assert m["transfer"]["treatment"]["avg_time_sec"] == 55.0
+
+
+def test_offline_mock_does_not_assign_sin_oscillation_patch_to_ser_core_03(tmp_path: Path):
+    client = TestClient(create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient()))
+    client.post("/api/students/s1/dry-run-generate?max_problems=4")
+    view = client.get("/api/students/s1/teaching/item_ser_core_03?mode=treatment").json()
+    assert view["if_then_patch"]["patch_id"] != "patch_dct_oscillation"
+    assert "sin" not in view["if_then_patch"]["trigger_when"].lower()
+    assert "发散" in view["if_then_patch"]["do_instead"]
+

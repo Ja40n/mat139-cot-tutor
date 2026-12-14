@@ -43,10 +43,16 @@ def _summarize_group(group_subs: list) -> dict:
         first_rigorous = next((a for a in attempts if a.is_rigorous), None)
         if first_rigorous is not None:
             eventual_passes += 1
-            if first_rigorous.time_spent_sec is not None:
-                canonical_times.append(first_rigorous.time_spent_sec)
-        elif attempts[0].time_spent_sec is not None:
-            canonical_times.append(attempts[0].time_spent_sec)
+            pass_idx = attempts.index(first_rigorous)
+            times_until_pass = [
+                a.time_spent_sec for a in attempts[: pass_idx + 1] if a.time_spent_sec is not None
+            ]
+            if times_until_pass:
+                canonical_times.append(sum(times_until_pass))
+        else:
+            all_times = [a.time_spent_sec for a in attempts if a.time_spent_sec is not None]
+            if all_times:
+                canonical_times.append(sum(all_times))
 
     first_rate = round(first_passes / unique_count, 4) if unique_count else None
     eventual_rate = round(eventual_passes / unique_count, 4) if unique_count else None
