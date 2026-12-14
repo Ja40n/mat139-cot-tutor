@@ -2,14 +2,26 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
+from mat139_tutor.analytics import (
+    compute_experiment_metrics,
+    export_experiment_csv,
+    export_experiment_markdown,
+)
+from mat139_tutor.byo_chat import (
+    build_byo_profile_prompt,
+    build_byo_teaching_prompt,
+    import_byo_profile_json,
+    import_byo_teaching_json,
+)
 from mat139_tutor.capture_service import (
     distill_student_profile,
     extract_hotspots,
@@ -20,17 +32,22 @@ from mat139_tutor.capture_service import (
 from mat139_tutor.colab_pipeline import run_colab_pipeline_dry_run
 from mat139_tutor.llm_client import LLMClient, OfflineMockLLMClient, OpenAICompatLLMClient
 from mat139_tutor.schemas import (
+    AlignmentRating,
     AuditDecision,
     CuedRecallQA,
     MicroProbeQA,
     ProofProblem,
     RawTrace,
+    StudentProfile,
     TraceEvent,
+    VariantSubmission,
 )
 from mat139_tutor.storage import BundleValidationError, StudentStorage
 from mat139_tutor.teaching_service import (
+    build_patchbook,
     build_teaching_item,
     evaluate_cloze_and_hint,
+    evaluate_variant_submission,
     render_teaching_view,
 )
 
@@ -69,6 +86,33 @@ class ClozeSubmitRequest(BaseModel):
     student_fill: str
 
 
+class VariantSubmitRequest(BaseModel):
+    mode: Literal["treatment", "control"] = "treatment"
+    student_proof: str
+    used_patch_hint: bool = False
+    time_spent_sec: int | None = Field(default=None, ge=0)
+
+
+class RatingSubmitRequest(BaseModel):
+    mode: Literal["treatment", "control"] = "treatment"
+    feels_like_my_thinking: int = Field(ge=1, le=5)
+    clarity_score: int = Field(ge=1, le=5)
+    comment: str = ""
+
+
+class ByoImportProfileRequest(BaseModel):
+    raw_json: str
+
+
+class ByoTeachingPromptRequest(BaseModel):
+    problem_id: str
+
+
+class ByoImportTeachingRequest(BaseModel):
+    problem_id: str
+    raw_json: str
+
+
 def create_app(
     data_dir: Path | None = None,
     bank_path: Path | None = None,
@@ -84,6 +128,9 @@ def create_app(
         for item in json.loads(resolved_bank_path.read_text(encoding="utf-8"))
     ]
     bank_by_id = {p.problem_id: p for p in bank}
+    variant_by_core = {
+        p.paired_core_id: p for p in bank if p.role == "variant" and p.paired_core_id
+    }
 
     if llm is not None:
         active_llm: LLMClient = llm
@@ -108,6 +155,7 @@ def create_app(
         return {
             "api_mode": api_mode,
             "problem_count": len(bank),
+            "core_count": sum(1 for p in bank if p.role == "core"),
             "unit": "UTM MAT139H5 Infinite Series Convergence & Divergence Proofs",
         }
 
@@ -121,6 +169,19 @@ def create_app(
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
         return transcribe_scratchpad_image(problem, req.image_data_url, active_llm)
+
+    @app.get("/api/students/{student_id}/traces/summary")
+    def get_trace_summary(student_id: str) -> dict:
+        try:
+            traces = store.list_traces(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        completed_ids = sorted({t.problem_id for t in traces})
+        return {
+            "student_id": student_id,
+            "trace_count": len(traces),
+            "completed_problem_ids": completed_ids,
+        }
 
     @app.post("/api/students/{student_id}/traces")
     def submit_trace(student_id: str, req: SubmitTraceRequest) -> dict:
@@ -234,6 +295,72 @@ def create_app(
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {"imported_count": len(items), "student_id": student_id}
 
+    # --- BYO-Chat Zero-API Bridge Endpoints ---
+    @app.post("/api/students/{student_id}/byo/profile-prompt")
+    def byo_profile_prompt(student_id: str) -> dict:
+        try:
+            traces = store.list_traces(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"prompt": build_byo_profile_prompt(student_id, traces), "trace_count": len(traces)}
+
+    @app.post("/api/students/{student_id}/byo/import-profile")
+    def byo_import_profile(student_id: str, req: ByoImportProfileRequest) -> dict:
+        try:
+            traces = store.list_traces(student_id)
+            profile = import_byo_profile_json(student_id, req.raw_json, sample_count=len(traces))
+            store.save_profile(student_id, profile)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=400, detail=f"画像 JSON 解析失败: {exc}") from exc
+        return profile.model_dump()
+
+    @app.post("/api/students/{student_id}/byo/teaching-prompt")
+    def byo_teaching_prompt(student_id: str, req: ByoTeachingPromptRequest) -> dict:
+        problem = bank_by_id.get(req.problem_id)
+        if problem is None:
+            raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
+        variant = variant_by_core.get(problem.problem_id, problem)
+        try:
+            traces = store.list_traces(student_id)
+            profile = store.load_profile(student_id) or StudentProfile(
+                student_id=student_id, sample_count=len(traces)
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        matching_trace = next((t for t in reversed(traces) if t.problem_id == problem.problem_id), None)
+        draft = (
+            "\n".join(
+                p
+                for p in [
+                    matching_trace.draft_text.strip(),
+                    (matching_trace.ocr_transcription or "").strip(),
+                ]
+                if p
+            )
+            if matching_trace
+            else ""
+        )
+        return {"prompt": build_byo_teaching_prompt(problem, variant, draft, profile)}
+
+    @app.post("/api/students/{student_id}/byo/import-teaching")
+    def byo_import_teaching(student_id: str, req: ByoImportTeachingRequest) -> dict:
+        problem = bank_by_id.get(req.problem_id)
+        if problem is None:
+            raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
+        variant = variant_by_core.get(problem.problem_id, problem)
+        try:
+            traces = store.list_traces(student_id)
+            matching_trace = next(
+                (t for t in reversed(traces) if t.problem_id == problem.problem_id), None
+            )
+            draft = matching_trace.draft_text if matching_trace else ""
+            item = import_byo_teaching_json(req.raw_json, problem, variant, draft)
+            store.upsert_teaching_item(student_id, item)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=400, detail=f"教学 JSON 解析失败: {exc}") from exc
+        return {"saved": True, "item_id": item.item_id}
+
+    # --- Audit Endpoints ---
     @app.get("/api/students/{student_id}/audit")
     def list_audit_items(student_id: str) -> list[dict]:
         try:
@@ -267,6 +394,7 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return decision.model_dump()
 
+    # --- Teaching, Variant Transfer, Rating & Patchbook Endpoints ---
     @app.get("/api/students/{student_id}/teaching-items")
     def list_teaching_item_summaries(student_id: str) -> list[dict]:
         """Lightweight summary list for Tab 3 so control mode never fetches audit/diff payloads."""
@@ -310,7 +438,6 @@ def create_app(
             }
         if item.variant_problem_id in bank_by_id:
             var_prob = bank_by_id[item.variant_problem_id]
-            # Strip reference_proof / valid_strategies / answer_type so transfer test is never spoiled
             payload["variant_problem"] = {
                 "problem_id": var_prob.problem_id,
                 "title": var_prob.title,
@@ -328,6 +455,86 @@ def create_app(
         if item is None:
             raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
         return evaluate_cloze_and_hint(item, req.student_fill, active_llm)
+
+    @app.post("/api/students/{student_id}/teaching/{item_id}/variant-submit")
+    def submit_variant_proof(student_id: str, item_id: str, req: VariantSubmitRequest) -> dict:
+        try:
+            items = store.list_teaching_items(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        item = next((i for i in items if i.item_id == item_id), None)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
+        var_prob = bank_by_id.get(item.variant_problem_id) or bank_by_id.get(item.problem_id)
+        if var_prob is None:
+            raise HTTPException(status_code=404, detail="Variant problem not found")
+
+        result = evaluate_variant_submission(
+            var_prob, item, req.student_proof, mode=req.mode, llm=active_llm
+        )
+        sub_id = f"sub_{item_id}_{int(time.time() * 1000)}"
+        submission = VariantSubmission(
+            submission_id=sub_id,
+            student_id=student_id,
+            item_id=item_id,
+            variant_problem_id=var_prob.problem_id,
+            mode=req.mode,
+            student_proof=req.student_proof,
+            is_rigorous=bool(result["is_rigorous"]),
+            first_error_step=result.get("first_error_step"),
+            feedback=str(result.get("feedback", "")),
+            used_patch_hint=req.used_patch_hint,
+            time_spent_sec=req.time_spent_sec,
+        )
+        store.save_variant_submission(student_id, submission)
+        return {**result, "submission_id": sub_id}
+
+    @app.post("/api/students/{student_id}/teaching/{item_id}/rate")
+    def submit_rating(student_id: str, item_id: str, req: RatingSubmitRequest) -> dict:
+        rating = AlignmentRating(
+            student_id=student_id,
+            item_id=item_id,
+            mode=req.mode,
+            feels_like_my_thinking=req.feels_like_my_thinking,
+            clarity_score=req.clarity_score,
+            comment=req.comment,
+        )
+        try:
+            store.save_alignment_rating(student_id, rating)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return rating.model_dump()
+
+    @app.get("/api/students/{student_id}/patchbook")
+    def get_patchbook(student_id: str) -> list[dict]:
+        try:
+            items = store.list_teaching_items(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return build_patchbook(items)
+
+    # --- Experiment Analytics & Export Endpoints ---
+    @app.get("/api/analytics/metrics")
+    def get_analytics_metrics() -> dict:
+        return compute_experiment_metrics(store)
+
+    @app.get("/api/analytics/export.csv")
+    def download_analytics_csv() -> Response:
+        csv_text = export_experiment_csv(store)
+        return Response(
+            content=csv_text.encode("utf-8-sig"),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="mat139_experiment_data.csv"'},
+        )
+
+    @app.get("/api/analytics/export.md", response_class=PlainTextResponse)
+    def download_analytics_md() -> Response:
+        md_text = export_experiment_markdown(store)
+        return Response(
+            content=md_text.encode("utf-8"),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="mat139_experiment_report.md"'},
+        )
 
     return app
 

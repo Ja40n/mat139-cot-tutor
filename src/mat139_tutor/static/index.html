@@ -3,159 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UTM MAT139H5 个性化思维蒸馏实验台</title>
+  <title>UTM MAT139H5 · 数学证明思维蒸馏实验台</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --ink: #16202a;
-      --muted: #5a6675;
-      --accent: #1d4ed8;
+      --paper: #f8f9fb;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --rule: #d8dee9;
+      --utm-blue: #002a5c;
+      --utm-blue-hover: #1e4e8c;
+      --keep-ink: #0d7a5f;
       --keep-bg: #ecfdf5;
-      --keep-border: #10b981;
+      --edit-ink: #b45309;
       --edit-bg: #fffbeb;
-      --edit-border: #f59e0b;
-      --border: #dfe4ea;
+      --alert-ink: #b91c1c;
+      --alert-bg: #fef2f2;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--paper);
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.65;
     }
     header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      background: var(--utm-blue);
+      color: #ffffff;
+      padding: 16px 28px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
-    .brand { font-weight: 700; font-size: 18px; }
+    .brand-group { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: #cbd5e1; }
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
       font-size: 12px;
-      background: #e0ecff;
-      color: var(--accent);
-      margin-left: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      margin-left: 10px;
+      vertical-align: middle;
     }
-    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     input[type="text"], select, textarea {
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
       padding: 8px 10px;
       font-size: 14px;
       font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--utm-blue-hover);
+    }
+    header input[type="text"] {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: transparent;
     }
     button {
-      background: var(--accent);
-      color: #fff;
+      background: var(--utm-blue);
+      color: #ffffff;
       border: none;
-      border-radius: 8px;
+      border-radius: 6px;
       padding: 8px 14px;
-      font-size: 14px;
+      font-size: 13.5px;
+      font-weight: 500;
       cursor: pointer;
     }
-    button.secondary { background: #e8edf3; color: var(--ink); }
-    button.good { background: #059669; }
-    button.warn { background: #d97706; }
-    button.danger { background: #dc2626; }
+    button:hover { background: var(--utm-blue-hover); }
+    button.secondary { background: #e5e9f0; color: var(--ink); }
+    button.secondary:hover { background: #d8dee9; }
+    button.header-ghost { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    button.header-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    button.good { background: var(--keep-ink); }
+    button.good:hover { background: #065f46; }
+    button.warn { background: var(--edit-ink); }
+    button.danger { background: var(--alert-ink); }
     nav.tabs {
       display: flex;
-      gap: 8px;
-      padding: 12px 24px 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--card);
+      gap: 4px;
+      padding: 0 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
+      overflow-x: auto;
     }
     nav.tabs button {
       background: transparent;
       color: var(--muted);
-      border-radius: 8px 8px 0 0;
-      border-bottom: 2px solid transparent;
-      padding: 10px 16px;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      padding: 13px 16px;
+      white-space: nowrap;
     }
+    nav.tabs button:hover { color: var(--ink); background: transparent; }
     nav.tabs button.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+      color: var(--utm-blue);
+      border-bottom-color: var(--utm-blue);
       font-weight: 600;
     }
-    main { max-width: 1120px; margin: 20px auto; padding: 0 20px 60px; }
+    main { max-width: 1180px; margin: 22px auto; padding: 0 22px 72px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px 22px;
       margin-bottom: 16px;
     }
+    .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
+    .card h4 { margin: 0 0 8px; font-size: 14.5px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
-    .math-box {
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .math-hero {
+      background: #f4f6fa;
+      border-left: 4px solid var(--utm-blue);
+      padding: 16px 18px;
+      font-size: 17px;
+      margin: 10px 0 0;
+      border-radius: 0 6px 6px 0;
+      overflow-x: auto;
+    }
+    .preview-box {
       background: #f9fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 14px;
-      font-size: 16px;
-      margin: 10px 0;
+      border: 1px dashed var(--rule);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      min-height: 46px;
+      font-size: 14.5px;
     }
     canvas#scratchpad {
       width: 100%;
-      height: 240px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+      height: 280px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: #ffffff;
       touch-action: none;
       cursor: crosshair;
+      display: block;
     }
     .diff-step {
-      border-left: 4px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 6px;
+      border-left: 4px solid var(--rule);
+      padding: 12px 15px;
+      border-radius: 0 6px 6px 0;
       margin-bottom: 10px;
-      background: #fafafa;
+      background: #f9fafb;
     }
-    .diff-step.keep { background: var(--keep-bg); border-left-color: var(--keep-border); }
-    .diff-step.minimal_edit { background: var(--edit-bg); border-left-color: var(--edit-border); }
-    .patch-box {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      border-radius: 10px;
-      padding: 14px;
+    .diff-step.keep { background: var(--keep-bg); border-left-color: var(--keep-ink); }
+    .diff-step.minimal_edit { background: var(--edit-bg); border-left-color: var(--edit-ink); }
+    .patch-card {
+      background: #f0f5fb;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--utm-blue);
+      border-radius: 6px;
+      padding: 14px 16px;
       margin: 12px 0;
     }
+    .metric-tile {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 14px 16px;
+      background: #fafbfd;
+    }
+    .metric-label { font-size: 12.5px; color: var(--muted); }
+    .metric-value { font-size: 24px; font-weight: 700; color: var(--utm-blue); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--rule); padding: 9px 10px; text-align: left; }
+    th { background: #f4f6fa; font-weight: 600; }
     .muted { color: var(--muted); font-size: 13px; }
-    .status-line { font-size: 13px; color: #0f766e; margin-top: 8px; }
-    .error-line { font-size: 13px; color: #dc2626; margin-top: 8px; }
+    .status-line { font-size: 13.5px; color: var(--keep-ink); margin-top: 8px; }
+    .error-line { font-size: 13.5px; color: var(--alert-ink); margin-top: 8px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e5e9f0;
+      color: var(--ink);
+    }
+    @media print {
+      header, nav.tabs, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .card { border: 1px solid #cccccc; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <span class="brand">UTM MAT139H5 思维蒸馏与补丁教学实验台</span>
-      <span id="apiModeBadge" class="badge">加载中...</span>
+    <div class="brand-group">
+      <div>
+        <span class="brand-title">UTM MAT139H5 · 数学证明思维蒸馏实验台</span>
+        <span id="apiModeBadge" class="badge">连接中...</span>
+      </div>
+      <div class="brand-sub">无穷级数收敛/发散证明 · 极小样本思维捕获 · 最小修改补丁教学</div>
     </div>
     <div class="toolbar">
-      <label class="muted">当前学生 ID：</label>
-      <input type="text" id="studentId" value="friend_01" style="width:130px" />
-      <button class="secondary" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
-      <button class="good" onclick="runLocalDryDemo()">本地快速模拟生成教学包</button>
+      <label style="font-size:13px;color:#dbeafe;">学生 ID</label>
+      <input type="text" id="studentId" value="friend_01" style="width:124px" onchange="onStudentChanged()" />
+      <button class="header-ghost" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
+      <button class="good" onclick="runLocalDryDemo()">本地模拟生成教学包</button>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="active" onclick="switchTab('capture', this)">1. 学生采集端（三层挖掘 + 草稿纸）</button>
-    <button onclick="switchTab('audit', this)">2. 主导者抽检端（核查零伪证）</button>
-    <button onclick="switchTab('teach', this)">3. 补丁教学端（实验组 / 对照组）</button>
+    <button class="active" onclick="switchTab('capture', this)">1. 学生采集（草稿 / 画板 / 拍照）</button>
+    <button onclick="switchTab('audit', this)">2. 主导者抽检 &amp; BYO-Chat 桥接</button>
+    <button onclick="switchTab('teach', this)">3. 补丁教学 &amp; 变体迁移测验</button>
+    <button onclick="switchTab('report', this)">4. 思维补丁本 &amp; A/B 实验报表</button>
   </nav>
 
   <main>
@@ -163,30 +233,40 @@
     <section id="tab-capture" class="panel active">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
-          <div>
-            <label><strong>选择 MAT139 级数证明题（建议完成 3–10 道核心题）：</strong></label>
+          <div class="toolbar">
+            <label><strong>核心证明题：</strong></label>
             <select id="problemSelect" onchange="renderSelectedProblem()"></select>
+            <span id="progressPill" class="pill">已完成 0 / 12 题</span>
           </div>
           <span id="traceEventCounter" class="muted">已记录过程事件：0 条</span>
         </div>
-        <div id="problemStatement" class="math-box"></div>
+        <div id="problemStatement" class="math-hero"></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>方式 A：分段文字 / LaTeX 草稿（静默记录停顿与删除）</h3>
-          <textarea id="draftText" rows="9" style="width:100%" placeholder="写下你最真实的想法，哪怕卡住了也如实写在这里..."></textarea>
-          <p class="muted">后台自动静默记录超过 8 秒的停顿和删除掉的片段，做题过程不会打断你。</p>
+          <h3>文字 / LaTeX 草稿（自动记录 8 秒停顿与删除）</h3>
+          <textarea id="draftText" rows="8" style="width:100%" placeholder="写下你最真实的思路或卡点，支持 $...$ 公式预览..."></textarea>
+          <div class="muted" style="margin-top:6px;">实时公式预览：</div>
+          <div id="draftPreview" class="preview-box muted">输入含 $...$ 的草稿后自动渲染公式</div>
         </div>
 
         <div class="card">
-          <h3>方式 B / C：网页手写画板（iPad/笔）或拍照上传草稿纸</h3>
-          <canvas id="scratchpad" width="520" height="240"></canvas>
-          <div class="toolbar" style="margin-top:8px;">
+          <h3>手写画板（iPad / 触控笔 / 鼠标）或真草稿纸拍照</h3>
+          <canvas id="scratchpad" width="600" height="280"></canvas>
+          <div class="toolbar" style="margin-top:10px;">
             <button class="secondary" onclick="toggleEraser()" id="eraserBtn">切换橡皮擦</button>
-            <button class="secondary" onclick="clearCanvas(true)">清空画板</button>
-            <button onclick="ocrCanvas()">识别当前画板</button>
-            <label class="muted">或传草稿纸照片：</label>
+            <button class="secondary" onclick="undoCanvas()">撤销一笔</button>
+            <select id="penWidth" style="padding:6px 8px;">
+              <option value="2">细笔</option>
+              <option value="3.5" selected>中笔</option>
+              <option value="5.5">粗笔</option>
+            </select>
+            <button class="secondary" onclick="clearCanvas(true)">清空</button>
+            <button onclick="ocrCanvas()">识别画板</button>
+          </div>
+          <div class="toolbar" style="margin-top:8px;">
+            <label class="muted">拍照上传真草稿纸（或直接按 Ctrl+V 粘贴截图）：</label>
             <input type="file" id="photoInput" accept="image/*" onchange="ocrUploadedPhoto(event)" />
           </div>
           <div id="ocrResult" class="status-line"></div>
@@ -194,41 +274,58 @@
       </div>
 
       <div class="card">
-        <button onclick="submitTrace()">提交本题草稿 / 我卡住了（触发第 2、3 层追问）</button>
+        <button onclick="submitTrace()">提交本题草稿 / 我卡住了（进入第 2、3 层追问）</button>
         <div id="captureStatus" class="status-line"></div>
       </div>
 
       <div id="followupCard" class="card" style="display:none;">
-        <h3>第 2 层（卡点回放追问）& 第 3 层（诊断式微探针）</h3>
+        <h3>卡点回放追问 &amp; 诊断式微探针</h3>
         <div id="followupContainer"></div>
-        <button class="good" onclick="saveFollowups()" style="margin-top:12px;">保存追问与探针回答</button>
+        <button class="good" onclick="saveFollowups()" style="margin-top:14px;">保存追问与探针回答</button>
       </div>
     </section>
 
-    <!-- TAB 2: AUDIT -->
+    <!-- TAB 2: AUDIT & BYO-CHAT -->
     <section id="tab-audit" class="panel">
-      <div class="card">
-        <h3>导入 Colab 产出的 teaching_bundle.zip</h3>
-        <div class="toolbar">
-          <input type="file" id="bundleUpload" accept=".zip" />
-          <button onclick="uploadTeachingBundle()">导入并校验教学包</button>
-          <button class="secondary" onclick="loadAuditList()">刷新抽检列表</button>
+      <div class="grid-2">
+        <div class="card">
+          <h3>导入 Colab 产出的 teaching_bundle.zip</h3>
+          <div class="toolbar">
+            <input type="file" id="bundleUpload" accept=".zip" />
+            <button onclick="uploadTeachingBundle()">导入并校验</button>
+            <button class="secondary" onclick="loadAuditList()">刷新列表</button>
+          </div>
+          <div id="auditStatus" class="status-line"></div>
         </div>
-        <div id="auditStatus" class="status-line"></div>
+
+        <div class="card">
+          <h3>BYO-Chat 零 API 手动桥接（借用 ChatGPT / Gemini 网页版）</h3>
+          <div class="toolbar" style="margin-bottom:8px;">
+            <select id="byoProblemSelect"></select>
+            <button class="secondary" onclick="copyByoProfilePrompt()">复制画像 Prompt</button>
+            <button onclick="copyByoTeachingPrompt()">复制单题教学 Prompt</button>
+          </div>
+          <textarea id="byoJsonInput" rows="3" style="width:100%" placeholder="把网页版 ChatGPT / Gemini 返回的 JSON 粘贴到这里..."></textarea>
+          <div class="toolbar" style="margin-top:8px;">
+            <button class="secondary" onclick="importByoProfile()">导入画像 JSON</button>
+            <button class="good" onclick="importByoTeaching()">导入单题教学 JSON</button>
+          </div>
+          <div id="byoStatus" class="status-line"></div>
+        </div>
       </div>
       <div id="auditList"></div>
     </section>
 
-    <!-- TAB 3: TEACH -->
+    <!-- TAB 3: TEACH & VARIANT TRANSFER -->
     <section id="tab-teach" class="panel">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <label><strong>选择题项：</strong></label>
+            <label><strong>教学题项：</strong></label>
             <select id="teachItemSelect" onchange="loadTeachingView()"></select>
             <label><strong>实验分组：</strong></label>
             <select id="groupModeSelect" onchange="loadTeachingView()">
-              <option value="treatment">实验组（思维 Diff + If-Then 补丁 + 双栏对照）</option>
+              <option value="treatment">实验组（思维 Diff + 补丁 + 双栏对照）</option>
               <option value="control">对照组（仅标准参考证明 + 变体测验）</option>
             </select>
           </div>
@@ -237,12 +334,38 @@
       </div>
       <div id="teachContent"></div>
     </section>
+
+    <!-- TAB 4: PATCHBOOK & EXPERIMENT ANALYTICS -->
+    <section id="tab-report" class="panel">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;">
+          <h3 style="margin:0;">个人 MAT139 思维补丁本（考前 1 页速查卡）</h3>
+          <div class="toolbar no-print">
+            <button class="secondary" onclick="loadPatchbookAndAnalytics()">刷新数据</button>
+            <button onclick="window.print()">打印补丁卡</button>
+          </div>
+        </div>
+        <div id="patchbookContainer" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card no-print">
+        <div class="toolbar" style="justify-content:space-between;">
+          <h3 style="margin:0;">A/B 受控实验数据总览（实验组 vs 对照组）</h3>
+          <div class="toolbar">
+            <a href="/api/analytics/export.csv" style="text-decoration:none;"><button class="secondary">导出 CSV 原始数据</button></a>
+            <a href="/api/analytics/export.md" style="text-decoration:none;"><button class="good">导出 Markdown 实验报告</button></a>
+          </div>
+        </div>
+        <div id="analyticsContainer" style="margin-top:14px;"></div>
+      </div>
+    </section>
   </main>
 
   <script>
     let allProblems = [];
     let traceEvents = [];
     let lastInputTime = Date.now();
+    let lastStrokeTime = Date.now();
     let lastDraftValue = "";
     let currentTraceId = null;
     let currentRecallQs = [];
@@ -250,12 +373,8 @@
     let latestOcr = { transcription: "", crossed_out_notes: [] };
     let eraserMode = false;
     let drawing = false;
-
-    function formatProofHtml(raw) {
-      const escaped = escapeHtml(raw);
-      if (escaped.includes("$")) return escaped;
-      return escaped.replace(/(\\(?:sum|int|sqrt|ln|frac|infty|cdot|left|right)[A-Za-z0-9_{}^()\/+-]*)/g, "$$$1$$");
-    }
+    let canvasHistory = [];
+    let variantStartTime = Date.now();
 
     function escapeHtml(raw) {
       return String(raw ?? "")
@@ -266,14 +385,16 @@
         .replace(/'/g, "&#39;");
     }
 
+    function formatProofHtml(raw) {
+      const escaped = escapeHtml(raw);
+      if (escaped.includes("$")) return escaped;
+      return escaped.replace(/(\\(?:sum|int|sqrt|ln|frac|infty|cdot|left|right)[A-Za-z0-9_{}^()\/+-]*)/g, "$$$1$$");
+    }
+
     async function fetchJsonChecked(url, options) {
       const resp = await fetch(url, options);
       let data = null;
-      try {
-        data = await resp.json();
-      } catch (_) {
-        data = null;
-      }
+      try { data = await resp.json(); } catch (_) { data = null; }
       if (!resp.ok) {
         const msg = (data && data.detail) ? data.detail : `请求失败 (HTTP ${resp.status})`;
         throw new Error(msg);
@@ -283,6 +404,7 @@
 
     function setStatus(elId, msg, isError = false) {
       const el = document.getElementById(elId);
+      if (!el) return;
       el.className = isError ? "error-line" : "status-line";
       el.textContent = msg;
     }
@@ -312,6 +434,24 @@
       btn.classList.add("active");
       if (name === "audit") loadAuditList();
       if (name === "teach") refreshTeachingItems();
+      if (name === "report") loadPatchbookAndAnalytics();
+    }
+
+    async function onStudentChanged() {
+      await refreshProgressPill();
+      const active = document.querySelector(".panel.active").id;
+      if (active === "tab-audit") loadAuditList();
+      if (active === "tab-teach") refreshTeachingItems();
+      if (active === "tab-report") loadPatchbookAndAnalytics();
+    }
+
+    async function refreshProgressPill() {
+      try {
+        const sum = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/traces/summary`);
+        const coreTotal = allProblems.filter(p => p.role === "core").length || 12;
+        document.getElementById("progressPill").textContent =
+          `已完成 ${sum.completed_problem_ids.length} / ${coreTotal} 题（共 ${sum.trace_count} 条记录）`;
+      } catch (_) {}
     }
 
     async function init() {
@@ -321,14 +461,18 @@
           status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
 
         allProblems = await fetchJsonChecked("/api/problems");
-        const sel = document.getElementById("problemSelect");
-        sel.innerHTML = allProblems
+        const coreOptions = allProblems
           .filter(p => p.role === "core")
           .map(p => `<option value="${escapeHtml(p.problem_id)}">${escapeHtml(p.problem_id)} · ${escapeHtml(p.title)}</option>`)
           .join("");
+        document.getElementById("problemSelect").innerHTML = coreOptions;
+        document.getElementById("byoProblemSelect").innerHTML = coreOptions;
+
         setupDraftTracker();
         setupCanvas();
+        setupClipboardPaste();
         renderSelectedProblem();
+        await refreshProgressPill();
       } catch (err) {
         setStatus("captureStatus", `初始化失败：${err.message}`, true);
       }
@@ -341,15 +485,16 @@
       box.textContent = prob ? `$${prob.latex_statement}$` : "";
       renderMath(box);
 
-      // Reset all per-problem capture state to avoid cross-problem leakage
       traceEvents = [];
       lastInputTime = Date.now();
+      lastStrokeTime = Date.now();
       lastDraftValue = "";
       currentTraceId = null;
       currentRecallQs = [];
       currentProbes = [];
       latestOcr = { transcription: "", crossed_out_notes: [] };
       document.getElementById("draftText").value = "";
+      document.getElementById("draftPreview").textContent = "输入含 $...$ 的草稿后自动渲染公式";
       document.getElementById("photoInput").value = "";
       document.getElementById("ocrResult").textContent = "";
       document.getElementById("captureStatus").textContent = "";
@@ -358,13 +503,16 @@
       clearCanvas(false);
     }
 
-    function pushEvent(kind, payload) {
-      traceEvents.push({ timestamp_ms: Date.now() % 100000000, kind, payload });
+    function pushEvent(kind, payload, snapshot_b64 = null) {
+      const ev = { timestamp_ms: Date.now() % 100000000, kind, payload };
+      if (snapshot_b64) ev.snapshot_b64 = snapshot_b64;
+      traceEvents.push(ev);
       document.getElementById("traceEventCounter").textContent = `已记录过程事件：${traceEvents.length} 条`;
     }
 
     function setupDraftTracker() {
       const ta = document.getElementById("draftText");
+      const preview = document.getElementById("draftPreview");
       ta.addEventListener("input", () => {
         const now = Date.now();
         const gap = now - lastInputTime;
@@ -377,7 +525,30 @@
         }
         lastInputTime = now;
         lastDraftValue = val;
+        preview.textContent = val.trim() ? val : "输入含 $...$ 的草稿后自动渲染公式";
+        renderMath(preview);
       });
+    }
+
+    function saveCanvasState() {
+      const canvas = document.getElementById("scratchpad");
+      canvasHistory.push(canvas.toDataURL("image/png"));
+      if (canvasHistory.length > 20) canvasHistory.shift();
+    }
+
+    function undoCanvas() {
+      if (canvasHistory.length <= 1) return;
+      canvasHistory.pop();
+      const prevUrl = canvasHistory[canvasHistory.length - 1];
+      const canvas = document.getElementById("scratchpad");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = prevUrl;
+      pushEvent("canvas_erase", "undo_stroke");
     }
 
     function setupCanvas() {
@@ -385,6 +556,7 @@
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasHistory = [canvas.toDataURL("image/png")];
 
       function getPos(e) {
         const rect = canvas.getBoundingClientRect();
@@ -394,40 +566,74 @@
         };
       }
       canvas.addEventListener("pointerdown", e => {
+        const now = Date.now();
+        const gap = now - lastStrokeTime;
+        if (gap >= 8000) pushEvent("pause", String(gap));
+        lastStrokeTime = now;
+
         drawing = true;
         const p = getPos(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        if (eraserMode) pushEvent("canvas_erase", "stroke_erased_on_canvas");
+        if (eraserMode) {
+          // Capture pre-erase snapshot so Layer 2 cued recall knows what was erased
+          const preEraseSnap = canvas.toDataURL("image/png");
+          pushEvent("canvas_erase", "stroke_erased_on_canvas", preEraseSnap);
+        }
       });
       canvas.addEventListener("pointermove", e => {
         if (!drawing) return;
         const p = getPos(e);
-        ctx.lineWidth = eraserMode ? 18 : 2.2;
+        const w = parseFloat(document.getElementById("penWidth").value || "3.5");
+        ctx.lineWidth = eraserMode ? 22 : w;
         ctx.strokeStyle = eraserMode ? "#ffffff" : "#111827";
         ctx.lineCap = "round";
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
       });
-      window.addEventListener("pointerup", () => { drawing = false; });
+      window.addEventListener("pointerup", () => {
+        if (drawing) {
+          drawing = false;
+          saveCanvasState();
+        }
+      });
+    }
+
+    function setupClipboardPaste() {
+      window.addEventListener("paste", event => {
+        const items = (event.clipboardData && event.clipboardData.items) || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (!file) continue;
+            const reader = new FileReader();
+            reader.onload = () => runOcr(reader.result);
+            reader.readAsDataURL(file);
+            break;
+          }
+        }
+      });
     }
 
     function toggleEraser() {
       eraserMode = !eraserMode;
-      document.getElementById("eraserBtn").textContent = eraserMode ? "当前：橡皮擦（点此切画笔）" : "切换橡皮擦";
+      document.getElementById("eraserBtn").textContent = eraserMode ? "当前：橡皮擦（切回画笔）" : "切换橡皮擦";
     }
 
     function clearCanvas(recordEvent = true) {
       const canvas = document.getElementById("scratchpad");
       const ctx = canvas.getContext("2d");
+      if (recordEvent) {
+        pushEvent("canvas_erase", "cleared_entire_canvas", canvas.toDataURL("image/png"));
+      }
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (recordEvent) pushEvent("canvas_erase", "cleared_entire_canvas");
+      canvasHistory = [canvas.toDataURL("image/png")];
     }
 
     async function runOcr(imageDataUrl) {
       const pid = document.getElementById("problemSelect").value;
-      setStatus("ocrResult", "正在识别草稿与涂改痕迹...");
+      setStatus("ocrResult", "正在识别手写草稿与涂改痕迹...");
       try {
         const data = await fetchJsonChecked("/api/ocr-scratchpad", {
           method: "POST",
@@ -445,8 +651,7 @@
     }
 
     function ocrCanvas() {
-      const dataUrl = document.getElementById("scratchpad").toDataURL("image/png");
-      runOcr(dataUrl);
+      runOcr(document.getElementById("scratchpad").toDataURL("image/png"));
     }
 
     function ocrUploadedPhoto(event) {
@@ -476,14 +681,15 @@
         });
         currentRecallQs = data.cued_recall_questions || [];
         currentProbes = data.micro_probes || [];
-        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请回答下方极短追问：`);
+        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请花 1 分钟回答下方追问：`);
+        await refreshProgressPill();
 
         const container = document.getElementById("followupContainer");
-        let html = "<h4>卡点回放追问</h4>";
+        let html = "<h4>第 2 层：卡点回放追问</h4>";
         currentRecallQs.forEach((q, idx) => {
-          html += `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="简短说说当时脑子里闪过的念头..." />`;
+          html += `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="说说当时一闪而过的念头..." />`;
         });
-        html += "<h4 style='margin-top:16px;'>诊断式微探针</h4>";
+        html += "<h4 style='margin-top:16px;'>第 3 层：诊断式微探针</h4>";
         currentProbes.forEach((p, idx) => {
           html += `<p><strong>${escapeHtml(p.question)}</strong></p>`;
           p.options.forEach((opt, oi) => {
@@ -522,9 +728,9 @@
             body: JSON.stringify({ cued_recall, micro_probes })
           }
         );
-        setStatus("captureStatus", "三层采集全部保存完成！可继续下一题，或点击右上角导出 student_bundle.zip。");
+        setStatus("captureStatus", "三层采集保存完成！可切换下一题，或导出 student_bundle.zip 到 Colab。");
       } catch (err) {
-        setStatus("captureStatus", `保存追问失败：${err.message}`, true);
+        setStatus("captureStatus", `保存失败：${err.message}`, true);
       }
     }
 
@@ -556,12 +762,69 @@
           `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?max_problems=4`,
           { method: "POST" }
         );
-        setStatus("captureStatus", `已生成并导入 ${data.imported_count} 条教学项，请切换到“主导者抽检端”或“补丁教学端”查看！`);
+        setStatus("captureStatus", `已生成并导入 ${data.imported_count} 条教学项，请切换至“抽检”或“补丁教学”标签页查看。`);
       } catch (err) {
         setStatus("captureStatus", `模拟生成失败：${err.message}`, true);
       }
     }
 
+    // --- BYO-Chat Bridge ---
+    async function copyByoProfilePrompt() {
+      try {
+        const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/profile-prompt`, { method: "POST" });
+        await navigator.clipboard.writeText(data.prompt);
+        setStatus("byoStatus", `已复制学生画像 Prompt（含 ${data.trace_count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。`);
+      } catch (err) {
+        setStatus("byoStatus", `复制失败：${err.message}`, true);
+      }
+    }
+
+    async function copyByoTeachingPrompt() {
+      const pid = document.getElementById("byoProblemSelect").value;
+      try {
+        const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/teaching-prompt`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem_id: pid })
+        });
+        await navigator.clipboard.writeText(data.prompt);
+        setStatus("byoStatus", `已复制 ${pid} 的教学 Prompt，粘贴到 ChatGPT/Gemini 网页版后将返回的 JSON 贴回下方即可。`);
+      } catch (err) {
+        setStatus("byoStatus", `复制失败：${err.message}`, true);
+      }
+    }
+
+    async function importByoProfile() {
+      const raw_json = document.getElementById("byoJsonInput").value;
+      try {
+        await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/import-profile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ raw_json })
+        });
+        setStatus("byoStatus", "学生思维画像已导入保存！");
+      } catch (err) {
+        setStatus("byoStatus", `导入失败：${err.message}`, true);
+      }
+    }
+
+    async function importByoTeaching() {
+      const pid = document.getElementById("byoProblemSelect").value;
+      const raw_json = document.getElementById("byoJsonInput").value;
+      try {
+        const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/import-teaching`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem_id: pid, raw_json })
+        });
+        setStatus("byoStatus", `单题教学项已导入：${data.item_id}`);
+        loadAuditList();
+      } catch (err) {
+        setStatus("byoStatus", `导入失败：${err.message}`, true);
+      }
+    }
+
+    // --- Audit ---
     async function uploadTeachingBundle() {
       const file = document.getElementById("bundleUpload").files[0];
       if (!file) return;
@@ -584,15 +847,15 @@
       try {
         const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/audit`);
         if (!rows.length) {
-          container.innerHTML = "<div class='card muted'>暂无待抽检项。请先上传 Colab 产出的 teaching_bundle.zip 或点右上角“本地快速模拟生成教学包”。</div>";
+          container.innerHTML = "<div class='card muted'>暂无待抽检项。可上传 Colab 的 teaching_bundle.zip、使用右侧 BYO-Chat 导入，或点顶部“本地模拟生成教学包”。</div>";
           return;
         }
         container.innerHTML = rows.map((row, idx) => `
           <div class="card">
             <h4>${escapeHtml(row.item.item_id)} · 状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
-            <div class="math-box">${row.problem ? "$" + escapeHtml(row.problem.latex_statement) + "$" : escapeHtml(row.item.problem_id)}</div>
-            <p><strong>模型生成的思维链：</strong></p>
-            <pre style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:8px;">${escapeHtml(row.item.master_cot)}</pre>
+            <div class="math-hero">${row.problem ? "$" + escapeHtml(row.problem.latex_statement) + "$" : escapeHtml(row.item.problem_id)}</div>
+            <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
+            <pre style="white-space:pre-wrap;background:#f4f6fa;padding:12px;border-radius:6px;font-size:13.5px;">${escapeHtml(row.item.master_cot)}</pre>
             <div class="toolbar">
               <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1" />
               <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
@@ -626,6 +889,7 @@
       }
     }
 
+    // --- Teach & Variant Transfer ---
     async function refreshTeachingItems() {
       const sel = document.getElementById("teachItemSelect");
       const box = document.getElementById("teachContent");
@@ -650,24 +914,46 @@
       if (!itemId) return;
       const mode = document.getElementById("groupModeSelect").value;
       const box = document.getElementById("teachContent");
+      variantStartTime = Date.now();
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${encodeURIComponent(mode)}`
         );
 
-        const probHtml = data.problem ? `<div class="math-box">$${escapeHtml(data.problem.latex_statement)}$</div>` : "";
-        const varHtml = data.variant_problem
-          ? `<div class="card"><h3>同补丁变体迁移题（${escapeHtml(data.variant_problem.problem_id)}）</h3><div class="math-box">$${escapeHtml(data.variant_problem.latex_statement)}$</div><p class="muted">合上前面的步骤，试着用刚才学到的思路独立写出这道变体题。</p></div>`
-          : "";
+        const probHtml = data.problem ? `<div class="math-hero">$${escapeHtml(data.problem.latex_statement)}$</div>` : "";
+        const variantCard = data.variant_problem ? `
+          <div class="card">
+            <h3>同补丁变体迁移测验（${escapeHtml(data.variant_problem.problem_id)}）</h3>
+            <div class="math-hero">$${escapeHtml(data.variant_problem.latex_statement)}$</div>
+            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得写明判别法前提条件）..."></textarea>
+            <div class="toolbar" style="margin-top:10px;">
+              <button class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
+              <span class="muted">系统将自动记录耗时与严谨通过率，用于 A/B 实验对比。</span>
+            </div>
+            <div id="variantFeedback" class="status-line"></div>
+          </div>
+          <div class="card">
+            <h3>学生主观贴合度评分（实验数据采集）</h3>
+            <div class="toolbar">
+              <label>有多像顺着我自己的思路改出来的（1–5）：</label>
+              <select id="rateFeels"><option value="5">5 - 非常贴合</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1 - 完全陌生</option></select>
+              <label>清晰易懂（1–5）：</label>
+              <select id="rateClarity"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
+              <input type="text" id="rateComment" placeholder="一句真实感受（选填）" style="flex:1" />
+              <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">保存评分</button>
+            </div>
+            <div id="ratingFeedback" class="status-line"></div>
+          </div>
+        ` : "";
 
         if (data.mode === "control") {
           box.innerHTML = `
             <div class="card">
               <h3>对照组视图（标准参考证明）</h3>
               ${probHtml}
-              <p>${formatProofHtml(data.reference_proof)}</p>
+              <p style="margin-top:14px;">${formatProofHtml(data.reference_proof)}</p>
             </div>
-            ${varHtml}
+            ${variantCard}
           `;
           renderMath(box);
           return;
@@ -687,8 +973,8 @@
           <div class="card">
             <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
             ${probHtml}
-            ${diffHtml}
-            <div class="patch-box">
+            <div style="margin-top:14px;">${diffHtml}</div>
+            <div class="patch-card">
               <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
               <div><strong>当遇到：</strong>${escapeHtml(p.trigger_when)}</div>
               <div><strong>别急着：</strong>${escapeHtml(p.avoid_habit)}</div>
@@ -702,7 +988,7 @@
             </div>
             <div class="card">
               <h3>右栏：作业/考试规范证明步骤</h3>
-              <ul>${(data.formal_column || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+              <ul>${(data.formal_column || []).map(x => `<li>${formatProofHtml(x)}</li>`).join("")}</ul>
             </div>
           </div>
           <div class="card">
@@ -714,7 +1000,7 @@
             </div>
             <div id="clozeFeedback" class="status-line"></div>
           </div>
-          ${varHtml}
+          ${variantCard}
         `;
         renderMath(box);
       } catch (err) {
@@ -741,6 +1027,110 @@
         setStatus("clozeFeedback", msg, !data.is_correct);
       } catch (err) {
         setStatus("clozeFeedback", `回填检查失败：${err.message}`, true);
+      }
+    }
+
+    async function submitVariantProof(btn) {
+      const itemId = btn.dataset.itemId;
+      const mode = btn.dataset.mode;
+      const proof = document.getElementById("variantProofInput").value;
+      const elapsedSec = Math.max(1, Math.round((Date.now() - variantStartTime) / 1000));
+      try {
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/variant-submit`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode, student_proof: proof, time_spent_sec: elapsedSec })
+          }
+        );
+        let msg = data.feedback;
+        if (!data.is_rigorous && data.patch_hint) {
+          msg += ` 【补丁提示：${data.patch_hint.do_instead}】`;
+        }
+        setStatus("variantFeedback", `${msg}（已记录耗时 ${elapsedSec}s）`, !data.is_rigorous);
+      } catch (err) {
+        setStatus("variantFeedback", `变体检查失败：${err.message}`, true);
+      }
+    }
+
+    async function submitRating(btn) {
+      const itemId = btn.dataset.itemId;
+      const mode = btn.dataset.mode;
+      try {
+        await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/rate`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode,
+              feels_like_my_thinking: parseInt(document.getElementById("rateFeels").value, 10),
+              clarity_score: parseInt(document.getElementById("rateClarity").value, 10),
+              comment: document.getElementById("rateComment").value
+            })
+          }
+        );
+        setStatus("ratingFeedback", "主观贴合度评分已保存，将自动计入实验报表！");
+      } catch (err) {
+        setStatus("ratingFeedback", `保存评分失败：${err.message}`, true);
+      }
+    }
+
+    // --- Tab 4: Patchbook & Analytics ---
+    function fmtPct(v) { return v == null ? "N/A" : `${(v * 100).toFixed(1)}%`; }
+    function fmtNum(v) { return v == null ? "N/A" : Number(v).toFixed(2); }
+
+    async function loadPatchbookAndAnalytics() {
+      const pbBox = document.getElementById("patchbookContainer");
+      const anBox = document.getElementById("analyticsContainer");
+      try {
+        const patches = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/patchbook`);
+        if (!patches.length) {
+          pbBox.innerHTML = "<p class='muted'>当前学生尚无沉淀的思维补丁。</p>";
+        } else {
+          pbBox.innerHTML = patches.map(p => `
+            <div class="patch-card">
+              <div class="toolbar" style="justify-content:space-between;">
+                <strong>${escapeHtml(p.patch_id)}</strong>
+                <span class="pill">触发 ${escapeHtml(p.count)} 次 · 关联题：${escapeHtml(p.problem_ids.join(", "))}</span>
+              </div>
+              <div><strong>当遇到：</strong>${escapeHtml(p.trigger_when)}</div>
+              <div><strong>别急着：</strong>${escapeHtml(p.avoid_habit)}</div>
+              <div><strong>改为：</strong>${escapeHtml(p.do_instead)}</div>
+            </div>
+          `).join("");
+        }
+
+        const m = await fetchJsonChecked("/api/analytics/metrics");
+        const t = m.transfer.treatment;
+        const c = m.transfer.control;
+        anBox.innerHTML = `
+          <div class="grid-4">
+            <div class="metric-tile"><div class="metric-label">实验组变体通过率</div><div class="metric-value">${fmtPct(t.pass_rate)}</div><div class="muted">${t.pass_count}/${t.attempt_count} 题</div></div>
+            <div class="metric-tile"><div class="metric-label">对照组变体通过率</div><div class="metric-value">${fmtPct(c.pass_rate)}</div><div class="muted">${c.pass_count}/${c.attempt_count} 题</div></div>
+            <div class="metric-tile"><div class="metric-label">实验组净提升 (Lift)</div><div class="metric-value">${fmtPct(m.transfer.transfer_lift)}</div><div class="muted">平均 KL=${fmtNum(m.alignment.mean_kl_score)}</div></div>
+            <div class="metric-tile"><div class="metric-label">人工抽检零伪证率</div><div class="metric-value">${fmtPct(m.audit.zero_fallacy_rate)}</div><div class="muted">已审 ${m.audit.total_reviewed} 题</div></div>
+          </div>
+          <h4 style="margin-top:18px;">分学生实验进度明细（共 ${m.total_students} 人）</h4>
+          <table>
+            <thead><tr><th>学生 ID</th><th>采集题数</th><th>教学项数</th><th>实验组变体通过</th><th>对照组变体通过</th><th>主观评分数</th></tr></thead>
+            <tbody>
+              ${(m.per_student || []).map(r => `
+                <tr>
+                  <td><code>${escapeHtml(r.student_id)}</code></td>
+                  <td>${escapeHtml(r.trace_count)}</td>
+                  <td>${escapeHtml(r.teaching_item_count)}</td>
+                  <td>${escapeHtml(r.treatment_pass)}</td>
+                  <td>${escapeHtml(r.control_pass)}</td>
+                  <td>${escapeHtml(r.rating_count)}</td>
+                </tr>
+              `).join("") || "<tr><td colspan='6' class='muted'>暂无学生数据</td></tr>"}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        anBox.innerHTML = `<div class="error-line">加载实验报表失败：${escapeHtml(err.message)}</div>`;
       }
     }
 

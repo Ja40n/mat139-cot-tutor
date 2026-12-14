@@ -173,3 +173,93 @@ def test_control_group_isolation_and_frontend_security_hygiene(tmp_path: Path):
     assert "function escapeHtml" in html
     assert "/teaching-items" in html
     assert "latestOcr = { transcription: \"\", crossed_out_notes: [] }" in html
+
+
+def test_variant_submission_rating_patchbook_byo_and_analytics_endpoints(tmp_path: Path):
+    app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    # Save a trace for alice
+    client.post(
+        "/api/students/alice/traces",
+        json={"trace_id": "t1", "problem_id": "ser_core_01", "draft_text": "stuck on minus"},
+    )
+
+    # BYO-Chat prompt generation + JSON import
+    prof_prompt_resp = client.post("/api/students/alice/byo/profile-prompt")
+    assert prof_prompt_resp.status_code == 200
+    assert "dominant_intuitions" in prof_prompt_resp.json()["prompt"]
+
+    prof_import = client.post(
+        "/api/students/alice/byo/import-profile",
+        json={"raw_json": '{"dominant_intuitions": ["dct"], "common_blindspots": ["sign_flip"], "summary": "ok"}'},
+    )
+    assert prof_import.status_code == 200
+
+    teach_prompt_resp = client.post(
+        "/api/students/alice/byo/teaching-prompt",
+        json={"problem_id": "ser_core_01"},
+    )
+    assert teach_prompt_resp.status_code == 200
+    assert "thinking_diff" in teach_prompt_resp.json()["prompt"]
+
+    teach_import = client.post(
+        "/api/students/alice/byo/import-teaching",
+        json={
+            "problem_id": "ser_core_01",
+            "raw_json": '{"master_cot": "Step 1: LCT with 1/n^2", "thinking_diff": [{"step_index": 1, "kind": "minimal_edit", "student_segment": "dct", "master_segment": "lct", "rationale": "ok"}], "if_then_patch": {"patch_id": "patch_byo_1", "trigger_when": "minus", "avoid_habit": "dct", "do_instead": "lct"}}',
+        },
+    )
+    assert teach_import.status_code == 200
+    item_id = teach_import.json()["item_id"]
+
+    # Patchbook endpoint
+    pb = client.get("/api/students/alice/patchbook").json()
+    assert len(pb) == 1 and pb[0]["patch_id"] == "patch_byo_1"
+
+    # Variant submission (treatment pass + control fail)
+    v_pass = client.post(
+        f"/api/students/alice/teaching/{item_id}/variant-submit",
+        json={
+            "mode": "treatment",
+            "student_proof": "Step 1: a_n>0, b_n=1/n^2>0. Step 2: By Limit Comparison Test lim=2, converges.",
+            "time_spent_sec": 95,
+        },
+    )
+    assert v_pass.status_code == 200
+    assert v_pass.json()["is_rigorous"] is True
+
+    v_ctrl_fail = client.post(
+        f"/api/students/alice/teaching/{item_id}/variant-submit",
+        json={"mode": "control", "student_proof": "stuck", "time_spent_sec": 150},
+    )
+    assert v_ctrl_fail.status_code == 200
+    assert v_ctrl_fail.json()["is_rigorous"] is False
+    assert "patch_hint" not in v_ctrl_fail.json()
+
+    # Alignment rating
+    rate_resp = client.post(
+        f"/api/students/alice/teaching/{item_id}/rate",
+        json={"mode": "treatment", "feels_like_my_thinking": 5, "clarity_score": 5, "comment": "super clear"},
+    )
+    assert rate_resp.status_code == 200
+
+    # Analytics metrics + CSV + Markdown export
+    metrics = client.get("/api/analytics/metrics").json()
+    assert metrics["transfer"]["treatment"]["pass_rate"] == 1.0
+    assert metrics["transfer"]["control"]["pass_rate"] == 0.0
+    assert metrics["alignment"]["treatment_mean_feels_like_my_thinking"] == 5.0
+
+    csv_resp = client.get("/api/analytics/export.csv")
+    assert csv_resp.status_code == 200 and "alice" in csv_resp.text
+
+    md_resp = client.get("/api/analytics/export.md")
+    assert md_resp.status_code == 200 and "100.0%" in md_resp.text
+
+    # Upgraded UI checks (undo canvas, ctrl+v paste, live LaTeX preview, analytics tab, patchbook, BYO-Chat)
+    html = client.get("/").text
+    assert "undoCanvas" in html
+    assert "addEventListener(\"paste\"" in html
+    assert "draftPreview" in html
+    assert "/api/analytics/metrics" in html
+    assert "/byo/teaching-prompt" in html
