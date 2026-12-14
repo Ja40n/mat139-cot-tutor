@@ -82,7 +82,7 @@
       "card_id": "ratio_root_test",
       "name": "比值 / 根值判别法 (Ratio & Root Test)",
       "when_to_look_at_it": "含阶乘 $n!$ 或指数 $c^n$ 时看 Ratio；整个式子带 $n$ 次方 $(\\cdot)^n$ 时看 Root",
-      "mandatory_hypotheses": ["Ratio 算 $L = \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$；Root 算 $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$"],
+      "mandatory_hypotheses": ["Ratio 需满足最终 $a_n \\neq 0$，算 $L = \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$；Root 算 $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$"],
       "conclusion_latex": "$L < 1 \\Rightarrow$ 绝对收敛；$L > 1$（含 $\\infty$）$\\Rightarrow$ 发散；$L = 1 \\Rightarrow$ 失效。",
       "watch_out": "纯多项式分式（如 $\\frac{n+1}{n^3-n}$）用比值法几乎总是 $L=1$ 失效，别浪费时间。"
     },

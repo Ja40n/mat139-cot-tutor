@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mat139-cot-tutor"
-version = "0.1.0"
+version = "0.1.1"
 description = "UTM MAT139H5 personalized math proof thinking-chain distillation and minimal-edit tutoring system"
 requires-python = ">=3.10"
 dependencies = [

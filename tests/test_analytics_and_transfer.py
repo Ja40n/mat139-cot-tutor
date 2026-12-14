@@ -169,7 +169,7 @@ def test_experiment_metrics_and_exports_compare_treatment_vs_control(tmp_path: P
     assert metrics["alignment"]["control_mean_feels_like_my_thinking"] == 2.0
 
     csv_text = export_experiment_csv(store)
-    assert "student_id,item_id,variant_problem_id,mode,is_rigorous" in csv_text
+    assert "student_id,item_id,variant_problem_id,mode,attempt_index,is_rigorous" in csv_text
     assert "alice" in csv_text and "bob" in csv_text
 
     md_text = export_experiment_markdown(store)

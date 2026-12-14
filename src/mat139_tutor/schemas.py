@@ -170,3 +170,9 @@ class AlignmentRating(BaseModel):
     clarity_score: int = Field(ge=1, le=5)
     comment: str = ""
     rated_at: str = Field(default_factory=_utc_now_iso)
+
+
+class StudentConfig(BaseModel):
+    student_id: str
+    experiment_group: Literal["treatment", "control"] = "treatment"
+    updated_at: str = Field(default_factory=_utc_now_iso)

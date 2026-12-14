@@ -34,15 +34,15 @@
     header {
       background: var(--utm-blue);
       color: #ffffff;
-      padding: 16px 28px;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
     .brand-group { display: flex; flex-direction: column; gap: 2px; }
-    .brand-title { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+    .brand-title { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
     .brand-sub { font-size: 12px; color: #cbd5e1; }
     .badge {
       display: inline-block;
@@ -51,8 +51,21 @@
       font-size: 12px;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      margin-left: 10px;
+      margin-left: 8px;
       vertical-align: middle;
+    }
+    .toast-bar {
+      display: none;
+      padding: 10px 24px;
+      font-size: 13.5px;
+      background: #ecfdf5;
+      color: #065f46;
+      border-bottom: 1px solid #a7f3d0;
+    }
+    .toast-bar.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom-color: #fecaca;
     }
     .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     input[type="text"], select, textarea {
@@ -82,29 +95,31 @@
       font-weight: 500;
       cursor: pointer;
     }
-    button:hover { background: var(--utm-blue-hover); }
+    button:hover:not(:disabled) { background: var(--utm-blue-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.secondary { background: #e5e9f0; color: var(--ink); }
-    button.secondary:hover { background: #d8dee9; }
+    button.secondary:hover:not(:disabled) { background: #d8dee9; }
     button.header-ghost { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-    button.header-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    button.header-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
     button.good { background: var(--keep-ink); }
-    button.good:hover { background: #065f46; }
+    button.good:hover:not(:disabled) { background: #065f46; }
     button.warn { background: var(--edit-ink); }
     button.danger { background: var(--alert-ink); }
     nav.tabs {
       display: flex;
       gap: 4px;
-      padding: 0 28px;
+      padding: 0 24px;
       background: var(--surface);
       border-bottom: 1px solid var(--rule);
       overflow-x: auto;
+      scrollbar-width: thin;
     }
     nav.tabs button {
       background: transparent;
       color: var(--muted);
       border-radius: 0;
       border-bottom: 3px solid transparent;
-      padding: 13px 16px;
+      padding: 12px 14px;
       white-space: nowrap;
     }
     nav.tabs button:hover { color: var(--ink); background: transparent; }
@@ -113,28 +128,37 @@
       border-bottom-color: var(--utm-blue);
       font-weight: 600;
     }
-    main { max-width: 1180px; margin: 22px auto; padding: 0 22px 72px; }
+    main { max-width: 1180px; margin: 20px auto; padding: 0 20px 72px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
       background: var(--surface);
       border: 1px solid var(--rule);
       border-radius: 8px;
-      padding: 20px 22px;
+      padding: 18px 20px;
       margin-bottom: 16px;
     }
     .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
     .card h4 { margin: 0 0 8px; font-size: 14.5px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 860px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; gap: 8px; }
+      .brand-title { font-size: 15.5px; }
+      .brand-sub { display: none; }
+      nav.tabs { padding: 0 10px; }
+      nav.tabs button { padding: 10px 10px; font-size: 13px; }
+      main { padding: 0 12px 56px; margin-top: 12px; }
+      .card { padding: 14px; }
     }
     .math-hero {
       background: #f4f6fa;
       border-left: 4px solid var(--utm-blue);
-      padding: 16px 18px;
-      font-size: 17px;
+      padding: 14px 16px;
+      font-size: 16.5px;
       margin: 10px 0 0;
       border-radius: 0 6px 6px 0;
       overflow-x: auto;
@@ -147,6 +171,17 @@
       margin-top: 8px;
       min-height: 46px;
       font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+    .cot-box {
+      white-space: pre-wrap;
+      background: #f4f6fa;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.7;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
     }
     canvas#scratchpad {
       width: 100%;
@@ -175,6 +210,16 @@
       padding: 14px 16px;
       margin: 12px 0;
     }
+    .notice-banner {
+      background: var(--edit-bg);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--edit-ink);
+      color: #78350f;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
     .metric-tile {
       border: 1px solid var(--rule);
       border-radius: 6px;
@@ -183,9 +228,10 @@
     }
     .metric-label { font-size: 12.5px; color: var(--muted); }
     .metric-value { font-size: 24px; font-weight: 700; color: var(--utm-blue); margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; min-width: 580px; border-collapse: collapse; font-size: 14px; }
     th, td { border-bottom: 1px solid var(--rule); padding: 9px 10px; text-align: left; }
-    th { background: #f4f6fa; font-weight: 600; }
+    th { background: #f4f6fa; font-weight: 600; white-space: nowrap; }
     .muted { color: var(--muted); font-size: 13px; }
     .status-line { font-size: 13.5px; color: var(--keep-ink); margin-top: 8px; }
     .error-line { font-size: 13.5px; color: var(--alert-ink); margin-top: 8px; }
@@ -197,8 +243,8 @@
       background: #e5e9f0;
       color: var(--ink);
     }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
+    .pill.warn { background: var(--edit-bg); color: var(--edit-ink); border: 1px solid #fcd34d; }
+    .pill.danger { background: var(--alert-bg); color: var(--alert-ink); border: 1px solid #fecaca; }
     .primer-box {
       border: 1px solid var(--rule);
       border-radius: 8px;
@@ -213,12 +259,7 @@
       border-left: 3px solid var(--edit-ink);
       font-size: 13px;
     }
-    .toolbox-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .toolbox-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .toolbox-chip {
       background: #eef2f7;
       color: var(--utm-blue);
@@ -242,8 +283,19 @@
       font-size: 13.5px;
       display: none;
     }
+    a.btn-link {
+      display: inline-block;
+      background: #e5e9f0;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    a.btn-link.good { background: var(--keep-ink); color: #ffffff; }
     @media print {
-      header, nav.tabs, .no-print { display: none !important; }
+      header, nav.tabs, .no-print, .toast-bar { display: none !important; }
       body { background: #ffffff; }
       .card { border: 1px solid #cccccc; break-inside: avoid; }
     }
@@ -261,10 +313,11 @@
     <div class="toolbar">
       <label style="font-size:13px;color:#dbeafe;">学生 ID</label>
       <input type="text" id="studentId" value="friend_01" style="width:124px" onchange="onStudentChanged()" />
-      <button class="header-ghost" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
-      <button class="good" onclick="runLocalDryDemo()">本地模拟生成教学包</button>
+      <button id="exportBundleBtn" class="header-ghost" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
+      <button id="dryDemoBtn" class="good" onclick="runLocalDryDemo()">本地模拟生成教学包</button>
     </div>
   </header>
+  <div id="globalToast" class="toast-bar"></div>
 
   <nav class="tabs">
     <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">0. 零基础起跑线（定义 / 6 工具卡 / 1 分钟热身）</button>
@@ -307,10 +360,10 @@
       </div>
 
       <div class="card">
-        <h3>第四步：1 分钟起跑线热身小测（答错的点会自动帮系统了解你的初始直觉）</h3>
+        <h3>第四步：1 分钟起跑线热身小测（全选后再提交，答错的盲区会帮助系统贴合你）</h3>
         <div id="primerQuiz"></div>
         <div class="toolbar" style="margin-top:14px;">
-          <button class="good" onclick="submitReadinessQuiz()">提交热身小测并核对解析</button>
+          <button id="readinessSubmitBtn" class="good" onclick="submitReadinessQuiz()">提交热身小测并核对解析</button>
           <button class="secondary" onclick="goToCaptureTab()">进入 Tab 1 开始做题采集</button>
         </div>
         <div id="readinessResult" class="status-line"></div>
@@ -323,7 +376,7 @@
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
             <label><strong>核心证明题：</strong></label>
-            <select id="problemSelect" onchange="renderSelectedProblem()"></select>
+            <select id="problemSelect" onchange="handleProblemSelectChange()"></select>
             <span id="progressPill" class="pill">已完成 0 / 12 题</span>
           </div>
           <span id="traceEventCounter" class="muted">已记录过程事件：0 条</span>
@@ -359,7 +412,7 @@
             <button onclick="ocrCanvas()">识别画板</button>
           </div>
           <div class="toolbar" style="margin-top:8px;">
-            <label class="muted">拍照上传真草稿纸（或直接按 Ctrl+V 粘贴截图）：</label>
+            <label class="muted">拍照上传真草稿纸（或在当前页按 Ctrl+V 粘贴截图）：</label>
             <input type="file" id="photoInput" accept="image/*" onchange="ocrUploadedPhoto(event)" />
           </div>
           <div id="ocrResult" class="status-line"></div>
@@ -367,7 +420,7 @@
       </div>
 
       <div class="card">
-        <button onclick="submitTrace()">提交本题草稿 / 我卡住了（进入第 2、3 层追问）</button>
+        <button id="submitTraceBtn" onclick="submitTrace()">提交本题草稿 / 我卡住了（进入第 2、3 层追问）</button>
         <div id="captureStatus" class="status-line"></div>
       </div>
 
@@ -380,6 +433,20 @@
 
     <!-- TAB 2: AUDIT & BYO-CHAT -->
     <section id="tab-audit" class="panel">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;">
+          <div class="toolbar">
+            <label><strong>为当前学生分配实验分组（持久化保存）：</strong></label>
+            <select id="studentGroupAssign" onchange="saveStudentGroupConfig()">
+              <option value="treatment">实验组 (Treatment · 思维 Diff + 补丁)</option>
+              <option value="control">对照组 (Control · 仅标准证明)</option>
+            </select>
+          </div>
+          <button class="secondary" onclick="copyBlindedStudentLink()">复制当前学生的盲法实验链接</button>
+        </div>
+        <div id="groupConfigStatus" class="status-line"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3>导入 Colab 产出的 teaching_bundle.zip</h3>
@@ -411,16 +478,21 @@
 
     <!-- TAB 3: TEACH & VARIANT TRANSFER -->
     <section id="tab-teach" class="panel">
+      <div id="offlineModeNotice" class="notice-banner" style="display:none;">
+        当前处于<strong>离线模拟模式</strong>：判题与补丁基于题型规则模拟，仅供流程体验。正式做 1–5 人受控实验前，请在 <code>.env</code> 中配置真实 API Key 或使用 Tab 2 的 BYO-Chat 模式。
+      </div>
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
             <label><strong>教学题项：</strong></label>
             <select id="teachItemSelect" onchange="loadTeachingView()"></select>
-            <label><strong>实验分组：</strong></label>
-            <select id="groupModeSelect" onchange="loadTeachingView()">
-              <option value="treatment">实验组（思维 Diff + 补丁 + 双栏对照）</option>
-              <option value="control">对照组（仅标准参考证明 + 变体测验）</option>
-            </select>
+            <span id="groupModeWrap" class="toolbar">
+              <label><strong>实验分组：</strong></label>
+              <select id="groupModeSelect" onchange="onGroupDropdownChange()">
+                <option value="treatment">实验组（思维 Diff + 补丁 + 双栏对照）</option>
+                <option value="control">对照组（仅标准参考证明 + 变体测验）</option>
+              </select>
+            </span>
           </div>
           <button class="secondary" onclick="refreshTeachingItems()">刷新列表</button>
         </div>
@@ -441,12 +513,12 @@
         <div id="patchbookContainer" style="margin-top:12px;"></div>
       </div>
 
-      <div class="card no-print">
+      <div id="analyticsCard" class="card no-print">
         <div class="toolbar" style="justify-content:space-between;">
           <h3 style="margin:0;">A/B 受控实验数据总览（实验组 vs 对照组）</h3>
           <div class="toolbar">
-            <a href="/api/analytics/export.csv" style="text-decoration:none;"><button class="secondary">导出 CSV 原始数据</button></a>
-            <a href="/api/analytics/export.md" style="text-decoration:none;"><button class="good">导出 Markdown 实验报告</button></a>
+            <a class="btn-link" href="/api/analytics/export.csv">导出 CSV 原始数据</a>
+            <a class="btn-link good" href="/api/analytics/export.md">导出 Markdown 实验报告</a>
           </div>
         </div>
         <div id="analyticsContainer" style="margin-top:14px;"></div>
@@ -455,13 +527,25 @@
   </main>
 
   <script>
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const IS_STUDENT_VIEW = URL_PARAMS.get("student_view") === "1";
+
     let allProblems = [];
     let primerData = null;
     let activeToolboxCardId = null;
+    let currentApiMode = "offline_mock";
+    let currentAssignedGroup = "treatment";
     let traceEvents = [];
+    let problemOpenedAt = Date.now();
     let lastInputTime = Date.now();
     let lastStrokeTime = Date.now();
+    let lastEraseSnapTime = 0;
+    let eraseSnapCount = 0;
     let lastDraftValue = "";
+    let pendingDeletedBuf = "";
+    let deleteDebounceTimer = null;
+    let currentProblemId = "";
+    let lastStudentId = "friend_01";
     let currentTraceId = null;
     let currentRecallQs = [];
     let currentProbes = [];
@@ -471,6 +555,16 @@
     let canvasHistory = [];
     let variantStartTime = Date.now();
     let variantUsedPatchHint = false;
+    let toastTimer = null;
+
+    function showToast(msg, isError = false) {
+      const bar = document.getElementById("globalToast");
+      bar.className = isError ? "toast-bar error" : "toast-bar";
+      bar.textContent = msg;
+      bar.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { bar.style.display = "none"; }, 5000);
+    }
 
     async function copyTextWithFallback(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -497,9 +591,7 @@
     }
 
     function formatProofHtml(raw) {
-      let escaped = escapeHtml(raw).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      if (escaped.includes("$")) return escaped;
-      return escaped.replace(/(\\(?:sum|int|sqrt|ln|frac|infty|cdot|left|right)[A-Za-z0-9_{}^()\/+-]*)/g, "$$$1$$");
+      return escapeHtml(raw).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     }
 
     async function fetchJsonChecked(url, options) {
@@ -525,7 +617,7 @@
     }
 
     function renderMath(el) {
-      if (window.renderMathInElement) {
+      if (window.renderMathInElement && el) {
         renderMathInElement(el, {
           delimiters: [
             { left: "$$", right: "$$", display: true },
@@ -538,11 +630,26 @@
       }
     }
 
+    function applyStudentViewRestrictions() {
+      if (!IS_STUDENT_VIEW) return;
+      document.getElementById("studentId").disabled = true;
+      document.getElementById("exportBundleBtn").style.display = "none";
+      document.getElementById("dryDemoBtn").style.display = "none";
+      document.getElementById("tabBtn-audit").style.display = "none";
+      document.getElementById("groupModeWrap").style.display = "none";
+      document.getElementById("analyticsCard").style.display = "none";
+      if (currentAssignedGroup === "control") {
+        document.getElementById("tabBtn-report").style.display = "none";
+      } else {
+        document.getElementById("tabBtn-report").style.display = "";
+      }
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       if (name === "audit") loadAuditList();
       if (name === "teach") refreshTeachingItems();
       if (name === "report") loadPatchbookAndAnalytics();
@@ -552,25 +659,92 @@
       switchTab("capture", document.getElementById("tabBtn-capture"));
     }
 
+    async function loadStudentConfig() {
+      try {
+        const cfg = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/config`);
+        currentAssignedGroup = cfg.experiment_group || "treatment";
+        document.getElementById("studentGroupAssign").value = currentAssignedGroup;
+        document.getElementById("groupModeSelect").value = currentAssignedGroup;
+        applyStudentViewRestrictions();
+      } catch (_) {}
+    }
+
+    async function saveStudentGroupConfig() {
+      const group = document.getElementById("studentGroupAssign").value;
+      try {
+        await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/config`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ experiment_group: group })
+        });
+        currentAssignedGroup = group;
+        document.getElementById("groupModeSelect").value = group;
+        setStatus("groupConfigStatus", `已将 ${getStudentId()} 锁定为 ${group === "control" ? "对照组" : "实验组"}。`);
+      } catch (err) {
+        setStatus("groupConfigStatus", `保存分组失败：${err.message}`, true);
+      }
+    }
+
+    async function onGroupDropdownChange() {
+      const group = document.getElementById("groupModeSelect").value;
+      document.getElementById("studentGroupAssign").value = group;
+      if (!IS_STUDENT_VIEW) {
+        try {
+          await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/config`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ experiment_group: group })
+          });
+          currentAssignedGroup = group;
+        } catch (_) {}
+      }
+      loadTeachingView();
+    }
+
+    async function copyBlindedStudentLink() {
+      const sid = encodeURIComponent(getStudentId());
+      const url = `${window.location.origin}/?student=${sid}&student_view=1`;
+      try {
+        await copyTextWithFallback(url);
+        setStatus("groupConfigStatus", `已复制盲法学生链接：${url}`);
+      } catch (err) {
+        setStatus("groupConfigStatus", `复制失败：${err.message}`, true);
+      }
+    }
+
     async function loadPrimerAndReadiness() {
       if (!primerData) {
         primerData = await fetchJsonChecked("/api/primer");
         renderPrimerSection();
         renderOpenBookToolbox();
       }
-      await refreshReadinessBadge();
+      await resetAndLoadReadinessUI();
     }
 
-    async function refreshReadinessBadge() {
+    async function resetAndLoadReadinessUI() {
+      // Clear all prior student's answers & feedback to prevent answer leakage across participants
+      document.querySelectorAll('#primerQuiz input[type="radio"]').forEach(r => { r.checked = false; });
+      document.querySelectorAll('[id^="rq_fb_"]').forEach(el => {
+        el.className = "muted";
+        el.textContent = "";
+      });
+      document.getElementById("readinessResult").textContent = "";
+
+      const badge = document.getElementById("readinessBadge");
       try {
         const saved = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness`);
-        const badge = document.getElementById("readinessBadge");
         if (saved && saved.total) {
           badge.textContent = `热身小测：${saved.score} / ${saved.total}`;
+          for (const [qid, idx] of Object.entries(saved.answers || {})) {
+            const radio = document.querySelector(`input[name="rq_${qid}"][value="${idx}"]`);
+            if (radio) radio.checked = true;
+          }
         } else {
           badge.textContent = "热身小测：未完成";
         }
-      } catch (_) {}
+      } catch (_) {
+        badge.textContent = "热身小测：未完成";
+      }
     }
 
     function renderPrimerSection() {
@@ -621,7 +795,7 @@
           <div style="margin-top:6px;">
             ${(q.options || []).map((opt, oi) => `
               <label style="display:block;margin:4px 0;">
-                <input type="radio" name="rq_${escapeHtml(q.question_id)}" value="${oi}" ${oi === 0 ? "checked" : ""} />
+                <input type="radio" name="rq_${escapeHtml(q.question_id)}" value="${oi}" />
                 ${formatProofHtml(opt)}
               </label>
             `).join("")}
@@ -634,11 +808,25 @@
 
     async function submitReadinessQuiz() {
       if (!primerData) return;
+      const quiz = primerData.readiness_quiz || [];
       const answers = {};
-      for (const q of (primerData.readiness_quiz || [])) {
+      const missing = [];
+      for (let i = 0; i < quiz.length; i++) {
+        const q = quiz[i];
         const chosen = document.querySelector(`input[name="rq_${q.question_id}"]:checked`);
-        if (chosen) answers[q.question_id] = parseInt(chosen.value, 10);
+        if (!chosen) {
+          missing.push(`Q${i + 1}`);
+        } else {
+          answers[q.question_id] = parseInt(chosen.value, 10);
+        }
       }
+      if (missing.length) {
+        setStatus("readinessResult", `请先完成全部热身题再提交（未选：${missing.join("、")}）。`, true);
+        return;
+      }
+
+      const btn = document.getElementById("readinessSubmitBtn");
+      btn.disabled = true;
       try {
         const res = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness-check`, {
           method: "POST",
@@ -653,7 +841,7 @@
             renderMath(el);
           }
         }
-        await refreshReadinessBadge();
+        document.getElementById("readinessBadge").textContent = `热身小测：${res.score} / ${res.total}`;
         setStatus(
           "readinessResult",
           res.ready_for_capture
@@ -663,6 +851,8 @@
         );
       } catch (err) {
         setStatus("readinessResult", `热身提交失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -690,7 +880,6 @@
       btn.classList.add("open");
       const card = (primerData.tool_cards || []).find(c => c.card_id === cardId);
       if (!card) return;
-      // Silently log theorem_peek event to surface which tool the student instinctively reaches for
       pushEvent("theorem_peek", cardId);
       detail.innerHTML = `
         <strong>${escapeHtml(card.name)}</strong>
@@ -702,10 +891,36 @@
       renderMath(detail);
     }
 
-    async function onStudentChanged() {
+    function hasUnsavedCaptureWork() {
+      const hasText = document.getElementById("draftText").value.trim().length > 0;
+      const hasStrokes = canvasHistory.length > 1;
+      return (hasText || hasStrokes) && !currentTraceId;
+    }
+
+    function handleProblemSelectChange() {
+      const nextPid = document.getElementById("problemSelect").value;
+      if (currentProblemId && nextPid !== currentProblemId && hasUnsavedCaptureWork()) {
+        if (!window.confirm("当前题目有尚未提交的草稿或手写内容，切换题目将会清空，确认切换吗？")) {
+          document.getElementById("problemSelect").value = currentProblemId;
+          return;
+        }
+      }
       renderSelectedProblem();
+    }
+
+    async function onStudentChanged() {
+      const nextSid = getStudentId();
+      if (nextSid !== lastStudentId && hasUnsavedCaptureWork()) {
+        if (!window.confirm("当前学生有尚未提交的草稿或手写内容，切换学生 ID 将清空当前草稿，确认切换吗？")) {
+          document.getElementById("studentId").value = lastStudentId;
+          return;
+        }
+      }
+      lastStudentId = nextSid;
+      renderSelectedProblem();
+      await loadStudentConfig();
       await refreshProgressPill();
-      await refreshReadinessBadge();
+      await resetAndLoadReadinessUI();
       const active = document.querySelector(".panel.active").id;
       if (active === "tab-audit") loadAuditList();
       if (active === "tab-teach") refreshTeachingItems();
@@ -723,9 +938,17 @@
 
     async function init() {
       try {
+        const urlStudent = URL_PARAMS.get("student");
+        if (urlStudent) {
+          document.getElementById("studentId").value = urlStudent;
+          lastStudentId = urlStudent;
+        }
         const status = await fetchJsonChecked("/api/status");
+        currentApiMode = status.api_mode;
         document.getElementById("apiModeBadge").textContent =
           status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
+        document.getElementById("offlineModeNotice").style.display =
+          status.api_mode === "live" ? "none" : "block";
 
         allProblems = await fetchJsonChecked("/api/problems");
         const coreOptions = allProblems
@@ -738,29 +961,39 @@
         setupDraftTracker();
         setupCanvas();
         setupClipboardPaste();
+        await loadStudentConfig();
         await loadPrimerAndReadiness();
         renderSelectedProblem();
         await refreshProgressPill();
+        applyStudentViewRestrictions();
       } catch (err) {
-        setStatus("captureStatus", `初始化失败：${err.message}`, true);
+        showToast(`初始化失败：${err.message}`, true);
       }
     }
 
     function renderSelectedProblem() {
       const pid = document.getElementById("problemSelect").value;
+      currentProblemId = pid;
       const prob = allProblems.find(p => p.problem_id === pid);
       const box = document.getElementById("problemStatement");
       box.innerHTML = prob ? formatProofHtml(prob.latex_statement) : "";
       renderMath(box);
 
       traceEvents = [];
-      lastInputTime = Date.now();
-      lastStrokeTime = Date.now();
+      problemOpenedAt = Date.now();
+      lastInputTime = problemOpenedAt;
+      lastStrokeTime = problemOpenedAt;
+      lastEraseSnapTime = 0;
+      eraseSnapCount = 0;
       lastDraftValue = "";
+      pendingDeletedBuf = "";
+      if (deleteDebounceTimer) clearTimeout(deleteDebounceTimer);
       currentTraceId = null;
       currentRecallQs = [];
       currentProbes = [];
       latestOcr = { transcription: "", crossed_out_notes: [] };
+      eraserMode = false;
+      document.getElementById("eraserBtn").textContent = "切换橡皮擦";
       document.getElementById("draftText").value = "";
       document.getElementById("draftPreview").textContent = "输入含 $...$ 的草稿后自动渲染公式";
       document.getElementById("photoInput").value = "";
@@ -776,10 +1009,24 @@
     }
 
     function pushEvent(kind, payload, snapshot_b64 = null) {
-      const ev = { timestamp_ms: Date.now() % 100000000, kind, payload };
+      const ev = { timestamp_ms: Math.max(0, Date.now() - problemOpenedAt), kind, payload };
       if (snapshot_b64) ev.snapshot_b64 = snapshot_b64;
       traceEvents.push(ev);
       document.getElementById("traceEventCounter").textContent = `已记录过程事件：${traceEvents.length} 条`;
+    }
+
+    function extractDeletedSpan(oldText, newText) {
+      let start = 0;
+      while (start < oldText.length && start < newText.length && oldText[start] === newText[start]) {
+        start++;
+      }
+      let oldEnd = oldText.length;
+      let newEnd = newText.length;
+      while (oldEnd > start && newEnd > start && oldText[oldEnd - 1] === newText[newEnd - 1]) {
+        oldEnd--;
+        newEnd--;
+      }
+      return oldText.slice(start, oldEnd);
     }
 
     function setupDraftTracker() {
@@ -790,9 +1037,21 @@
         const gap = now - lastInputTime;
         if (gap >= 8000) pushEvent("pause", String(gap));
         const val = ta.value;
-        if (val.length + 4 < lastDraftValue.length) {
-          pushEvent("delete", lastDraftValue.slice(val.length));
+        if (val.length < lastDraftValue.length) {
+          const deleted = extractDeletedSpan(lastDraftValue, val);
+          if (deleted) {
+            pendingDeletedBuf = deleted + pendingDeletedBuf;
+            if (deleteDebounceTimer) clearTimeout(deleteDebounceTimer);
+            deleteDebounceTimer = setTimeout(() => {
+              if (pendingDeletedBuf.trim()) pushEvent("delete", pendingDeletedBuf.slice(0, 120));
+              pendingDeletedBuf = "";
+            }, 1500);
+          }
         } else {
+          if (pendingDeletedBuf.trim()) {
+            pushEvent("delete", pendingDeletedBuf.slice(0, 120));
+            pendingDeletedBuf = "";
+          }
           pushEvent("input", val.slice(-40));
         }
         lastInputTime = now;
@@ -810,6 +1069,7 @@
 
     function undoCanvas() {
       if (canvasHistory.length <= 1) return;
+      const beforeUrl = canvasHistory[canvasHistory.length - 1];
       canvasHistory.pop();
       const prevUrl = canvasHistory[canvasHistory.length - 1];
       const canvas = document.getElementById("scratchpad");
@@ -817,14 +1077,31 @@
       const img = new Image();
       img.onload = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       };
       img.src = prevUrl;
-      pushEvent("canvas_erase", "undo_stroke");
+      recordThrottledErase("undo_stroke", beforeUrl);
+    }
+
+    function recordThrottledErase(reason, fallbackUrl = null) {
+      const now = Date.now();
+      let snap = null;
+      if (eraseSnapCount < 4 && now - lastEraseSnapTime >= 2000) {
+        const canvas = document.getElementById("scratchpad");
+        snap = fallbackUrl || canvas.toDataURL("image/jpeg", 0.7);
+        lastEraseSnapTime = now;
+        eraseSnapCount += 1;
+      }
+      pushEvent("canvas_erase", reason, snap);
     }
 
     function setupCanvas() {
       const canvas = document.getElementById("scratchpad");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = 600;
+      const cssH = 280;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -848,16 +1125,14 @@
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
         if (eraserMode) {
-          // Capture pre-erase snapshot so Layer 2 cued recall knows what was erased
-          const preEraseSnap = canvas.toDataURL("image/png");
-          pushEvent("canvas_erase", "stroke_erased_on_canvas", preEraseSnap);
+          recordThrottledErase("stroke_erased_on_canvas");
         }
       });
       canvas.addEventListener("pointermove", e => {
         if (!drawing) return;
         const p = getPos(e);
-        const w = parseFloat(document.getElementById("penWidth").value || "3.5");
-        ctx.lineWidth = eraserMode ? 22 : w;
+        const w = parseFloat(document.getElementById("penWidth").value || "3.5") * dpr;
+        ctx.lineWidth = eraserMode ? 22 * dpr : w;
         ctx.strokeStyle = eraserMode ? "#ffffff" : "#111827";
         ctx.lineCap = "round";
         ctx.lineTo(p.x, p.y);
@@ -873,6 +1148,8 @@
 
     function setupClipboardPaste() {
       window.addEventListener("paste", event => {
+        // Only intercept screenshot paste when Tab 1 (Capture) is active
+        if (!document.getElementById("tab-capture").classList.contains("active")) return;
         const items = (event.clipboardData && event.clipboardData.items) || [];
         for (const item of items) {
           if (item.type && item.type.startsWith("image/")) {
@@ -896,7 +1173,7 @@
       const canvas = document.getElementById("scratchpad");
       const ctx = canvas.getContext("2d");
       if (recordEvent) {
-        pushEvent("canvas_erase", "cleared_entire_canvas", canvas.toDataURL("image/png"));
+        recordThrottledErase("cleared_entire_canvas");
       }
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -923,7 +1200,7 @@
     }
 
     function ocrCanvas() {
-      runOcr(document.getElementById("scratchpad").toDataURL("image/png"));
+      runOcr(document.getElementById("scratchpad").toDataURL("image/jpeg", 0.8));
     }
 
     function ocrUploadedPhoto(event) {
@@ -935,9 +1212,18 @@
     }
 
     async function submitTrace() {
+      if (pendingDeletedBuf.trim()) {
+        pushEvent("delete", pendingDeletedBuf.slice(0, 120));
+        pendingDeletedBuf = "";
+      }
       const studentId = getStudentId();
       const pid = document.getElementById("problemSelect").value;
       currentTraceId = `${pid}_${Date.now()}`;
+      const canvas = document.getElementById("scratchpad");
+      const scratchpad_image_b64 = canvasHistory.length > 1 ? canvas.toDataURL("image/jpeg", 0.75) : null;
+
+      const btn = document.getElementById("submitTraceBtn");
+      btn.disabled = true;
       try {
         const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(studentId)}/traces`, {
           method: "POST",
@@ -946,6 +1232,7 @@
             trace_id: currentTraceId,
             problem_id: pid,
             draft_text: document.getElementById("draftText").value,
+            scratchpad_image_b64,
             ocr_transcription: latestOcr.transcription || null,
             crossed_out_notes: latestOcr.crossed_out_notes || [],
             events: traceEvents
@@ -953,37 +1240,37 @@
         });
         currentRecallQs = data.cued_recall_questions || [];
         currentProbes = data.micro_probes || [];
-        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请花 1 分钟回答下方追问：`);
+        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请花 1 分钟回答下方追问与微探针：`);
         await refreshProgressPill();
 
         const container = document.getElementById("followupContainer");
         let html = "<h4>第 2 层：卡点回放追问</h4>";
         currentRecallQs.forEach((q, idx) => {
-          html += `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="说说当时一闪而过的念头..." />`;
+          html += `<p><strong>Q${idx + 1}:</strong> ${formatProofHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="说说当时一闪而过的念头..." />`;
         });
-        html += "<h4 style='margin-top:16px;'>第 3 层：诊断式微探针</h4>";
+        html += "<h4 style='margin-top:16px;'>第 3 层：诊断式微探针（请全部选择后再保存）</h4>";
         currentProbes.forEach((p, idx) => {
-          html += `<p><strong>${escapeHtml(p.question)}</strong></p>`;
-          p.options.forEach((opt, oi) => {
-            html += `<label style="display:block;margin:4px 0;"><input type="radio" name="probe_${idx}" value="${escapeHtml(opt)}" ${oi===0?"checked":""}/> ${escapeHtml(opt)}</label>`;
+          html += `<p><strong>${formatProofHtml(p.question)}</strong></p>`;
+          p.options.forEach((opt) => {
+            html += `<label style="display:block;margin:4px 0;"><input type="radio" name="probe_${idx}" value="${escapeHtml(opt)}" /> ${formatProofHtml(opt)}</label>`;
           });
         });
         container.innerHTML = html;
+        renderMath(container);
         document.getElementById("followupCard").style.display = "block";
       } catch (err) {
+        currentTraceId = null;
         setStatus("captureStatus", `提交失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
       }
     }
 
     async function saveFollowups() {
-      const studentId = getStudentId();
-      const cued_recall = currentRecallQs.map((q, idx) => ({
-        hotspot_summary: "hotspot",
-        question: q,
-        student_answer: document.getElementById(`recall_${idx}`).value
-      }));
+      const missingProbes = [];
       const micro_probes = currentProbes.map((p, idx) => {
         const chosen = document.querySelector(`input[name="probe_${idx}"]:checked`);
+        if (!chosen) missingProbes.push(`第 ${idx + 1} 题`);
         return {
           probe_id: p.probe_id,
           question: p.question,
@@ -991,6 +1278,17 @@
           student_answer: chosen ? chosen.value : ""
         };
       });
+      if (missingProbes.length) {
+        setStatus("captureStatus", `请先完成全部微探针选择（未选：${missingProbes.join("、")}）。`, true);
+        return;
+      }
+
+      const studentId = getStudentId();
+      const cued_recall = currentRecallQs.map((q, idx) => ({
+        hotspot_summary: "hotspot",
+        question: q,
+        student_answer: document.getElementById(`recall_${idx}`).value
+      }));
       try {
         await fetchJsonChecked(
           `/api/students/${encodeURIComponent(studentId)}/traces/${encodeURIComponent(currentTraceId)}/followups`,
@@ -1001,6 +1299,7 @@
           }
         );
         setStatus("captureStatus", "三层采集保存完成！可切换下一题，或导出 student_bundle.zip 到 Colab。");
+        showToast("本题三层采集数据已保存！");
       } catch (err) {
         setStatus("captureStatus", `保存失败：${err.message}`, true);
       }
@@ -1008,6 +1307,9 @@
 
     async function exportStudentBundle() {
       const studentId = getStudentId();
+      const btn = document.getElementById("exportBundleBtn");
+      btn.disabled = true;
+      showToast(`正在打包导出 ${studentId} 的 student_bundle.zip...`);
       try {
         const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/export-bundle`, { method: "POST" });
         if (!resp.ok) {
@@ -1021,22 +1323,36 @@
         a.download = `${studentId}_student_bundle.zip`;
         a.click();
         URL.revokeObjectURL(url);
+        showToast(`已下载 ${studentId}_student_bundle.zip！`);
       } catch (err) {
-        setStatus("captureStatus", `导出失败：${err.message}`, true);
+        showToast(`导出失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
       }
     }
 
     async function runLocalDryDemo() {
       const studentId = getStudentId();
-      setStatus("captureStatus", "正在本地模拟生成教学包...");
+      const btn = document.getElementById("dryDemoBtn");
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = "生成中...";
+      showToast(`正在为 ${studentId} 模拟生成教学包...`);
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?max_problems=4`,
           { method: "POST" }
         );
-        setStatus("captureStatus", `已生成并导入 ${data.imported_count} 条教学项，请切换至“抽检”或“补丁教学”标签页查看。`);
+        showToast(`已为 ${studentId} 生成并导入 ${data.imported_count} 条教学项！可前往 Tab 2 抽检或 Tab 3 学习。`);
+        const active = document.querySelector(".panel.active").id;
+        if (active === "tab-audit") loadAuditList();
+        if (active === "tab-teach") refreshTeachingItems();
+        if (active === "tab-report") loadPatchbookAndAnalytics();
       } catch (err) {
-        setStatus("captureStatus", `模拟生成失败：${err.message}`, true);
+        showToast(`模拟生成失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     }
 
@@ -1089,7 +1405,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ problem_id: pid, raw_json })
         });
-        setStatus("byoStatus", `单题教学项已导入：${data.item_id}`);
+        setStatus("byoStatus", `单题教学项已导入：${data.item_id}（审核状态已重置为 pending）`);
         loadAuditList();
       } catch (err) {
         setStatus("byoStatus", `导入失败：${err.message}`, true);
@@ -1107,7 +1423,7 @@
           `/api/students/${encodeURIComponent(getStudentId())}/import-teaching-bundle`,
           { method: "POST", body: fd }
         );
-        setStatus("auditStatus", `导入成功：共 ${data.imported_count} 条教学项`);
+        setStatus("auditStatus", `导入成功：共 ${data.imported_count} 条教学项（旧审核记录已重置）`);
         loadAuditList();
       } catch (err) {
         setStatus("auditStatus", `导入被拒：${err.message}`, true);
@@ -1127,7 +1443,7 @@
             <h4>${escapeHtml(row.item.item_id)} · 状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
             <div class="math-hero">${row.problem ? formatProofHtml(row.problem.latex_statement) : escapeHtml(row.item.problem_id)}</div>
             <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
-            <pre style="white-space:pre-wrap;background:#f4f6fa;padding:12px;border-radius:6px;font-size:13.5px;">${escapeHtml(row.item.master_cot)}</pre>
+            <div class="cot-box">${formatProofHtml(row.item.master_cot)}</div>
             <div class="toolbar">
               <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1" />
               <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
@@ -1173,7 +1489,10 @@
           return;
         }
         sel.innerHTML = rows
-          .map(r => `<option value="${escapeHtml(r.item_id)}">${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}</option>`)
+          .map(r => {
+            const tag = r.audit_status === "approved" ? " [已审通过]" : r.audit_status === "rejected_fallacy" ? " [已拦截伪证]" : " [待抽检]";
+            return `<option value="${escapeHtml(r.item_id)}">${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}${tag}</option>`;
+          })
           .join("");
         loadTeachingView();
       } catch (err) {
@@ -1184,7 +1503,7 @@
     async function loadTeachingView() {
       const itemId = document.getElementById("teachItemSelect").value;
       if (!itemId) return;
-      const mode = document.getElementById("groupModeSelect").value;
+      const mode = IS_STUDENT_VIEW ? currentAssignedGroup : document.getElementById("groupModeSelect").value;
       const box = document.getElementById("teachContent");
       variantStartTime = Date.now();
       variantUsedPatchHint = false;
@@ -1193,6 +1512,9 @@
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${encodeURIComponent(mode)}`
         );
 
+        const auditBanner = data.audit_status === "pending"
+          ? `<div class="notice-banner">提示：本题项尚未完成主导者人工抽检（当前状态：待抽检）。正式实验前建议先在 Tab 2 核查零伪证。</div>`
+          : "";
         const probHtml = data.problem ? `<div class="math-hero">${formatProofHtml(data.problem.latex_statement)}</div>` : "";
         const variantCard = data.variant_problem ? `
           <div class="card">
@@ -1200,8 +1522,8 @@
             <div class="math-hero">${formatProofHtml(data.variant_problem.latex_statement)}</div>
             <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得写明判别法前提条件）..."></textarea>
             <div class="toolbar" style="margin-top:10px;">
-              <button class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
-              <span class="muted">系统将自动记录耗时与严谨通过率，用于 A/B 实验对比。</span>
+              <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
+              <span class="muted">系统分别记录“首次独立通过率”与“最终通过率”，防止重试扭曲指标。</span>
             </div>
             <div id="variantFeedback" class="status-line"></div>
           </div>
@@ -1221,6 +1543,7 @@
 
         if (data.mode === "control") {
           box.innerHTML = `
+            ${auditBanner}
             <div class="card">
               <h3>对照组视图（标准参考证明）</h3>
               ${probHtml}
@@ -1235,29 +1558,30 @@
         const diffHtml = (data.thinking_diff || []).map(step => `
           <div class="diff-step ${escapeHtml(step.kind)}">
             <strong>[${step.kind === "keep" ? "保留你的直觉 ✓" : step.kind === "minimal_edit" ? "最小关键改动 ★" : "顺延收尾"}]</strong>
-            <div><span class="muted">原思路：</span>${escapeHtml(step.student_segment)}</div>
-            <div><strong>新思路：</strong>${escapeHtml(step.master_segment)}</div>
-            <div class="muted">原因：${escapeHtml(step.rationale)}</div>
+            <div><span class="muted">原思路：</span>${formatProofHtml(step.student_segment)}</div>
+            <div><strong>新思路：</strong>${formatProofHtml(step.master_segment)}</div>
+            <div class="muted">原因：${formatProofHtml(step.rationale)}</div>
           </div>
         `).join("");
 
         const p = data.if_then_patch;
         box.innerHTML = `
+          ${auditBanner}
           <div class="card">
             <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
             ${probHtml}
             <div style="margin-top:14px;">${diffHtml}</div>
             <div class="patch-card">
               <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
-              <div><strong>当遇到：</strong>${escapeHtml(p.trigger_when)}</div>
-              <div><strong>别急着：</strong>${escapeHtml(p.avoid_habit)}</div>
-              <div><strong>改为：</strong>${escapeHtml(p.do_instead)}</div>
+              <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
+              <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
+              <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
             </div>
           </div>
           <div class="grid-2">
             <div class="card">
               <h3>左栏：按你的习惯怎么想通</h3>
-              <ul>${(data.think_column || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+              <ul>${(data.think_column || []).map(x => `<li>${formatProofHtml(x)}</li>`).join("")}</ul>
             </div>
             <div class="card">
               <h3>右栏：作业/考试规范证明步骤</h3>
@@ -1266,7 +1590,7 @@
           </div>
           <div class="card">
             <h3>防假懂遮罩回填</h3>
-            <p>${escapeHtml(data.cloze_prompt)}</p>
+            <p>${formatProofHtml(data.cloze_prompt)}</p>
             <div class="toolbar">
               <input type="text" id="clozeFill" style="flex:1" placeholder="用你自己的话补全刚才那一步关键转折..." />
               <button data-item-id="${escapeHtml(itemId)}" onclick="checkCloze(this)">提交检查</button>
@@ -1277,13 +1601,14 @@
         `;
         renderMath(box);
       } catch (err) {
-        box.innerHTML = `<div class='card error-line'>加载教学视图失败：${escapeHtml(err.message)}</div>`;
+        box.innerHTML = `<div class='card error-line'>${escapeHtml(err.message)}</div>`;
       }
     }
 
     async function checkCloze(btn) {
       const itemId = btn.dataset.itemId;
       const fill = document.getElementById("clozeFill").value;
+      btn.disabled = true;
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/cloze`,
@@ -1293,13 +1618,18 @@
             body: JSON.stringify({ student_fill: fill })
           }
         );
-        let msg = data.feedback;
+        const fbEl = document.getElementById("clozeFeedback");
+        fbEl.className = data.is_correct ? "status-line" : "error-line";
+        let html = formatProofHtml(data.feedback);
         if (!data.is_correct && data.patch_hint) {
-          msg += ` 【补丁提醒：${data.patch_hint.do_instead}】`;
+          html += ` 【补丁提醒：${formatProofHtml(data.patch_hint.do_instead)}】`;
         }
-        setStatus("clozeFeedback", msg, !data.is_correct);
+        fbEl.innerHTML = html;
+        renderMath(fbEl);
       } catch (err) {
         setStatus("clozeFeedback", `回填检查失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -1308,6 +1638,7 @@
       const mode = btn.dataset.mode;
       const proof = document.getElementById("variantProofInput").value;
       const elapsedSec = Math.max(1, Math.round((Date.now() - variantStartTime) / 1000));
+      btn.disabled = true;
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/variant-submit`,
@@ -1322,14 +1653,24 @@
             })
           }
         );
-        let msg = data.feedback;
+        const fbEl = document.getElementById("variantFeedback");
+        fbEl.className = data.is_rigorous ? "status-line" : "error-line";
+        let html = `${formatProofHtml(data.feedback)}（本次耗时 ${elapsedSec}s）`;
         if (!data.is_rigorous && data.patch_hint) {
           variantUsedPatchHint = true;
-          msg += ` 【补丁提示：${data.patch_hint.do_instead}】`;
+          html += ` 【补丁提示：${formatProofHtml(data.patch_hint.do_instead)}】`;
         }
-        setStatus("variantFeedback", `${msg}（已记录耗时 ${elapsedSec}s）`, !data.is_rigorous);
+        fbEl.innerHTML = html;
+        renderMath(fbEl);
+        variantStartTime = Date.now();
+        if (data.is_rigorous) {
+          btn.textContent = "已严谨通过 ✓";
+        } else {
+          btn.disabled = false;
+        }
       } catch (err) {
         setStatus("variantFeedback", `变体检查失败：${err.message}`, true);
+        btn.disabled = false;
       }
     }
 
@@ -1374,39 +1715,61 @@
                 <strong>${escapeHtml(p.patch_id)}</strong>
                 <span class="pill">触发 ${escapeHtml(p.count)} 次 · 关联题：${escapeHtml(p.problem_ids.join(", "))}</span>
               </div>
-              <div><strong>当遇到：</strong>${escapeHtml(p.trigger_when)}</div>
-              <div><strong>别急着：</strong>${escapeHtml(p.avoid_habit)}</div>
-              <div><strong>改为：</strong>${escapeHtml(p.do_instead)}</div>
+              <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
+              <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
+              <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
             </div>
           `).join("");
+          renderMath(pbBox);
         }
+
+        if (IS_STUDENT_VIEW) return;
 
         const m = await fetchJsonChecked("/api/analytics/metrics");
         const t = m.transfer.treatment;
         const c = m.transfer.control;
         anBox.innerHTML = `
           <div class="grid-4">
-            <div class="metric-tile"><div class="metric-label">实验组变体通过率</div><div class="metric-value">${fmtPct(t.pass_rate)}</div><div class="muted">${t.pass_count}/${t.attempt_count} 题</div></div>
-            <div class="metric-tile"><div class="metric-label">对照组变体通过率</div><div class="metric-value">${fmtPct(c.pass_rate)}</div><div class="muted">${c.pass_count}/${c.attempt_count} 题</div></div>
-            <div class="metric-tile"><div class="metric-label">实验组净提升 (Lift)</div><div class="metric-value">${fmtPct(m.transfer.transfer_lift)}</div><div class="muted">平均 KL=${fmtNum(m.alignment.mean_kl_score)}</div></div>
-            <div class="metric-tile"><div class="metric-label">人工抽检零伪证率</div><div class="metric-value">${fmtPct(m.audit.zero_fallacy_rate)}</div><div class="muted">已审 ${m.audit.total_reviewed} 题</div></div>
+            <div class="metric-tile">
+              <div class="metric-label">实验组变体通过率（首交 / 最终）</div>
+              <div class="metric-value">${fmtPct(t.first_attempt_pass_rate)} / ${fmtPct(t.eventual_pass_rate)}</div>
+              <div class="muted">${t.pass_count}/${t.unique_item_count} 题 · 均尝试 ${fmtNum(t.avg_attempts)} 次</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">对照组变体通过率（首交 / 最终）</div>
+              <div class="metric-value">${fmtPct(c.first_attempt_pass_rate)} / ${fmtPct(c.eventual_pass_rate)}</div>
+              <div class="muted">${c.pass_count}/${c.unique_item_count} 题 · 均尝试 ${fmtNum(c.avg_attempts)} 次</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">净提升（首交 Lift / 最终 Lift）</div>
+              <div class="metric-value">${fmtPct(m.transfer.first_attempt_lift)} / ${fmtPct(m.transfer.transfer_lift)}</div>
+              <div class="muted">平均 KL=${fmtNum(m.alignment.mean_kl_score)}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">人工抽检零伪证率</div>
+              <div class="metric-value">${fmtPct(m.audit.zero_fallacy_rate)}</div>
+              <div class="muted">已审 ${m.audit.total_reviewed} 题</div>
+            </div>
           </div>
           <h4 style="margin-top:18px;">分学生实验进度明细（共 ${m.total_students} 人）</h4>
-          <table>
-            <thead><tr><th>学生 ID</th><th>采集题数</th><th>教学项数</th><th>实验组变体通过</th><th>对照组变体通过</th><th>主观评分数</th></tr></thead>
-            <tbody>
-              ${(m.per_student || []).map(r => `
-                <tr>
-                  <td><code>${escapeHtml(r.student_id)}</code></td>
-                  <td>${escapeHtml(r.trace_count)}</td>
-                  <td>${escapeHtml(r.teaching_item_count)}</td>
-                  <td>${escapeHtml(r.treatment_pass)}</td>
-                  <td>${escapeHtml(r.control_pass)}</td>
-                  <td>${escapeHtml(r.rating_count)}</td>
-                </tr>
-              `).join("") || "<tr><td colspan='6' class='muted'>暂无学生数据</td></tr>"}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>学生 ID</th><th>分组</th><th>采集题数</th><th>教学项数</th><th>实验组变体通过</th><th>对照组变体通过</th><th>主观评分数</th></tr></thead>
+              <tbody>
+                ${(m.per_student || []).map(r => `
+                  <tr>
+                    <td><code>${escapeHtml(r.student_id)}</code></td>
+                    <td>${escapeHtml(r.experiment_group)}</td>
+                    <td>${escapeHtml(r.trace_count)}</td>
+                    <td>${escapeHtml(r.teaching_item_count)}</td>
+                    <td>${escapeHtml(r.treatment_pass)}</td>
+                    <td>${escapeHtml(r.control_pass)}</td>
+                    <td>${escapeHtml(r.rating_count)}</td>
+                  </tr>
+                `).join("") || "<tr><td colspan='7' class='muted'>暂无学生数据</td></tr>"}
+              </tbody>
+            </table>
+          </div>
         `;
       } catch (err) {
         anBox.innerHTML = `<div class="error-line">加载实验报表失败：${escapeHtml(err.message)}</div>`;

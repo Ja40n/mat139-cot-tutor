@@ -2,13 +2,66 @@ from __future__ import annotations
 
 import csv
 import io
+from collections import defaultdict
 from statistics import mean
 
 from mat139_tutor.storage import StudentStorage
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
 
 def _safe_mean(values: list[float | int]) -> float | None:
     return round(float(mean(values)), 4) if values else None
+
+
+def _sanitize_csv_cell(value: object) -> object:
+    if isinstance(value, str) and value:
+        stripped = value.lstrip(" ")
+        if value[0] in _FORMULA_PREFIXES or (stripped and stripped[0] in _FORMULA_PREFIXES):
+            return "'" + value
+    return value
+
+
+def _summarize_group(group_subs: list) -> dict:
+    """Group retries by (student_id, item_id) to separate first-attempt vs eventual pass rates."""
+    total_attempts = len(group_subs)
+    by_item: dict[tuple[str, str], list] = defaultdict(list)
+    for sub in group_subs:
+        by_item[(sub.student_id, sub.item_id)].append(sub)
+
+    unique_count = len(by_item)
+    first_passes = 0
+    eventual_passes = 0
+    canonical_times: list[int] = []
+    attempt_counts: list[int] = []
+
+    for _key, attempts in by_item.items():
+        attempts.sort(key=lambda s: (s.submitted_at, s.submission_id))
+        attempt_counts.append(len(attempts))
+        if attempts[0].is_rigorous:
+            first_passes += 1
+        first_rigorous = next((a for a in attempts if a.is_rigorous), None)
+        if first_rigorous is not None:
+            eventual_passes += 1
+            if first_rigorous.time_spent_sec is not None:
+                canonical_times.append(first_rigorous.time_spent_sec)
+        elif attempts[0].time_spent_sec is not None:
+            canonical_times.append(attempts[0].time_spent_sec)
+
+    first_rate = round(first_passes / unique_count, 4) if unique_count else None
+    eventual_rate = round(eventual_passes / unique_count, 4) if unique_count else None
+
+    return {
+        "unique_item_count": unique_count,
+        "attempt_count": total_attempts,
+        "pass_count": eventual_passes,
+        "first_attempt_pass_count": first_passes,
+        "first_attempt_pass_rate": first_rate,
+        "eventual_pass_rate": eventual_rate,
+        "pass_rate": eventual_rate,
+        "avg_attempts": _safe_mean(attempt_counts),
+        "avg_time_sec": _safe_mean(canonical_times),
+    }
 
 
 def compute_experiment_metrics(
@@ -39,6 +92,7 @@ def compute_experiment_metrics(
         decisions = storage.get_audit_decisions(sid)
         subs = storage.list_variant_submissions(sid)
         ratings = storage.list_alignment_ratings(sid)
+        cfg = storage.load_student_config(sid)
 
         total_traces += len(traces)
         total_teaching_items += len(items)
@@ -63,49 +117,39 @@ def compute_experiment_metrics(
             else:
                 ctrl_feels.append(r.feels_like_my_thinking)
 
-        s_treat_pass = 0
-        s_treat_total = 0
-        s_ctrl_pass = 0
-        s_ctrl_total = 0
-        for sub in subs:
-            if sub.mode == "treatment":
-                treat_subs.append(sub)
-                s_treat_total += 1
-                if sub.is_rigorous:
-                    s_treat_pass += 1
-            else:
-                ctrl_subs.append(sub)
-                s_ctrl_total += 1
-                if sub.is_rigorous:
-                    s_ctrl_pass += 1
+        s_treat = [s for s in subs if s.mode == "treatment"]
+        s_ctrl = [s for s in subs if s.mode == "control"]
+        treat_subs.extend(s_treat)
+        ctrl_subs.extend(s_ctrl)
+
+        st_sum = _summarize_group(s_treat)
+        sc_sum = _summarize_group(s_ctrl)
 
         per_student.append(
             {
                 "student_id": sid,
+                "experiment_group": cfg.experiment_group if cfg else "treatment",
                 "trace_count": len(traces),
                 "teaching_item_count": len(items),
-                "treatment_pass": f"{s_treat_pass}/{s_treat_total}",
-                "control_pass": f"{s_ctrl_pass}/{s_ctrl_total}",
+                "treatment_pass": f"{st_sum['pass_count']}/{st_sum['unique_item_count']}",
+                "control_pass": f"{sc_sum['pass_count']}/{sc_sum['unique_item_count']}",
                 "rating_count": len(ratings),
             }
         )
-
-    def _summarize_group(group_subs) -> dict:
-        total = len(group_subs)
-        passed = sum(1 for s in group_subs if s.is_rigorous)
-        times = [s.time_spent_sec for s in group_subs if s.time_spent_sec is not None]
-        return {
-            "attempt_count": total,
-            "pass_count": passed,
-            "pass_rate": round(passed / total, 4) if total else None,
-            "avg_time_sec": _safe_mean(times),
-        }
 
     treat_summary = _summarize_group(treat_subs)
     ctrl_summary = _summarize_group(ctrl_subs)
     transfer_lift = (
         round(treat_summary["pass_rate"] - ctrl_summary["pass_rate"], 4)
         if treat_summary["pass_rate"] is not None and ctrl_summary["pass_rate"] is not None
+        else None
+    )
+    first_attempt_lift = (
+        round(
+            treat_summary["first_attempt_pass_rate"] - ctrl_summary["first_attempt_pass_rate"], 4
+        )
+        if treat_summary["first_attempt_pass_rate"] is not None
+        and ctrl_summary["first_attempt_pass_rate"] is not None
         else None
     )
 
@@ -134,18 +178,10 @@ def compute_experiment_metrics(
             "treatment": treat_summary,
             "control": ctrl_summary,
             "transfer_lift": transfer_lift,
+            "first_attempt_lift": first_attempt_lift,
         },
         "per_student": per_student,
     }
-
-
-_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
-
-
-def _sanitize_csv_cell(value: object) -> object:
-    if isinstance(value, str) and value and value[0] in _FORMULA_PREFIXES:
-        return "'" + value
-    return value
 
 
 def export_experiment_csv(storage: StudentStorage) -> str:
@@ -158,12 +194,15 @@ def export_experiment_csv(storage: StudentStorage) -> str:
             "item_id",
             "variant_problem_id",
             "mode",
+            "attempt_index",
             "is_rigorous",
             "first_error_step",
             "used_patch_hint",
             "time_spent_sec",
             "feels_like_my_thinking",
             "clarity_score",
+            "comment",
+            "readiness_score",
             "audit_status",
             "submitted_at",
         ]
@@ -171,16 +210,19 @@ def export_experiment_csv(storage: StudentStorage) -> str:
     for sid in storage.list_students():
         decisions = storage.get_audit_decisions(sid)
         ratings = {(r.item_id, r.mode): r for r in storage.list_alignment_ratings(sid)}
+        readiness = storage.load_readiness_attempt(sid)
+        readiness_str = f"{readiness.score}/{readiness.total}" if readiness else ""
         subs = storage.list_variant_submissions(sid)
 
-        # Find the last submission index per (item_id, mode) so each rating is attached only once
         last_idx_by_key: dict[tuple[str, str], int] = {}
         for idx, sub in enumerate(subs):
             last_idx_by_key[(sub.item_id, sub.mode)] = idx
 
+        attempt_counter: dict[tuple[str, str], int] = defaultdict(int)
         emitted_rating_keys: set[tuple[str, str]] = set()
         for idx, sub in enumerate(subs):
             key = (sub.item_id, sub.mode)
+            attempt_counter[key] += 1
             attach_rating = last_idx_by_key.get(key) == idx and key in ratings
             rating = ratings[key] if attach_rating else None
             if attach_rating:
@@ -192,18 +234,20 @@ def export_experiment_csv(storage: StudentStorage) -> str:
                     _sanitize_csv_cell(sub.item_id),
                     _sanitize_csv_cell(sub.variant_problem_id),
                     sub.mode,
+                    attempt_counter[key],
                     sub.is_rigorous,
                     sub.first_error_step if sub.first_error_step is not None else "",
                     sub.used_patch_hint,
                     sub.time_spent_sec if sub.time_spent_sec is not None else "",
                     rating.feels_like_my_thinking if rating else "",
                     rating.clarity_score if rating else "",
+                    _sanitize_csv_cell(rating.comment) if rating else "",
+                    readiness_str,
                     dec.status if dec else "pending",
                     sub.submitted_at,
                 ]
             )
 
-        # Emit rating-only rows for rated items without a variant submission so CSV aligns with metrics
         for key, rating in ratings.items():
             if key in emitted_rating_keys:
                 continue
@@ -218,8 +262,11 @@ def export_experiment_csv(storage: StudentStorage) -> str:
                     "",
                     "",
                     "",
+                    "",
                     rating.feels_like_my_thinking,
                     rating.clarity_score,
+                    _sanitize_csv_cell(rating.comment),
+                    readiness_str,
                     dec.status if dec else "pending",
                     rating.rated_at,
                 ]
@@ -248,12 +295,13 @@ def export_experiment_markdown(storage: StudentStorage) -> str:
         "",
         "## 1. 变体迁移效果（实验组 vs 对照组）",
         "",
-        "| 组别 | 作答数 | 严谨通过数 | 独立通过率 | 平均耗时 (秒) | 主观“像我的思路”评分 (1-5) |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: |",
-        f"| **实验组 (Treatment · Diff+补丁)** | {t['attempt_count']} | {t['pass_count']} | {_pct(t['pass_rate'])} | {_num(t['avg_time_sec'])} | {_num(m['alignment']['treatment_mean_feels_like_my_thinking'])} |",
-        f"| **对照组 (Control · 标准证明)** | {c['attempt_count']} | {c['pass_count']} | {_pct(c['pass_rate'])} | {_num(c['avg_time_sec'])} | {_num(m['alignment']['control_mean_feels_like_my_thinking'])} |",
+        "| 组别 | 题数 | 首次通过率 | 最终通过率 | 平均尝试次数 | 平均耗时 (秒) | 主观“像我的思路”评分 (1-5) |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| **实验组 (Treatment · Diff+补丁)** | {t['unique_item_count']} | {_pct(t['first_attempt_pass_rate'])} | {_pct(t['eventual_pass_rate'])} | {_num(t['avg_attempts'])} | {_num(t['avg_time_sec'])} | {_num(m['alignment']['treatment_mean_feels_like_my_thinking'])} |",
+        f"| **对照组 (Control · 标准证明)** | {c['unique_item_count']} | {_pct(c['first_attempt_pass_rate'])} | {_pct(c['eventual_pass_rate'])} | {_num(c['avg_attempts'])} | {_num(c['avg_time_sec'])} | {_num(m['alignment']['control_mean_feels_like_my_thinking'])} |",
         "",
-        f"- **实验组净提升（Transfer Lift）**：**{_pct(m['transfer']['transfer_lift'])}**",
+        f"- **首次独立通过率净提升（First-Attempt Lift）**：**{_pct(m['transfer']['first_attempt_lift'])}**",
+        f"- **最终通过率净提升（Transfer Lift）**：**{_pct(m['transfer']['transfer_lift'])}**",
         "",
         "## 2. 严谨性与最小修改度",
         "",
@@ -264,11 +312,11 @@ def export_experiment_markdown(storage: StudentStorage) -> str:
         "",
         "## 3. 分学生明细",
         "",
-        "| 学生 ID | 采集题数 | 教学项数 | 实验组变体通过 | 对照组变体通过 | 评分数 |",
-        "| :--- | ---: | ---: | :---: | :---: | ---: |",
+        "| 学生 ID | 分组 | 采集题数 | 教学项数 | 实验组变体通过 | 对照组变体通过 | 评分数 |",
+        "| :--- | :---: | ---: | ---: | :---: | :---: | ---: |",
     ]
     for row in m["per_student"]:
         lines.append(
-            f"| `{row['student_id']}` | {row['trace_count']} | {row['teaching_item_count']} | {row['treatment_pass']} | {row['control_pass']} | {row['rating_count']} |"
+            f"| `{row['student_id']}` | {row['experiment_group']} | {row['trace_count']} | {row['teaching_item_count']} | {row['treatment_pass']} | {row['control_pass']} | {row['rating_count']} |"
         )
     return "\n".join(lines) + "\n"

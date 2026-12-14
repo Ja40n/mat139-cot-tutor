@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import uuid
 from pathlib import Path
@@ -39,6 +40,7 @@ from mat139_tutor.schemas import (
     ProofProblem,
     RawTrace,
     ReadinessAttempt,
+    StudentConfig,
     StudentProfile,
     TraceEvent,
     VariantSubmission,
@@ -57,10 +59,15 @@ DEFAULT_DATA_DIR = DEFAULT_ROOT / "data"
 DEFAULT_BANK_PATH = DEFAULT_DATA_DIR / "mat139_series_bank.json"
 DEFAULT_PRIMER_PATH = DEFAULT_DATA_DIR / "mat139_primer.json"
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+MAX_UPLOAD_ZIP_BYTES = 20 * 1024 * 1024  # 20 MB
 
 
 class ReadinessCheckRequest(BaseModel):
     answers: dict[str, int] = Field(default_factory=dict)
+
+
+class StudentConfigRequest(BaseModel):
+    experiment_group: Literal["treatment", "control"]
 
 
 class OCRScratchpadRequest(BaseModel):
@@ -192,6 +199,27 @@ def create_app(
             "readiness_quiz": sanitized_quiz,
         }
 
+    # --- Student Config (Experiment Group Assignment) ---
+    @app.get("/api/students/{student_id}/config")
+    def get_student_config(student_id: str) -> dict:
+        try:
+            saved = store.load_student_config(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if saved is not None:
+            return saved.model_dump()
+        return {"student_id": student_id, "experiment_group": "treatment", "is_default": True}
+
+    @app.post("/api/students/{student_id}/config")
+    def set_student_config(student_id: str, req: StudentConfigRequest) -> dict:
+        cfg = StudentConfig(student_id=student_id, experiment_group=req.experiment_group)
+        try:
+            store.save_student_config(student_id, cfg)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return cfg.model_dump()
+
+    # --- Readiness Quiz ---
     @app.get("/api/students/{student_id}/readiness")
     def get_readiness(student_id: str) -> dict | None:
         try:
@@ -203,12 +231,21 @@ def create_app(
     @app.post("/api/students/{student_id}/readiness-check")
     def check_readiness(student_id: str, req: ReadinessCheckRequest) -> dict:
         quiz = primer_raw.get("readiness_quiz", [])
+        # Strict validation: every quiz question must be answered with an in-range integer index
+        for q in quiz:
+            qid = q["question_id"]
+            if qid not in req.answers:
+                raise HTTPException(status_code=422, detail=f"请完成所有热身题（缺少 {qid}）")
+            chosen = req.answers[qid]
+            if not isinstance(chosen, int) or isinstance(chosen, bool) or not (0 <= chosen < len(q["options"])):
+                raise HTTPException(status_code=422, detail=f"题目 {qid} 的选项索引越界：{chosen}")
+
         score = 0
         blindspots: list[str] = []
         feedback: list[dict] = []
         for q in quiz:
             qid = q["question_id"]
-            chosen = req.answers.get(qid)
+            chosen = req.answers[qid]
             is_right = chosen == q["correct_index"]
             if is_right:
                 score += 1
@@ -246,7 +283,13 @@ def create_app(
         problem = bank_by_id.get(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
-        return transcribe_scratchpad_image(problem, req.image_data_url, active_llm)
+        try:
+            return transcribe_scratchpad_image(problem, req.image_data_url, active_llm)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"上游视觉识图服务暂时不可用，请稍后重试或检查 .env 配置：{exc}",
+            ) from exc
 
     @app.get("/api/students/{student_id}/traces/summary")
     def get_trace_summary(student_id: str) -> dict:
@@ -321,7 +364,16 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-        profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
+        # Graceful degradation: never lose student drafts if upstream LLM is down
+        try:
+            profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
+        except Exception:  # noqa: BLE001
+            profile = store.load_profile(student_id) or StudentProfile(
+                student_id=student_id,
+                common_blindspots=list(readiness.detected_blindspots) if readiness else [],
+                summary="(上游模型暂不可用，已导出原始采集数据与热身盲区基线)",
+                sample_count=len(traces),
+            )
         store.save_profile(student_id, profile)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -345,27 +397,36 @@ def create_app(
             readiness = store.load_readiness_attempt(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
-        store.save_profile(student_id, profile)
 
-        with tempfile.TemporaryDirectory() as tmp:
-            s_zip = Path(tmp) / "student_bundle.zip"
-            t_zip = Path(tmp) / "teaching_bundle.zip"
-            store.export_student_bundle(student_id, s_zip)
-            run_colab_pipeline_dry_run(
-                student_bundle_zip=s_zip,
-                bank_path=resolved_bank_path,
-                out_teaching_zip=t_zip,
-                llm=active_llm,
-                max_problems=max_problems,
-                teaching_item_builder=build_teaching_item,
-            )
-            items = store.import_teaching_bundle(student_id, t_zip)
+        try:
+            profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
+            store.save_profile(student_id, profile)
+
+            with tempfile.TemporaryDirectory() as tmp:
+                s_zip = Path(tmp) / "student_bundle.zip"
+                t_zip = Path(tmp) / "teaching_bundle.zip"
+                store.export_student_bundle(student_id, s_zip)
+                run_colab_pipeline_dry_run(
+                    student_bundle_zip=s_zip,
+                    bank_path=resolved_bank_path,
+                    out_teaching_zip=t_zip,
+                    llm=active_llm,
+                    max_problems=max_problems,
+                    teaching_item_builder=build_teaching_item,
+                )
+                items = store.import_teaching_bundle(student_id, t_zip)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"生成教学包失败（上游模型服务异常或不可用）：{exc}",
+            ) from exc
         return {"imported_count": len(items), "student_id": student_id}
 
     @app.post("/api/students/{student_id}/import-teaching-bundle")
     async def import_teaching_bundle(student_id: str, file: UploadFile = File(...)) -> dict:
-        content = await file.read()
+        content = await file.read(MAX_UPLOAD_ZIP_BYTES + 1)
+        if len(content) > MAX_UPLOAD_ZIP_BYTES:
+            raise HTTPException(status_code=413, detail="上传的 ZIP 超过 20 MB 限制")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_zip = Path(tmp) / "uploaded.zip"
             tmp_zip.write_bytes(content)
@@ -478,23 +539,28 @@ def create_app(
 
     @app.post("/api/students/{student_id}/audit/{item_id}")
     def mark_audit(student_id: str, item_id: str, req: AuditMarkRequest) -> dict:
+        try:
+            items = store.list_teaching_items(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not any(i.item_id == item_id for i in items):
+            raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
+
         decision = AuditDecision(
             item_id=item_id,
             status=req.status,
             reviewer_note=req.reviewer_note,
         )
-        try:
-            store.save_audit_decision(student_id, item_id, decision)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        store.save_audit_decision(student_id, item_id, decision)
         return decision.model_dump()
 
     # --- Teaching, Variant Transfer, Rating & Patchbook Endpoints ---
     @app.get("/api/students/{student_id}/teaching-items")
     def list_teaching_item_summaries(student_id: str) -> list[dict]:
-        """Lightweight summary list for Tab 3 so control mode never fetches audit/diff payloads."""
+        """Lightweight summary list for Tab 3 (includes audit_status, zero diff/patch leak)."""
         try:
             items = store.list_teaching_items(student_id)
+            decisions = store.get_audit_decisions(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return [
@@ -505,6 +571,7 @@ def create_app(
                 "problem_title": bank_by_id[item.problem_id].title
                 if item.problem_id in bank_by_id
                 else item.problem_id,
+                "audit_status": decisions[item.item_id].status if item.item_id in decisions else "pending",
             }
             for item in items
         ]
@@ -517,13 +584,22 @@ def create_app(
     ) -> dict:
         try:
             items = store.list_teaching_items(student_id)
+            decisions = store.get_audit_decisions(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         item = next((i for i in items if i.item_id == item_id), None)
         if item is None:
             raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
 
+        audit_status = decisions[item_id].status if item_id in decisions else "pending"
+        if audit_status == "rejected_fallacy":
+            raise HTTPException(
+                status_code=403,
+                detail="该题项已被主导者抽检标记为存在伪证，已拦截不向学生展示。请重新生成或通过 BYO-Chat 修正后再审。",
+            )
+
         payload = render_teaching_view(item, mode=mode)
+        payload["audit_status"] = audit_status
         if item.problem_id in bank_by_id:
             prob = bank_by_id[item.problem_id]
             payload["problem"] = {
@@ -549,7 +625,13 @@ def create_app(
         item = next((i for i in items if i.item_id == item_id), None)
         if item is None:
             raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
-        return evaluate_cloze_and_hint(item, req.student_fill, active_llm)
+        try:
+            return evaluate_cloze_and_hint(item, req.student_fill, active_llm)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"上游判分服务暂时不可用，请稍后重试：{exc}",
+            ) from exc
 
     @app.post("/api/students/{student_id}/teaching/{item_id}/variant-submit")
     def submit_variant_proof(student_id: str, item_id: str, req: VariantSubmitRequest) -> dict:
@@ -564,9 +646,16 @@ def create_app(
         if var_prob is None:
             raise HTTPException(status_code=404, detail="Variant problem not found")
 
-        result = evaluate_variant_submission(
-            var_prob, item, req.student_proof, mode=req.mode, llm=active_llm
-        )
+        try:
+            result = evaluate_variant_submission(
+                var_prob, item, req.student_proof, mode=req.mode, llm=active_llm
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"变体证明判题服务暂不可用，请稍后重试：{exc}",
+            ) from exc
+
         sub_id = f"sub_{uuid.uuid4().hex[:16]}"
         submission = VariantSubmission(
             submission_id=sub_id,
@@ -586,6 +675,13 @@ def create_app(
 
     @app.post("/api/students/{student_id}/teaching/{item_id}/rate")
     def submit_rating(student_id: str, item_id: str, req: RatingSubmitRequest) -> dict:
+        try:
+            items = store.list_teaching_items(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not any(i.item_id == item_id for i in items):
+            raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
+
         rating = AlignmentRating(
             student_id=student_id,
             item_id=item_id,
@@ -594,10 +690,7 @@ def create_app(
             clarity_score=req.clarity_score,
             comment=req.comment,
         )
-        try:
-            store.save_alignment_rating(student_id, rating)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        store.save_alignment_rating(student_id, rating)
         return rating.model_dump()
 
     @app.get("/api/students/{student_id}/patchbook")
@@ -640,7 +733,8 @@ app = create_app()
 def main() -> None:
     import uvicorn
 
-    uvicorn.run("mat139_tutor.app:app", host="127.0.0.1", port=8000, reload=False)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("mat139_tutor.app:app", host="127.0.0.1", port=port, reload=False)
 
 
 if __name__ == "__main__":

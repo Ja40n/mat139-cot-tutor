@@ -244,7 +244,12 @@ def run_colab_pipeline_dry_run(
         ProofProblem.model_validate(item)
         for item in json.loads(Path(bank_path).read_text(encoding="utf-8"))
     ]
-    cores = [p for p in bank if p.role == "core"][:max_problems]
+    all_cores = [p for p in bank if p.role == "core"]
+    attempted_ids = {t.problem_id for t in traces}
+    prioritized_cores = [p for p in all_cores if p.problem_id in attempted_ids] + [
+        p for p in all_cores if p.problem_id not in attempted_ids
+    ]
+    cores = prioritized_cores[:max_problems]
     variant_by_core = {p.paired_core_id: p for p in bank if p.role == "variant" and p.paired_core_id}
     trace_by_problem = {t.problem_id: t for t in traces}
 
