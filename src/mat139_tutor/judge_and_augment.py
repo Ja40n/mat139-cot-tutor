@@ -1,0 +1,240 @@
+from __future__ import annotations
+
+import json
+import math
+
+from mat139_tutor.llm_client import LLMClient
+from mat139_tutor.schemas import (
+    JudgeResult,
+    PreferencePair,
+    ProofProblem,
+    RawTrace,
+    StudentProfile,
+)
+
+
+def _count_steps(cot_text: str) -> int:
+    lines = [line.strip() for line in (cot_text or "").splitlines() if line.strip()]
+    return max(1, len(lines))
+
+
+def _clamp_unit(value: object, default: float) -> float:
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return default
+    if math.isnan(num) or math.isinf(num):
+        return default
+    return max(0.0, min(1.0, num))
+
+
+def evaluate_proof_two_stage(
+    problem: ProofProblem,
+    candidate_cot: str,
+    student_draft: str,
+    llm: LLMClient,
+) -> JudgeResult:
+    """Two-stage cost-saving step-level judge: cheap fast screener -> strong strict verifier."""
+    if not (candidate_cot or "").strip():
+        return JudgeResult(
+            passed_fast_screen=False,
+            is_rigorous=False,
+            first_error_step=1,
+            error_reason="Empty candidate proof",
+        )
+
+    fast_system = (
+        "You are a fast screen filter for UTM MAT139H5 series proofs. "
+        "Reject clearly incomplete, empty, off-topic, or non-proof responses. "
+        'Return JSON: {"passed": bool, "reason": str}.'
+    )
+    fast_user = json.dumps(
+        {
+            "problem": problem.latex_statement,
+            "candidate_cot": candidate_cot,
+        },
+        ensure_ascii=False,
+    )
+    try:
+        fast_raw = llm.complete_json("fast", fast_system, fast_user)
+        passed_fast = bool(fast_raw.get("passed", False))
+        fast_reason = str(fast_raw.get("reason", ""))
+    except Exception as exc:  # noqa: BLE001
+        return JudgeResult(
+            passed_fast_screen=False,
+            is_rigorous=False,
+            first_error_step=1,
+            error_reason=f"fast_screen_error: {exc}",
+        )
+
+    if not passed_fast:
+        return JudgeResult(
+            passed_fast_screen=False,
+            is_rigorous=False,
+            first_error_step=1,
+            error_reason=fast_reason or "Rejected by fast screener",
+        )
+
+    step_count = _count_steps(candidate_cot)
+    strong_system = (
+        "You are a strict step-level math proof verifier for UTM MAT139H5 infinite series. "
+        "Check every logical step against the reference proof and theorem hypotheses "
+        "(positivity, monotonicity, inequality direction, limit existence, converse fallacies). "
+        "Reject any plausible-sounding fallacy or skipped hypothesis. "
+        'Return JSON: {"is_rigorous": bool, "first_error_step": int|null, '
+        '"error_reason": str, "style_alignment_score": float, "edit_distance_score": float}.'
+    )
+    strong_user = json.dumps(
+        {
+            "problem": problem.latex_statement,
+            "reference_proof": problem.reference_proof,
+            "common_misconceptions": problem.common_misconceptions,
+            "student_draft": student_draft,
+            "candidate_cot": candidate_cot,
+            "step_count": step_count,
+        },
+        ensure_ascii=False,
+    )
+    try:
+        strong_raw = llm.complete_json("strong", strong_system, strong_user)
+    except Exception as exc:  # noqa: BLE001
+        # Fail closed: never pass an unverified candidate as rigorous
+        return JudgeResult(
+            passed_fast_screen=True,
+            is_rigorous=False,
+            first_error_step=None,
+            error_reason=f"judge_error: {exc}",
+        )
+
+    is_rigorous = bool(strong_raw.get("is_rigorous", False))
+    raw_step = strong_raw.get("first_error_step")
+    first_error_step: int | None = None
+    if not is_rigorous and isinstance(raw_step, int) and 1 <= raw_step <= step_count:
+        first_error_step = raw_step
+
+    return JudgeResult(
+        passed_fast_screen=True,
+        is_rigorous=is_rigorous,
+        first_error_step=first_error_step,
+        error_reason="" if is_rigorous else str(strong_raw.get("error_reason", "Logical gap detected")),
+        style_alignment_score=_clamp_unit(strong_raw.get("style_alignment_score"), 0.0),
+        edit_distance_score=_clamp_unit(strong_raw.get("edit_distance_score"), 1.0),
+    )
+
+
+def generate_minimal_edit_repair(
+    problem: ProofProblem,
+    student_draft: str,
+    profile: StudentProfile,
+    llm: LLMClient,
+) -> PreferencePair:
+    """Generate a minimal-edit master CoT from a stuck student draft for cold-start DPO."""
+    system_prompt = (
+        "You are a minimal-edit repair specialist for UTM MAT139H5 series proofs. "
+        "Multiple valid master proof paths exist. Starting from the student's draft and cognitive profile, "
+        "find the rigorous proof path that modifies the student's thinking the LEAST, unfolding every "
+        "implicit expert leap into transparent steps. "
+        'Return JSON: {"repaired_cot": str, "formal_proof": str}.'
+    )
+    user_prompt = json.dumps(
+        {
+            "problem": problem.latex_statement,
+            "valid_strategies": problem.valid_strategies,
+            "reference_proof": problem.reference_proof,
+            "student_profile": profile.model_dump(),
+            "student_draft": student_draft,
+        },
+        ensure_ascii=False,
+    )
+    raw = llm.complete_json("strong", system_prompt, user_prompt)
+    repaired_cot = str(raw.get("repaired_cot", "")).strip() or problem.reference_proof
+    return PreferencePair(
+        problem_id=problem.problem_id,
+        prompt=f"Prove convergence or divergence: {problem.latex_statement}",
+        chosen=repaired_cot,
+        rejected=student_draft.strip() or "(student got stuck with empty draft)",
+        source="cold_start_repair",
+        kl_score=0.0,
+    )
+
+
+def build_sft_dataset(
+    profile: StudentProfile,
+    traces: list[RawTrace],
+    bank: list[ProofProblem],
+    llm: LLMClient,
+    target_size: int = 80,
+    min_correct_ratio: float = 0.5,
+) -> list[dict]:
+    """Build style-preserving SFT dataset with anti-degradation ratio (>=50% correct aligned)."""
+    if target_size <= 0 or not bank:
+        return []
+    effective_ratio = max(0.5, min(0.9, min_correct_ratio))
+    target_correct = math.ceil(target_size * effective_ratio)
+    target_student_style = target_size - target_correct
+
+    bank_by_id = {p.problem_id: p for p in bank}
+    student_samples: list[dict] = []
+    correct_samples: list[dict] = []
+
+    # 1. Include genuine student traces first
+    for trace in traces:
+        if len(student_samples) >= target_student_style:
+            break
+        prob = bank_by_id.get(trace.problem_id) or bank[0]
+        draft = (trace.draft_text or trace.ocr_transcription or "").strip()
+        if draft:
+            student_samples.append(
+                {
+                    "problem_id": prob.problem_id,
+                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "completion": draft,
+                    "sample_type": "student_real_trace",
+                }
+            )
+
+    # 2. Augment remaining student-style and aligned-correct samples via fast LLM
+    aug_system = (
+        "You augment UTM MAT139H5 series proof training data matching a student's cognitive style. "
+        'Return JSON: {"draft_cot": str, "aligned_correct_cot": str}.'
+    )
+    idx = 0
+    while len(student_samples) < target_student_style or len(correct_samples) < target_correct:
+        prob = bank[idx % len(bank)]
+        idx += 1
+        raw = llm.complete_json(
+            "fast",
+            aug_system,
+            json.dumps(
+                {
+                    "problem": prob.latex_statement,
+                    "reference_proof": prob.reference_proof,
+                    "student_profile": profile.model_dump(),
+                    "variant_index": idx,
+                },
+                ensure_ascii=False,
+            ),
+        )
+        if len(student_samples) < target_student_style:
+            draft_cot = str(raw.get("draft_cot", "")).strip() or "Initial student-style attempt."
+            student_samples.append(
+                {
+                    "problem_id": prob.problem_id,
+                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "completion": draft_cot,
+                    "sample_type": "student_augmented",
+                }
+            )
+        if len(correct_samples) < target_correct:
+            aligned_cot = str(raw.get("aligned_correct_cot", "")).strip() or prob.reference_proof
+            correct_samples.append(
+                {
+                    "problem_id": prob.problem_id,
+                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "completion": aligned_cot,
+                    "sample_type": "correct_aligned",
+                }
+            )
+
+    combined = student_samples[:target_student_style] + correct_samples[:target_correct]
+    return combined[:target_size]
