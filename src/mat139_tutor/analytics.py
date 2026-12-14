@@ -139,8 +139,17 @@ def compute_experiment_metrics(
     }
 
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _sanitize_csv_cell(value: object) -> object:
+    if isinstance(value, str) and value and value[0] in _FORMULA_PREFIXES:
+        return "'" + value
+    return value
+
+
 def export_experiment_csv(storage: StudentStorage) -> str:
-    """Export per-submission experiment rows as CSV for spreadsheet/statistical analysis."""
+    """Export per-submission experiment rows as CSV with formula-injection protection and de-duplicated ratings."""
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -162,14 +171,26 @@ def export_experiment_csv(storage: StudentStorage) -> str:
     for sid in storage.list_students():
         decisions = storage.get_audit_decisions(sid)
         ratings = {(r.item_id, r.mode): r for r in storage.list_alignment_ratings(sid)}
-        for sub in storage.list_variant_submissions(sid):
-            rating = ratings.get((sub.item_id, sub.mode))
+        subs = storage.list_variant_submissions(sid)
+
+        # Find the last submission index per (item_id, mode) so each rating is attached only once
+        last_idx_by_key: dict[tuple[str, str], int] = {}
+        for idx, sub in enumerate(subs):
+            last_idx_by_key[(sub.item_id, sub.mode)] = idx
+
+        emitted_rating_keys: set[tuple[str, str]] = set()
+        for idx, sub in enumerate(subs):
+            key = (sub.item_id, sub.mode)
+            attach_rating = last_idx_by_key.get(key) == idx and key in ratings
+            rating = ratings[key] if attach_rating else None
+            if attach_rating:
+                emitted_rating_keys.add(key)
             dec = decisions.get(sub.item_id)
             writer.writerow(
                 [
-                    sid,
-                    sub.item_id,
-                    sub.variant_problem_id,
+                    _sanitize_csv_cell(sid),
+                    _sanitize_csv_cell(sub.item_id),
+                    _sanitize_csv_cell(sub.variant_problem_id),
                     sub.mode,
                     sub.is_rigorous,
                     sub.first_error_step if sub.first_error_step is not None else "",
@@ -179,6 +200,28 @@ def export_experiment_csv(storage: StudentStorage) -> str:
                     rating.clarity_score if rating else "",
                     dec.status if dec else "pending",
                     sub.submitted_at,
+                ]
+            )
+
+        # Emit rating-only rows for rated items without a variant submission so CSV aligns with metrics
+        for key, rating in ratings.items():
+            if key in emitted_rating_keys:
+                continue
+            dec = decisions.get(rating.item_id)
+            writer.writerow(
+                [
+                    _sanitize_csv_cell(sid),
+                    _sanitize_csv_cell(rating.item_id),
+                    "",
+                    rating.mode,
+                    "",
+                    "",
+                    "",
+                    "",
+                    rating.feels_like_my_thinking,
+                    rating.clarity_score,
+                    dec.status if dec else "pending",
+                    rating.rated_at,
                 ]
             )
     return buf.getvalue()

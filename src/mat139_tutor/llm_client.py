@@ -10,7 +10,7 @@ from openai import OpenAI
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
 _UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
 _LATEX_CONTROL_CMD_RE = re.compile(
-    r"(?<!\\)\\(?=(?:frac|forall|beta|binom|big|rho|right|theta|times|to|tan|neq|nabla|nu)\b)"
+    r"(?<!\\)\\(?=(?:frac|forall|beta|binom|big|bar|begin|rho|right|rightarrow|theta|times|to|tan|text|neq|nabla|nu|newline)\b)"
 )
 _INVALID_JSON_ESCAPE_RE = re.compile(r'(?<!\\)\\(?!["\\/bfnrtu])')
 

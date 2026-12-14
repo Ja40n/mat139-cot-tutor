@@ -375,6 +375,22 @@
     let drawing = false;
     let canvasHistory = [];
     let variantStartTime = Date.now();
+    let variantUsedPatchHint = false;
+
+    async function copyTextWithFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
 
     function escapeHtml(raw) {
       return String(raw ?? "")
@@ -438,6 +454,7 @@
     }
 
     async function onStudentChanged() {
+      renderSelectedProblem();
       await refreshProgressPill();
       const active = document.querySelector(".panel.active").id;
       if (active === "tab-audit") loadAuditList();
@@ -482,7 +499,7 @@
       const pid = document.getElementById("problemSelect").value;
       const prob = allProblems.find(p => p.problem_id === pid);
       const box = document.getElementById("problemStatement");
-      box.textContent = prob ? `$${prob.latex_statement}$` : "";
+      box.innerHTML = prob ? formatProofHtml(prob.latex_statement) : "";
       renderMath(box);
 
       traceEvents = [];
@@ -772,7 +789,7 @@
     async function copyByoProfilePrompt() {
       try {
         const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/profile-prompt`, { method: "POST" });
-        await navigator.clipboard.writeText(data.prompt);
+        await copyTextWithFallback(data.prompt);
         setStatus("byoStatus", `已复制学生画像 Prompt（含 ${data.trace_count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。`);
       } catch (err) {
         setStatus("byoStatus", `复制失败：${err.message}`, true);
@@ -787,7 +804,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ problem_id: pid })
         });
-        await navigator.clipboard.writeText(data.prompt);
+        await copyTextWithFallback(data.prompt);
         setStatus("byoStatus", `已复制 ${pid} 的教学 Prompt，粘贴到 ChatGPT/Gemini 网页版后将返回的 JSON 贴回下方即可。`);
       } catch (err) {
         setStatus("byoStatus", `复制失败：${err.message}`, true);
@@ -853,7 +870,7 @@
         container.innerHTML = rows.map((row, idx) => `
           <div class="card">
             <h4>${escapeHtml(row.item.item_id)} · 状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
-            <div class="math-hero">${row.problem ? "$" + escapeHtml(row.problem.latex_statement) + "$" : escapeHtml(row.item.problem_id)}</div>
+            <div class="math-hero">${row.problem ? formatProofHtml(row.problem.latex_statement) : escapeHtml(row.item.problem_id)}</div>
             <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
             <pre style="white-space:pre-wrap;background:#f4f6fa;padding:12px;border-radius:6px;font-size:13.5px;">${escapeHtml(row.item.master_cot)}</pre>
             <div class="toolbar">
@@ -915,16 +932,17 @@
       const mode = document.getElementById("groupModeSelect").value;
       const box = document.getElementById("teachContent");
       variantStartTime = Date.now();
+      variantUsedPatchHint = false;
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${encodeURIComponent(mode)}`
         );
 
-        const probHtml = data.problem ? `<div class="math-hero">$${escapeHtml(data.problem.latex_statement)}$</div>` : "";
+        const probHtml = data.problem ? `<div class="math-hero">${formatProofHtml(data.problem.latex_statement)}</div>` : "";
         const variantCard = data.variant_problem ? `
           <div class="card">
             <h3>同补丁变体迁移测验（${escapeHtml(data.variant_problem.problem_id)}）</h3>
-            <div class="math-hero">$${escapeHtml(data.variant_problem.latex_statement)}$</div>
+            <div class="math-hero">${formatProofHtml(data.variant_problem.latex_statement)}</div>
             <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得写明判别法前提条件）..."></textarea>
             <div class="toolbar" style="margin-top:10px;">
               <button class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
@@ -1041,11 +1059,17 @@
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mode, student_proof: proof, time_spent_sec: elapsedSec })
+            body: JSON.stringify({
+              mode,
+              student_proof: proof,
+              used_patch_hint: variantUsedPatchHint,
+              time_spent_sec: elapsedSec
+            })
           }
         );
         let msg = data.feedback;
         if (!data.is_rigorous && data.patch_hint) {
+          variantUsedPatchHint = true;
           msg += ` 【补丁提示：${data.patch_hint.do_instead}】`;
         }
         setStatus("variantFeedback", `${msg}（已记录耗时 ${elapsedSec}s）`, !data.is_rigorous);

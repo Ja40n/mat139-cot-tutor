@@ -25,7 +25,8 @@ def verify_notebook(notebook_path: Path = NOTEBOOK_PATH) -> list[str]:
     for idx, cell in enumerate(nb.get("cells", [])):
         if cell.get("cell_type") != "code":
             continue
-        raw_lines = cell.get("source", [])
+        raw_source = cell.get("source", [])
+        raw_lines = raw_source.splitlines() if isinstance(raw_source, str) else list(raw_source)
         # Strip IPython shell magics (e.g. !pip install ...) before AST parse
         cleaned = "\n".join(
             "" if line.lstrip().startswith(("!", "%")) else line.rstrip("\n")

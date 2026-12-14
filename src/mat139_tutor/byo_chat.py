@@ -46,14 +46,25 @@ def build_byo_profile_prompt(student_id: str, traces: list[RawTrace]) -> str:
     )
 
 
+def _coerce_str_list(value: object) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        cleaned = value.strip()
+        return [cleaned] if cleaned else []
+    if isinstance(value, list):
+        return [str(x).strip() for x in value if x is not None and str(x).strip()]
+    return []
+
+
 def import_byo_profile_json(student_id: str, raw_json_text: str, sample_count: int) -> StudentProfile:
     raw = parse_json_payload(raw_json_text)
     return StudentProfile(
         student_id=student_id,
-        dominant_intuitions=[str(x) for x in raw.get("dominant_intuitions", [])],
-        common_blindspots=[str(x) for x in raw.get("common_blindspots", [])],
-        preferred_tone=str(raw.get("preferred_tone", "step-by-step")),
-        summary=str(raw.get("summary", "")),
+        dominant_intuitions=_coerce_str_list(raw.get("dominant_intuitions")),
+        common_blindspots=_coerce_str_list(raw.get("common_blindspots")),
+        preferred_tone=str(raw.get("preferred_tone") or "step-by-step").strip(),
+        summary=str(raw.get("summary") or "").strip(),
         sample_count=sample_count,
     )
 
@@ -110,8 +121,8 @@ def import_byo_teaching_json(
 ) -> TeachingItem:
     """Parse pasted JSON from external ChatGPT/Gemini web apps into a validated TeachingItem."""
     raw = parse_json_payload(raw_json_text)
-    master_cot = str(raw.get("master_cot", "")).strip() or problem.reference_proof
-    diff_steps = _normalize_diff_steps(raw.get("thinking_diff", []), student_draft, master_cot)
+    master_cot = str(raw.get("master_cot") or "").strip() or problem.reference_proof
+    diff_steps = _normalize_diff_steps(raw.get("thinking_diff"), student_draft, master_cot)
 
     raw_patch = raw.get("if_then_patch")
     if not isinstance(raw_patch, dict):
@@ -122,12 +133,10 @@ def import_byo_teaching_json(
         avoid_habit=str(raw_patch.get("avoid_habit") or "直接套用易错方向的不等式或漏前提"),
         do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并验证前提"),
     )
-    think_col = [str(x) for x in raw.get("think_column", []) if str(x).strip()] or [
+    think_col = _coerce_str_list(raw.get("think_column")) or [
         line for line in master_cot.splitlines() if line.strip()
     ]
-    formal_col = [str(x) for x in raw.get("formal_column", []) if str(x).strip()] or [
-        problem.reference_proof
-    ]
+    formal_col = _coerce_str_list(raw.get("formal_column")) or [problem.reference_proof]
     return TeachingItem(
         item_id=f"item_{problem.problem_id}",
         problem_id=problem.problem_id,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
-import time
+import uuid
 from pathlib import Path
 from typing import Literal
 
@@ -353,7 +353,18 @@ def create_app(
             matching_trace = next(
                 (t for t in reversed(traces) if t.problem_id == problem.problem_id), None
             )
-            draft = matching_trace.draft_text if matching_trace else ""
+            draft = (
+                "\n".join(
+                    p
+                    for p in [
+                        matching_trace.draft_text.strip(),
+                        (matching_trace.ocr_transcription or "").strip(),
+                    ]
+                    if p
+                )
+                if matching_trace
+                else ""
+            )
             item = import_byo_teaching_json(req.raw_json, problem, variant, draft)
             store.upsert_teaching_item(student_id, item)
         except Exception as exc:  # noqa: BLE001
@@ -472,7 +483,7 @@ def create_app(
         result = evaluate_variant_submission(
             var_prob, item, req.student_proof, mode=req.mode, llm=active_llm
         )
-        sub_id = f"sub_{item_id}_{int(time.time() * 1000)}"
+        sub_id = f"sub_{uuid.uuid4().hex[:16]}"
         submission = VariantSubmission(
             submission_id=sub_id,
             student_id=student_id,
