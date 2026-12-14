@@ -26,6 +26,19 @@ from mat139_tutor.schemas import (
 )
 
 
+def format_proof_prompt(latex_statement: str) -> str:
+    """Canonical prompt template shared across SFT, sampling, KL NLL, DPO, and inference."""
+    return f"### Problem\nProve convergence or divergence: {latex_statement}\n### Thinking\n"
+
+
+def _extract_trace_draft(trace: RawTrace | None) -> str:
+    if trace is None:
+        return ""
+    return "\n".join(
+        part for part in [trace.draft_text.strip(), (trace.ocr_transcription or "").strip()] if part
+    )
+
+
 @dataclass
 class ColabTrainConfig:
     gpu_tier: Literal["T4_16G", "L4_24G"] = "L4_24G"
@@ -102,7 +115,7 @@ def select_preference_pairs(
 
     rigorous.sort(key=lambda item: item[0])
     best_kl, best_cot = rigorous[0]
-    prompt = f"Prove convergence or divergence: {problem.latex_statement}"
+    prompt = format_proof_prompt(problem.latex_statement)
 
     pairs: list[PreferencePair] = []
     if flawed:
@@ -249,8 +262,9 @@ def run_colab_pipeline_dry_run(
     wins = 0
     for core in cores:
         trace = trace_by_problem.get(core.problem_id)
-        draft = (trace.draft_text if trace else "") or "Attempted initial series test and paused."
+        draft = _extract_trace_draft(trace) or "Attempted initial series test and paused."
         repair = generate_minimal_edit_repair(core, draft, profile, llm)
+        repair.prompt = format_proof_prompt(core.latex_statement)
         candidates = [repair.chosen, draft]
         judges = [evaluate_proof_two_stage(core, cand, draft, llm) for cand in candidates]
         kl_scores = [0.25, 0.05]

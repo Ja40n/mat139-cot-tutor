@@ -8,6 +8,22 @@ from typing import Literal, Protocol
 from openai import OpenAI
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+_UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
+
+
+def parse_bool_strict(value: object, default: bool = False) -> bool:
+    """Strictly parse boolean JSON fields; never coerce string 'false' to True."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value == 1
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in {"true", "yes", "1"}:
+            return True
+        if lowered in {"false", "no", "0", ""}:
+            return False
+    return default
 
 
 def parse_json_payload(raw_text: str) -> dict:
@@ -62,7 +78,7 @@ class OpenAICompatLLMClient:
     @classmethod
     def from_env(cls) -> OpenAICompatLLMClient | None:
         api_key = os.getenv("LLM_API_KEY", "").strip()
-        if not api_key or api_key == "your-api-key-here":
+        if api_key.lower() in _UNSET_API_KEYS:
             return None
         return cls(
             api_key=api_key,
@@ -165,14 +181,33 @@ class OfflineMockLLMClient:
                 ]
             }
         if "fast screen" in sp:
-            return {"passed": True, "reason": "Format and proof structure present."}
-        if "strict step-level" in sp:
+            try:
+                cand = str(json.loads(user_prompt).get("candidate_cot", "")).lower()
+            except Exception:  # noqa: BLE001
+                cand = user_prompt.lower()
+            is_stuck = any(w in cand for w in ("stuck", "paused", "attempted initial"))
+            passed = len(cand.strip()) >= 15 and not is_stuck
             return {
-                "is_rigorous": True,
-                "first_error_step": None,
-                "error_reason": "",
-                "style_alignment_score": 0.85,
-                "edit_distance_score": 0.2,
+                "passed": passed,
+                "reason": "Format and proof structure present." if passed else "Incomplete or stuck draft.",
+            }
+        if "strict step-level" in sp:
+            try:
+                cand = str(json.loads(user_prompt).get("candidate_cot", "")).lower()
+            except Exception:  # noqa: BLE001
+                cand = user_prompt.lower()
+            is_stuck = any(w in cand for w in ("stuck", "paused", "attempted initial"))
+            has_proof_steps = any(
+                k in cand
+                for k in ("step", "lct", "limit", "comparison", "ratio", "integral", "converg", "diverg", "判别法", "极限")
+            )
+            rigorous = has_proof_steps and not is_stuck
+            return {
+                "is_rigorous": rigorous,
+                "first_error_step": None if rigorous else 1,
+                "error_reason": "" if rigorous else "Incomplete or stuck proof draft.",
+                "style_alignment_score": 0.85 if rigorous else 0.3,
+                "edit_distance_score": 0.2 if rigorous else 0.9,
             }
         if "minimal-edit repair" in sp:
             return {

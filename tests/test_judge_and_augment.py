@@ -137,3 +137,51 @@ def test_build_sft_dataset_enforces_min_correct_ratio():
     assert len(dataset) == 20
     correct_count = sum(1 for row in dataset if row["sample_type"] == "correct_aligned")
     assert correct_count / len(dataset) >= 0.5
+
+
+def test_two_stage_judge_string_false_and_contradictory_output_fail_closed():
+    # String "false" must NEVER coerce via bool("false") == True
+    llm_str_false = ScriptedLLM(
+        fast_resp={"passed": "true", "reason": "ok"},
+        strong_resp={
+            "is_rigorous": "false",
+            "first_error_step": 1,
+            "error_reason": "Skipped positivity check",
+            "style_alignment_score": 0.8,
+            "edit_distance_score": 0.2,
+        },
+    )
+    res1 = evaluate_proof_two_stage(_problem(), "Step 1: a\nStep 2: b", "draft", llm_str_false)
+    assert res1.passed_fast_screen is True
+    assert res1.is_rigorous is False
+    assert res1.first_error_step == 1
+
+    # Contradictory is_rigorous=True with non-empty error_reason must fail closed
+    llm_contra = ScriptedLLM(
+        strong_resp={
+            "is_rigorous": True,
+            "first_error_step": 2,
+            "error_reason": "Inequality direction reversed",
+        }
+    )
+    res2 = evaluate_proof_two_stage(_problem(), "Step 1: a\nStep 2: b", "draft", llm_contra)
+    assert res2.is_rigorous is False
+    assert res2.first_error_step == 2
+
+    # Boolean first_error_step=True must NOT be treated as int step 1
+    llm_bool_step = ScriptedLLM(
+        strong_resp={
+            "is_rigorous": False,
+            "first_error_step": True,
+            "error_reason": "Missing hypothesis",
+        }
+    )
+    res3 = evaluate_proof_two_stage(_problem(), "Step 1: a\nStep 2: b", "draft", llm_bool_step)
+    assert res3.is_rigorous is False
+    assert res3.first_error_step is None
+
+    # Fast screen string "false" must block strong model
+    llm_fast_str_false = ScriptedLLM(fast_resp={"passed": "false", "reason": "no proof"})
+    res4 = evaluate_proof_two_stage(_problem(), "Step 1: a", "draft", llm_fast_str_false)
+    assert res4.passed_fast_screen is False
+    assert "strong" not in llm_fast_str_false.tier_calls

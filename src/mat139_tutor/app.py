@@ -267,6 +267,25 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return decision.model_dump()
 
+    @app.get("/api/students/{student_id}/teaching-items")
+    def list_teaching_item_summaries(student_id: str) -> list[dict]:
+        """Lightweight summary list for Tab 3 so control mode never fetches audit/diff payloads."""
+        try:
+            items = store.list_teaching_items(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return [
+            {
+                "item_id": item.item_id,
+                "problem_id": item.problem_id,
+                "variant_problem_id": item.variant_problem_id,
+                "problem_title": bank_by_id[item.problem_id].title
+                if item.problem_id in bank_by_id
+                else item.problem_id,
+            }
+            for item in items
+        ]
+
     @app.get("/api/students/{student_id}/teaching/{item_id}")
     def get_teaching_view(
         student_id: str,
@@ -283,9 +302,20 @@ def create_app(
 
         payload = render_teaching_view(item, mode=mode)
         if item.problem_id in bank_by_id:
-            payload["problem"] = bank_by_id[item.problem_id].model_dump()
+            prob = bank_by_id[item.problem_id]
+            payload["problem"] = {
+                "problem_id": prob.problem_id,
+                "title": prob.title,
+                "latex_statement": prob.latex_statement,
+            }
         if item.variant_problem_id in bank_by_id:
-            payload["variant_problem"] = bank_by_id[item.variant_problem_id].model_dump()
+            var_prob = bank_by_id[item.variant_problem_id]
+            # Strip reference_proof / valid_strategies / answer_type so transfer test is never spoiled
+            payload["variant_problem"] = {
+                "problem_id": var_prob.problem_id,
+                "title": var_prob.title,
+                "latex_statement": var_prob.latex_statement,
+            }
         return payload
 
     @app.post("/api/students/{student_id}/teaching/{item_id}/cloze")

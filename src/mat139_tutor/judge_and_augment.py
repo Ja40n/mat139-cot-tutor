@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 
-from mat139_tutor.llm_client import LLMClient
+from mat139_tutor.llm_client import LLMClient, parse_bool_strict
 from mat139_tutor.schemas import (
     JudgeResult,
     PreferencePair,
@@ -57,7 +57,7 @@ def evaluate_proof_two_stage(
     )
     try:
         fast_raw = llm.complete_json("fast", fast_system, fast_user)
-        passed_fast = bool(fast_raw.get("passed", False))
+        passed_fast = parse_bool_strict(fast_raw.get("passed"), default=False)
         fast_reason = str(fast_raw.get("reason", ""))
     except Exception as exc:  # noqa: BLE001
         return JudgeResult(
@@ -106,17 +106,29 @@ def evaluate_proof_two_stage(
             error_reason=f"judge_error: {exc}",
         )
 
-    is_rigorous = bool(strong_raw.get("is_rigorous", False))
+    is_rigorous = parse_bool_strict(strong_raw.get("is_rigorous"), default=False)
     raw_step = strong_raw.get("first_error_step")
+    error_reason = str(strong_raw.get("error_reason") or "").strip()
+
     first_error_step: int | None = None
-    if not is_rigorous and isinstance(raw_step, int) and 1 <= raw_step <= step_count:
+    if isinstance(raw_step, int) and not isinstance(raw_step, bool) and 1 <= raw_step <= step_count:
         first_error_step = raw_step
+
+    # Fail closed if the verifier contradicts itself by reporting an error while setting is_rigorous=True
+    if is_rigorous and (first_error_step is not None or bool(error_reason)):
+        is_rigorous = False
+
+    if is_rigorous:
+        first_error_step = None
+        error_reason = ""
+    elif not error_reason:
+        error_reason = "Logical gap detected"
 
     return JudgeResult(
         passed_fast_screen=True,
         is_rigorous=is_rigorous,
         first_error_step=first_error_step,
-        error_reason="" if is_rigorous else str(strong_raw.get("error_reason", "Logical gap detected")),
+        error_reason=error_reason,
         style_alignment_score=_clamp_unit(strong_raw.get("style_alignment_score"), 0.0),
         edit_distance_score=_clamp_unit(strong_raw.get("edit_distance_score"), 1.0),
     )

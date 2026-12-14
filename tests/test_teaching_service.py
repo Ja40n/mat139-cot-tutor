@@ -135,3 +135,38 @@ def test_evaluate_cloze_and_hint_returns_patch_without_spoiling_full_proof():
 
     right = evaluate_cloze_and_hint(item, student_fill="改用极限比较判别法 (LCT) 并先验正项", llm=llm)
     assert right["is_correct"] is True
+
+
+def test_cloze_string_false_and_malformed_diff_are_handled_safely():
+    class StringFalseClozeLLM(OfflineMockLLMClient):
+        def complete_json(self, tier, system_prompt, user_prompt):
+            sp = system_prompt.lower()
+            if "thinking diff" in sp:
+                return {
+                    "thinking_diff": [
+                        {
+                            "step_index": "Step 1",
+                            "kind": "minimal_edit",
+                            "student_segment": "s",
+                            "master_segment": "m",
+                            "rationale": "r",
+                        }
+                    ],
+                    "if_then_patch": "not-a-dict",
+                    "think_column": ["t1"],
+                    "formal_column": ["f1"],
+                }
+            if "cloze" in sp:
+                return {"is_correct": "false", "feedback": "Not quite."}
+            return super().complete_json(tier, system_prompt, user_prompt)
+
+    item = _sample_item()
+    res = evaluate_cloze_and_hint(item, "guess", StringFalseClozeLLM())
+    assert res["is_correct"] is False
+    assert "patch_hint" in res
+
+    core, variant = _problems()
+    built = build_teaching_item(core, variant, "draft", "master", StudentProfile(student_id="alice"), StringFalseClozeLLM())
+    assert len(built.thinking_diff) == 1
+    assert built.thinking_diff[0].step_index == 1
+    assert built.if_then_patch.patch_id != ""

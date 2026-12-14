@@ -104,10 +104,16 @@ def generate_cued_recall_questions(
         },
         ensure_ascii=False,
     )
-    raw = llm.complete_json("fast", system_prompt, user_prompt)
-    questions = [str(q).strip() for q in raw.get("questions", []) if str(q).strip()]
+    try:
+        raw = llm.complete_json("fast", system_prompt, user_prompt)
+        questions = [str(q).strip() for q in raw.get("questions", []) if str(q).strip()]
+    except Exception:  # noqa: BLE001
+        questions = []
     if not questions:
-        return ["你刚才卡住或涂改的地方，当时脑子里闪过了哪几种想法？"]
+        return [
+            "看到这道级数题的第一眼，你脑子里最先闪过的直觉或想试的第一步是什么？",
+            "你刚才卡住或涂改的地方，当时是觉得哪一步走不通？",
+        ]
     return questions[:3]
 
 
@@ -144,8 +150,13 @@ def generate_micro_probes(
         },
         ensure_ascii=False,
     )
-    raw = llm.complete_json("fast", system_prompt, user_prompt)
-    probes = raw.get("probes", [])
+    try:
+        raw = llm.complete_json("fast", system_prompt, user_prompt)
+        probes = raw.get("probes", [])
+    except Exception:  # noqa: BLE001
+        probes = []
+    if not isinstance(probes, list):
+        probes = []
     valid: list[dict] = []
     for idx, probe in enumerate(probes):
         if isinstance(probe, dict) and probe.get("question") and len(probe.get("options", [])) >= 2:

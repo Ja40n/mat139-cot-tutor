@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Literal
 
-from mat139_tutor.llm_client import LLMClient
+from mat139_tutor.llm_client import LLMClient, parse_bool_strict
 from mat139_tutor.schemas import (
     IfThenPatch,
     ProofProblem,
@@ -13,13 +14,26 @@ from mat139_tutor.schemas import (
 )
 
 
+def _parse_step_index(value: object, fallback: int) -> int:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+        return value
+    if isinstance(value, str):
+        match = re.search(r"\d+", value)
+        if match:
+            parsed = int(match.group(0))
+            if parsed >= 1:
+                return parsed
+    return fallback
+
+
 def _normalize_diff_steps(
-    raw_steps: list[dict], student_draft: str, master_cot: str
+    raw_steps: object, student_draft: str, master_cot: str
 ) -> list[ThinkingDiffStep]:
     """Ensure 1 to 2 minimal_edit pivots; convert excess minimal_edit entries to continuation."""
     steps: list[ThinkingDiffStep] = []
     minimal_edit_count = 0
-    for idx, entry in enumerate(raw_steps, start=1):
+    iterable = raw_steps if isinstance(raw_steps, list) else []
+    for idx, entry in enumerate(iterable, start=1):
         if not isinstance(entry, dict):
             continue
         kind = str(entry.get("kind", "continuation"))
@@ -31,7 +45,7 @@ def _normalize_diff_steps(
                 kind = "continuation"
         steps.append(
             ThinkingDiffStep(
-                step_index=int(entry.get("step_index") or idx),
+                step_index=_parse_step_index(entry.get("step_index"), idx),
                 kind=kind,
                 student_segment=str(entry.get("student_segment", "")),
                 master_segment=str(entry.get("master_segment", "")),
@@ -93,7 +107,9 @@ def build_teaching_item(
     raw = llm.complete_json("strong", system_prompt, user_prompt)
     diff_steps = _normalize_diff_steps(raw.get("thinking_diff", []), student_draft, master_cot)
 
-    raw_patch = raw.get("if_then_patch") or {}
+    raw_patch = raw.get("if_then_patch")
+    if not isinstance(raw_patch, dict):
+        raw_patch = {}
     patch = IfThenPatch(
         patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
         trigger_when=str(raw_patch.get("trigger_when") or f"遇到类似 {problem.title} 的级数题时"),
@@ -178,7 +194,7 @@ def evaluate_cloze_and_hint(
         ensure_ascii=False,
     )
     raw = llm.complete_json("fast", system_prompt, user_prompt)
-    is_correct = bool(raw.get("is_correct", False))
+    is_correct = parse_bool_strict(raw.get("is_correct"), default=False)
     feedback = str(raw.get("feedback", "")).strip()
     if not feedback:
         feedback = "关键转折准确！" if is_correct else "思路还差一步转折，请看下方补丁提示再试一次。"

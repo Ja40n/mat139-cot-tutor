@@ -121,3 +121,23 @@ def test_distill_student_profile_from_small_sample():
     assert profile.sample_count == 3
     assert "tries_direct_inequality_first" in profile.dominant_intuitions
     assert len(profile.common_blindspots) >= 1
+
+
+def test_short_draft_falls_back_gracefully_when_llm_fails(monkeypatch):
+    from mat139_tutor.llm_client import OpenAICompatLLMClient
+
+    class RaisingLLM:
+        def complete_json(self, tier, system_prompt, user_prompt):
+            raise RuntimeError("API timeout")
+
+        def complete_vision_json(self, image_data_url, system_prompt, user_prompt):
+            raise RuntimeError("API timeout")
+
+    prob = _sample_problem()
+    qs = generate_cued_recall_questions(prob, draft="不会写", events=[], llm=RaisingLLM())
+    assert len(qs) >= 1
+    probes = generate_micro_probes(prob, draft="不会写", llm=RaisingLLM())
+    assert len(probes) >= 1 and len(probes[0]["options"]) >= 2
+
+    monkeypatch.setenv("LLM_API_KEY", "REPLACE_WITH_YOUR_API_KEY")
+    assert OpenAICompatLLMClient.from_env() is None

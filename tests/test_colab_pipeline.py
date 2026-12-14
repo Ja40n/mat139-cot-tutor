@@ -127,3 +127,52 @@ def test_colab_dry_run_produces_valid_teaching_bundle_and_notebook_is_valid_json
     nb = json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     assert len(nb["cells"]) >= 5
+
+
+def test_dry_run_selects_repaired_master_cot_and_uses_ocr_transcription(tmp_path: Path):
+    from mat139_tutor.colab_pipeline import format_proof_prompt
+
+    assert "### Problem" in format_proof_prompt("\\sum 1/n^2")
+    assert "### Thinking" in format_proof_prompt("\\sum 1/n^2")
+
+    store = StudentStorage(tmp_path)
+    store.save_trace(
+        "alice",
+        RawTrace(
+            trace_id="t_ocr",
+            student_id="alice",
+            problem_id="ser_core_01",
+            draft_text="",
+            ocr_transcription="Handwritten draft: tried direct bound and got stuck.",
+        ),
+    )
+    store.save_profile("alice", StudentProfile(student_id="alice", sample_count=1))
+    s_zip = tmp_path / "student_bundle.zip"
+    store.export_student_bundle("alice", s_zip)
+
+    t_zip = tmp_path / "teaching_bundle.zip"
+    run_colab_pipeline_dry_run(
+        student_bundle_zip=s_zip,
+        bank_path=BANK_PATH,
+        out_teaching_zip=t_zip,
+        llm=OfflineMockLLMClient(),
+        max_problems=1,
+    )
+    items = store.import_teaching_bundle("alice", t_zip)
+    assert len(items) == 1
+    assert "Handwritten draft" in items[0].student_draft
+    # Master CoT must be the repaired proof, NOT the stuck student draft!
+    assert "Step 1" in items[0].master_cot
+    assert items[0].master_cot != items[0].student_draft
+
+    # Verify Colab notebook fixes: ref_adapter_name, prepare_model_for_kbit_training, unload, format_proof_prompt, all_pairs guard
+    nb_src = "\n".join(
+        "".join(cell.get("source", []))
+        for cell in json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))["cells"]
+    )
+    assert "prepare_model_for_kbit_training" in nb_src
+    assert "ref_adapter_name" in nb_src
+    assert ".unload()" in nb_src
+    assert "format_proof_prompt" in nb_src
+    assert "if not all_pairs:" in nb_src
+    assert "ocr_transcription" in nb_src

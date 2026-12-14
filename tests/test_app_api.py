@@ -138,3 +138,38 @@ def test_end_to_end_pilot_flow_capture_export_import_audit_and_control_group(tmp
     )
     assert cloze_resp.status_code == 200
     assert cloze_resp.json()["is_correct"] is True
+
+
+def test_control_group_isolation_and_frontend_security_hygiene(tmp_path: Path):
+    app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    client.post(
+        "/api/students/alice/traces",
+        json={"trace_id": "t1", "problem_id": "ser_core_01", "draft_text": "stuck"},
+    )
+    gen_resp = client.post("/api/students/alice/dry-run-generate?max_problems=1")
+    assert gen_resp.status_code == 200
+
+    # Dedicated summary endpoint must NOT leak master_cot, thinking_diff, or if_then_patch
+    summary_resp = client.get("/api/students/alice/teaching-items")
+    assert summary_resp.status_code == 200
+    summaries = summary_resp.json()
+    assert len(summaries) == 1
+    assert "item_id" in summaries[0]
+    assert "master_cot" not in summaries[0]
+    assert "thinking_diff" not in summaries[0]
+    assert "if_then_patch" not in summaries[0]
+
+    # Variant problem in teaching view must NOT spoil reference_proof or valid_strategies
+    item_id = summaries[0]["item_id"]
+    ctrl = client.get(f"/api/students/alice/teaching/{item_id}?mode=control").json()
+    assert "reference_proof" not in ctrl["variant_problem"]
+    assert "valid_strategies" not in ctrl["variant_problem"]
+    assert "answer_type" not in ctrl["variant_problem"]
+
+    # Frontend hygiene checks
+    html = client.get("/").text
+    assert "function escapeHtml" in html
+    assert "/teaching-items" in html
+    assert "latestOcr = { transcription: \"\", crossed_out_notes: [] }" in html

@@ -135,6 +135,7 @@
     }
     .muted { color: var(--muted); font-size: 13px; }
     .status-line { font-size: 13px; color: #0f766e; margin-top: 8px; }
+    .error-line { font-size: 13px; color: #dc2626; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -183,7 +184,7 @@
           <canvas id="scratchpad" width="520" height="240"></canvas>
           <div class="toolbar" style="margin-top:8px;">
             <button class="secondary" onclick="toggleEraser()" id="eraserBtn">切换橡皮擦</button>
-            <button class="secondary" onclick="clearCanvas()">清空画板</button>
+            <button class="secondary" onclick="clearCanvas(true)">清空画板</button>
             <button onclick="ocrCanvas()">识别当前画板</button>
             <label class="muted">或传草稿纸照片：</label>
             <input type="file" id="photoInput" accept="image/*" onchange="ocrUploadedPhoto(event)" />
@@ -250,6 +251,36 @@
     let eraserMode = false;
     let drawing = false;
 
+    function escapeHtml(raw) {
+      return String(raw ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function fetchJsonChecked(url, options) {
+      const resp = await fetch(url, options);
+      let data = null;
+      try {
+        data = await resp.json();
+      } catch (_) {
+        data = null;
+      }
+      if (!resp.ok) {
+        const msg = (data && data.detail) ? data.detail : `请求失败 (HTTP ${resp.status})`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function setStatus(elId, msg, isError = false) {
+      const el = document.getElementById(elId);
+      el.className = isError ? "error-line" : "status-line";
+      el.textContent = msg;
+    }
+
     function getStudentId() {
       return document.getElementById("studentId").value.trim() || "friend_01";
     }
@@ -278,19 +309,23 @@
     }
 
     async function init() {
-      const status = await (await fetch("/api/status")).json();
-      document.getElementById("apiModeBadge").textContent =
-        status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
+      try {
+        const status = await fetchJsonChecked("/api/status");
+        document.getElementById("apiModeBadge").textContent =
+          status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
 
-      allProblems = await (await fetch("/api/problems")).json();
-      const sel = document.getElementById("problemSelect");
-      sel.innerHTML = allProblems
-        .filter(p => p.role === "core")
-        .map(p => `<option value="${p.problem_id}">${p.problem_id} · ${p.title}</option>`)
-        .join("");
-      renderSelectedProblem();
-      setupDraftTracker();
-      setupCanvas();
+        allProblems = await fetchJsonChecked("/api/problems");
+        const sel = document.getElementById("problemSelect");
+        sel.innerHTML = allProblems
+          .filter(p => p.role === "core")
+          .map(p => `<option value="${escapeHtml(p.problem_id)}">${escapeHtml(p.problem_id)} · ${escapeHtml(p.title)}</option>`)
+          .join("");
+        setupDraftTracker();
+        setupCanvas();
+        renderSelectedProblem();
+      } catch (err) {
+        setStatus("captureStatus", `初始化失败：${err.message}`, true);
+      }
     }
 
     function renderSelectedProblem() {
@@ -299,12 +334,22 @@
       const box = document.getElementById("problemStatement");
       box.textContent = prob ? `$${prob.latex_statement}$` : "";
       renderMath(box);
+
+      // Reset all per-problem capture state to avoid cross-problem leakage
       traceEvents = [];
       lastInputTime = Date.now();
       lastDraftValue = "";
+      currentTraceId = null;
+      currentRecallQs = [];
+      currentProbes = [];
+      latestOcr = { transcription: "", crossed_out_notes: [] };
       document.getElementById("draftText").value = "";
+      document.getElementById("photoInput").value = "";
+      document.getElementById("ocrResult").textContent = "";
+      document.getElementById("captureStatus").textContent = "";
       document.getElementById("traceEventCounter").textContent = "已记录过程事件：0 条";
       document.getElementById("followupCard").style.display = "none";
+      clearCanvas(false);
     }
 
     function pushEvent(kind, payload) {
@@ -366,26 +411,31 @@
       document.getElementById("eraserBtn").textContent = eraserMode ? "当前：橡皮擦（点此切画笔）" : "切换橡皮擦";
     }
 
-    function clearCanvas() {
+    function clearCanvas(recordEvent = true) {
       const canvas = document.getElementById("scratchpad");
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      pushEvent("canvas_erase", "cleared_entire_canvas");
+      if (recordEvent) pushEvent("canvas_erase", "cleared_entire_canvas");
     }
 
     async function runOcr(imageDataUrl) {
       const pid = document.getElementById("problemSelect").value;
-      document.getElementById("ocrResult").textContent = "正在识别草稿与涂改痕迹...";
-      const resp = await fetch("/api/ocr-scratchpad", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problem_id: pid, image_data_url: imageDataUrl })
-      });
-      const data = await resp.json();
-      latestOcr = data;
-      document.getElementById("ocrResult").textContent =
-        `识别结果：${data.transcription} | 涂改痕：${(data.crossed_out_notes || []).join(" ; ") || "无"}`;
+      setStatus("ocrResult", "正在识别草稿与涂改痕迹...");
+      try {
+        const data = await fetchJsonChecked("/api/ocr-scratchpad", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem_id: pid, image_data_url: imageDataUrl })
+        });
+        latestOcr = data;
+        setStatus(
+          "ocrResult",
+          `识别结果：${data.transcription} | 涂改痕：${(data.crossed_out_notes || []).join(" ; ") || "无"}`
+        );
+      } catch (err) {
+        setStatus("ocrResult", `草稿识别失败：${err.message}`, true);
+      }
     }
 
     function ocrCanvas() {
@@ -405,37 +455,40 @@
       const studentId = getStudentId();
       const pid = document.getElementById("problemSelect").value;
       currentTraceId = `${pid}_${Date.now()}`;
-      const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/traces`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          trace_id: currentTraceId,
-          problem_id: pid,
-          draft_text: document.getElementById("draftText").value,
-          ocr_transcription: latestOcr.transcription || null,
-          crossed_out_notes: latestOcr.crossed_out_notes || [],
-          events: traceEvents
-        })
-      });
-      const data = await resp.json();
-      currentRecallQs = data.cued_recall_questions || [];
-      currentProbes = data.micro_probes || [];
-      document.getElementById("captureStatus").textContent = `草稿已保存（${currentTraceId}），请回答下方极短追问：`;
-
-      const container = document.getElementById("followupContainer");
-      let html = "<h4>卡点回放追问</h4>";
-      currentRecallQs.forEach((q, idx) => {
-        html += `<p><strong>Q${idx + 1}:</strong> ${q}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="简短说说当时脑子里闪过的念头..." />`;
-      });
-      html += "<h4 style='margin-top:16px;'>诊断式微探针</h4>";
-      currentProbes.forEach((p, idx) => {
-        html += `<p><strong>${p.question}</strong></p>`;
-        p.options.forEach((opt, oi) => {
-          html += `<label style="display:block;margin:4px 0;"><input type="radio" name="probe_${idx}" value="${opt}" ${oi===0?"checked":""}/> ${opt}</label>`;
+      try {
+        const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(studentId)}/traces`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            trace_id: currentTraceId,
+            problem_id: pid,
+            draft_text: document.getElementById("draftText").value,
+            ocr_transcription: latestOcr.transcription || null,
+            crossed_out_notes: latestOcr.crossed_out_notes || [],
+            events: traceEvents
+          })
         });
-      });
-      container.innerHTML = html;
-      document.getElementById("followupCard").style.display = "block";
+        currentRecallQs = data.cued_recall_questions || [];
+        currentProbes = data.micro_probes || [];
+        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请回答下方极短追问：`);
+
+        const container = document.getElementById("followupContainer");
+        let html = "<h4>卡点回放追问</h4>";
+        currentRecallQs.forEach((q, idx) => {
+          html += `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="简短说说当时脑子里闪过的念头..." />`;
+        });
+        html += "<h4 style='margin-top:16px;'>诊断式微探针</h4>";
+        currentProbes.forEach((p, idx) => {
+          html += `<p><strong>${escapeHtml(p.question)}</strong></p>`;
+          p.options.forEach((opt, oi) => {
+            html += `<label style="display:block;margin:4px 0;"><input type="radio" name="probe_${idx}" value="${escapeHtml(opt)}" ${oi===0?"checked":""}/> ${escapeHtml(opt)}</label>`;
+          });
+        });
+        container.innerHTML = html;
+        document.getElementById("followupCard").style.display = "block";
+      } catch (err) {
+        setStatus("captureStatus", `提交失败：${err.message}`, true);
+      }
     }
 
     async function saveFollowups() {
@@ -454,32 +507,53 @@
           student_answer: chosen ? chosen.value : ""
         };
       });
-      await fetch(`/api/students/${encodeURIComponent(studentId)}/traces/${encodeURIComponent(currentTraceId)}/followups`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cued_recall, micro_probes })
-      });
-      document.getElementById("captureStatus").textContent = "三层采集全部保存完成！可继续下一题，或点击右上角导出 student_bundle.zip。";
+      try {
+        await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(studentId)}/traces/${encodeURIComponent(currentTraceId)}/followups`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cued_recall, micro_probes })
+          }
+        );
+        setStatus("captureStatus", "三层采集全部保存完成！可继续下一题，或点击右上角导出 student_bundle.zip。");
+      } catch (err) {
+        setStatus("captureStatus", `保存追问失败：${err.message}`, true);
+      }
     }
 
     async function exportStudentBundle() {
       const studentId = getStudentId();
-      const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/export-bundle`, { method: "POST" });
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${studentId}_student_bundle.zip`;
-      a.click();
-      URL.revokeObjectURL(url);
+      try {
+        const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/export-bundle`, { method: "POST" });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.detail || `导出失败 (HTTP ${resp.status})`);
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${studentId}_student_bundle.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        setStatus("captureStatus", `导出失败：${err.message}`, true);
+      }
     }
 
     async function runLocalDryDemo() {
       const studentId = getStudentId();
-      document.getElementById("captureStatus").textContent = "正在本地模拟生成教学包...";
-      const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/dry-run-generate?max_problems=4`, { method: "POST" });
-      const data = await resp.json();
-      document.getElementById("captureStatus").textContent = `已生成并导入 ${data.imported_count} 条教学项，请切换到“主导者抽检端”或“补丁教学端”查看！`;
+      setStatus("captureStatus", "正在本地模拟生成教学包...");
+      try {
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?max_problems=4`,
+          { method: "POST" }
+        );
+        setStatus("captureStatus", `已生成并导入 ${data.imported_count} 条教学项，请切换到“主导者抽检端”或“补丁教学端”查看！`);
+      } catch (err) {
+        setStatus("captureStatus", `模拟生成失败：${err.message}`, true);
+      }
     }
 
     async function uploadTeachingBundle() {
@@ -487,147 +561,181 @@
       if (!file) return;
       const fd = new FormData();
       fd.append("file", file);
-      const resp = await fetch(`/api/students/${encodeURIComponent(getStudentId())}/import-teaching-bundle`, {
-        method: "POST",
-        body: fd
-      });
-      const data = await resp.json();
-      document.getElementById("auditStatus").textContent = resp.ok
-        ? `导入成功：共 ${data.imported_count} 条教学项`
-        : `导入被拒：${data.detail}`;
-      if (resp.ok) loadAuditList();
+      try {
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/import-teaching-bundle`,
+          { method: "POST", body: fd }
+        );
+        setStatus("auditStatus", `导入成功：共 ${data.imported_count} 条教学项`);
+        loadAuditList();
+      } catch (err) {
+        setStatus("auditStatus", `导入被拒：${err.message}`, true);
+      }
     }
 
     async function loadAuditList() {
-      const rows = await (await fetch(`/api/students/${encodeURIComponent(getStudentId())}/audit`)).json();
       const container = document.getElementById("auditList");
-      if (!rows.length) {
-        container.innerHTML = "<div class='card muted'>暂无待抽检项。请先上传 Colab 产出的 teaching_bundle.zip 或点右上角“本地快速模拟生成教学包”。</div>";
-        return;
-      }
-      container.innerHTML = rows.map(row => `
-        <div class="card">
-          <h4>${row.item.item_id} · 状态：${row.decision.status} ${row.item.kl_score != null ? `· KL=${row.item.kl_score}` : ""}</h4>
-          <div class="math-box">${row.problem ? "$" + row.problem.latex_statement + "$" : row.item.problem_id}</div>
-          <p><strong>模型生成的思维链：</strong></p>
-          <pre style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:8px;">${row.item.master_cot}</pre>
-          <div class="toolbar">
-            <input type="text" id="note_${row.item.item_id}" value="${row.decision.reviewer_note || ""}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1" />
-            <button class="good" onclick="markAudit('${row.item.item_id}','approved')">通过（严谨无伪证）</button>
-            <button class="danger" onclick="markAudit('${row.item.item_id}','rejected_fallacy')">驳回（存在伪证）</button>
-            <button class="warn" onclick="markAudit('${row.item.item_id}','rejected_off_style')">驳回（教材化偏离）</button>
+      try {
+        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/audit`);
+        if (!rows.length) {
+          container.innerHTML = "<div class='card muted'>暂无待抽检项。请先上传 Colab 产出的 teaching_bundle.zip 或点右上角“本地快速模拟生成教学包”。</div>";
+          return;
+        }
+        container.innerHTML = rows.map((row, idx) => `
+          <div class="card">
+            <h4>${escapeHtml(row.item.item_id)} · 状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
+            <div class="math-box">${row.problem ? "$" + escapeHtml(row.problem.latex_statement) + "$" : escapeHtml(row.item.problem_id)}</div>
+            <p><strong>模型生成的思维链：</strong></p>
+            <pre style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:8px;">${escapeHtml(row.item.master_cot)}</pre>
+            <div class="toolbar">
+              <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1" />
+              <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
+              <button class="danger" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_fallacy" onclick="handleAuditClick(this)">驳回（存在伪证）</button>
+              <button class="warn" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_off_style" onclick="handleAuditClick(this)">驳回（教材化偏离）</button>
+            </div>
           </div>
-        </div>
-      `).join("");
-      renderMath(container);
+        `).join("");
+        renderMath(container);
+      } catch (err) {
+        setStatus("auditStatus", `加载抽检列表失败：${err.message}`, true);
+      }
     }
 
-    async function markAudit(itemId, status) {
-      const note = document.getElementById(`note_${itemId}`).value;
-      await fetch(`/api/students/${encodeURIComponent(getStudentId())}/audit/${encodeURIComponent(itemId)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, reviewer_note: note })
-      });
-      loadAuditList();
+    async function handleAuditClick(btn) {
+      const itemId = btn.dataset.itemId;
+      const status = btn.dataset.status;
+      const note = document.getElementById(`note_${btn.dataset.noteIdx}`).value;
+      try {
+        await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/audit/${encodeURIComponent(itemId)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status, reviewer_note: note })
+          }
+        );
+        loadAuditList();
+      } catch (err) {
+        setStatus("auditStatus", `保存抽检状态失败：${err.message}`, true);
+      }
     }
 
     async function refreshTeachingItems() {
-      const rows = await (await fetch(`/api/students/${encodeURIComponent(getStudentId())}/audit`)).json();
       const sel = document.getElementById("teachItemSelect");
-      if (!rows.length) {
-        sel.innerHTML = "";
-        document.getElementById("teachContent").innerHTML = "<div class='card muted'>尚无教学项，请先完成采集与导入教学包。</div>";
-        return;
+      const box = document.getElementById("teachContent");
+      try {
+        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/teaching-items`);
+        if (!rows.length) {
+          sel.innerHTML = "";
+          box.innerHTML = "<div class='card muted'>尚无教学项，请先完成采集与导入教学包。</div>";
+          return;
+        }
+        sel.innerHTML = rows
+          .map(r => `<option value="${escapeHtml(r.item_id)}">${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}</option>`)
+          .join("");
+        loadTeachingView();
+      } catch (err) {
+        box.innerHTML = `<div class='card error-line'>加载教学列表失败：${escapeHtml(err.message)}</div>`;
       }
-      sel.innerHTML = rows.map(r => `<option value="${r.item.item_id}">${r.item.item_id}</option>`).join("");
-      loadTeachingView();
     }
 
     async function loadTeachingView() {
       const itemId = document.getElementById("teachItemSelect").value;
       if (!itemId) return;
       const mode = document.getElementById("groupModeSelect").value;
-      const data = await (await fetch(`/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${mode}`)).json();
       const box = document.getElementById("teachContent");
+      try {
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${encodeURIComponent(mode)}`
+        );
 
-      const probHtml = data.problem ? `<div class="math-box">$${data.problem.latex_statement}$</div>` : "";
-      const varHtml = data.variant_problem
-        ? `<div class="card"><h3>同补丁变体迁移题（${data.variant_problem.problem_id}）</h3><div class="math-box">$${data.variant_problem.latex_statement}$</div><p class="muted">合上前面的步骤，试着用刚才学到的思路独立写出这道变体题。</p></div>`
-        : "";
+        const probHtml = data.problem ? `<div class="math-box">$${escapeHtml(data.problem.latex_statement)}$</div>` : "";
+        const varHtml = data.variant_problem
+          ? `<div class="card"><h3>同补丁变体迁移题（${escapeHtml(data.variant_problem.problem_id)}）</h3><div class="math-box">$${escapeHtml(data.variant_problem.latex_statement)}$</div><p class="muted">合上前面的步骤，试着用刚才学到的思路独立写出这道变体题。</p></div>`
+          : "";
 
-      if (data.mode === "control") {
+        if (data.mode === "control") {
+          box.innerHTML = `
+            <div class="card">
+              <h3>对照组视图（标准参考证明）</h3>
+              ${probHtml}
+              <p>${escapeHtml(data.reference_proof)}</p>
+            </div>
+            ${varHtml}
+          `;
+          renderMath(box);
+          return;
+        }
+
+        const diffHtml = (data.thinking_diff || []).map(step => `
+          <div class="diff-step ${escapeHtml(step.kind)}">
+            <strong>[${step.kind === "keep" ? "保留你的直觉 ✓" : step.kind === "minimal_edit" ? "最小关键改动 ★" : "顺延收尾"}]</strong>
+            <div><span class="muted">原思路：</span>${escapeHtml(step.student_segment)}</div>
+            <div><strong>新思路：</strong>${escapeHtml(step.master_segment)}</div>
+            <div class="muted">原因：${escapeHtml(step.rationale)}</div>
+          </div>
+        `).join("");
+
+        const p = data.if_then_patch;
         box.innerHTML = `
           <div class="card">
-            <h3>对照组视图（标准参考证明）</h3>
+            <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
             ${probHtml}
-            <p>${data.reference_proof}</p>
+            ${diffHtml}
+            <div class="patch-box">
+              <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
+              <div><strong>当遇到：</strong>${escapeHtml(p.trigger_when)}</div>
+              <div><strong>别急着：</strong>${escapeHtml(p.avoid_habit)}</div>
+              <div><strong>改为：</strong>${escapeHtml(p.do_instead)}</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>左栏：按你的习惯怎么想通</h3>
+              <ul>${(data.think_column || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="card">
+              <h3>右栏：作业/考试规范证明步骤</h3>
+              <ul>${(data.formal_column || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+          </div>
+          <div class="card">
+            <h3>防假懂遮罩回填</h3>
+            <p>${escapeHtml(data.cloze_prompt)}</p>
+            <div class="toolbar">
+              <input type="text" id="clozeFill" style="flex:1" placeholder="用你自己的话补全刚才那一步关键转折..." />
+              <button data-item-id="${escapeHtml(itemId)}" onclick="checkCloze(this)">提交检查</button>
+            </div>
+            <div id="clozeFeedback" class="status-line"></div>
           </div>
           ${varHtml}
         `;
         renderMath(box);
-        return;
+      } catch (err) {
+        box.innerHTML = `<div class='card error-line'>加载教学视图失败：${escapeHtml(err.message)}</div>`;
       }
-
-      const diffHtml = (data.thinking_diff || []).map(step => `
-        <div class="diff-step ${step.kind}">
-          <strong>[${step.kind === "keep" ? "保留你的直觉 ✓" : step.kind === "minimal_edit" ? "最小关键改动 ★" : "顺延收尾"}]</strong>
-          <div><span class="muted">原思路：</span>${step.student_segment}</div>
-          <div><strong>新思路：</strong>${step.master_segment}</div>
-          <div class="muted">原因：${step.rationale}</div>
-        </div>
-      `).join("");
-
-      const p = data.if_then_patch;
-      box.innerHTML = `
-        <div class="card">
-          <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
-          ${probHtml}
-          ${diffHtml}
-          <div class="patch-box">
-            <strong>If-Then 思维补丁（${p.patch_id}）</strong>
-            <div><strong>当遇到：</strong>${p.trigger_when}</div>
-            <div><strong>别急着：</strong>${p.avoid_habit}</div>
-            <div><strong>改为：</strong>${p.do_instead}</div>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3>左栏：按你的习惯怎么想通</h3>
-            <ul>${(data.think_column || []).map(x => `<li>${x}</li>`).join("")}</ul>
-          </div>
-          <div class="card">
-            <h3>右栏：作业/考试规范证明步骤</h3>
-            <ul>${(data.formal_column || []).map(x => `<li>${x}</li>`).join("")}</ul>
-          </div>
-        </div>
-        <div class="card">
-          <h3>防假懂遮罩回填</h3>
-          <p>${data.cloze_prompt}</p>
-          <div class="toolbar">
-            <input type="text" id="clozeFill" style="flex:1" placeholder="用你自己的话补全刚才那一步关键转折..." />
-            <button onclick="checkCloze('${itemId}')">提交检查</button>
-          </div>
-          <div id="clozeFeedback" class="status-line"></div>
-        </div>
-        ${varHtml}
-      `;
-      renderMath(box);
     }
 
-    async function checkCloze(itemId) {
+    async function checkCloze(btn) {
+      const itemId = btn.dataset.itemId;
       const fill = document.getElementById("clozeFill").value;
-      const resp = await fetch(`/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/cloze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ student_fill: fill })
-      });
-      const data = await resp.json();
-      let msg = data.feedback;
-      if (!data.is_correct && data.patch_hint) {
-        msg += ` 【补丁提醒：${data.patch_hint.do_instead}】`;
+      try {
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}/cloze`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ student_fill: fill })
+          }
+        );
+        let msg = data.feedback;
+        if (!data.is_correct && data.patch_hint) {
+          msg += ` 【补丁提醒：${data.patch_hint.do_instead}】`;
+        }
+        setStatus("clozeFeedback", msg, !data.is_correct);
+      } catch (err) {
+        setStatus("clozeFeedback", `回填检查失败：${err.message}`, true);
       }
-      document.getElementById("clozeFeedback").textContent = msg;
     }
 
     window.addEventListener("DOMContentLoaded", init);
