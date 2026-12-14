@@ -197,6 +197,51 @@
       background: #e5e9f0;
       color: var(--ink);
     }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
+    .primer-box {
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #fafbfd;
+    }
+    .primer-trap {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--edit-bg);
+      border-left: 3px solid var(--edit-ink);
+      font-size: 13px;
+    }
+    .toolbox-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .toolbox-chip {
+      background: #eef2f7;
+      color: var(--utm-blue);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .toolbox-chip:hover, .toolbox-chip.open {
+      background: var(--utm-blue);
+      color: #ffffff;
+      border-color: var(--utm-blue);
+    }
+    .toolbox-detail {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: #f4f6fa;
+      border: 1px solid var(--rule);
+      font-size: 13.5px;
+      display: none;
+    }
     @media print {
       header, nav.tabs, .no-print { display: none !important; }
       body { background: #ffffff; }
@@ -222,15 +267,58 @@
   </header>
 
   <nav class="tabs">
-    <button class="active" onclick="switchTab('capture', this)">1. 学生采集（草稿 / 画板 / 拍照）</button>
-    <button onclick="switchTab('audit', this)">2. 主导者抽检 &amp; BYO-Chat 桥接</button>
-    <button onclick="switchTab('teach', this)">3. 补丁教学 &amp; 变体迁移测验</button>
-    <button onclick="switchTab('report', this)">4. 思维补丁本 &amp; A/B 实验报表</button>
+    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">0. 零基础起跑线（定义 / 6 工具卡 / 1 分钟热身）</button>
+    <button id="tabBtn-capture" onclick="switchTab('capture', this)">1. 学生采集（草稿 / 画板 / 拍照）</button>
+    <button id="tabBtn-audit" onclick="switchTab('audit', this)">2. 主导者抽检 &amp; BYO-Chat 桥接</button>
+    <button id="tabBtn-teach" onclick="switchTab('teach', this)">3. 补丁教学 &amp; 变体迁移测验</button>
+    <button id="tabBtn-report" onclick="switchTab('report', this)">4. 思维补丁本 &amp; A/B 实验报表</button>
   </nav>
 
   <main>
+    <!-- TAB 0: ZERO-BACKGROUND PRIMER -->
+    <section id="tab-primer" class="panel active">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;">
+          <div>
+            <h3 id="primerTitle" style="margin-bottom:4px;">UTM MAT139H5 零基础起跑线</h3>
+            <div id="primerSubtitle" class="muted">加载中...</div>
+          </div>
+          <div class="toolbar">
+            <span id="readinessBadge" class="pill">热身小测：未完成</span>
+            <button onclick="goToCaptureTab()">已有基础，直接进入 Tab 1 做题采集</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>第一步：3 个底层核心定义</h3>
+        <div id="primerDefs" class="grid-3"></div>
+      </div>
+
+      <div class="card">
+        <h3>第二步：2 把最常用的“标准尺子”</h3>
+        <div id="primerBenchmarks" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <h3>第三步：认识你的 6 件判别法工具零件（只给前提与结论，不塞死板套路）</h3>
+        <p class="muted" style="margin-top:-6px;">你不需要死背它们——到了 Tab 1 做题时，随时可以点开“开卷定理小抄”瞄一眼。</p>
+        <div id="primerToolCards" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <h3>第四步：1 分钟起跑线热身小测（答错的点会自动帮系统了解你的初始直觉）</h3>
+        <div id="primerQuiz"></div>
+        <div class="toolbar" style="margin-top:14px;">
+          <button class="good" onclick="submitReadinessQuiz()">提交热身小测并核对解析</button>
+          <button class="secondary" onclick="goToCaptureTab()">进入 Tab 1 开始做题采集</button>
+        </div>
+        <div id="readinessResult" class="status-line"></div>
+      </div>
+    </section>
+
     <!-- TAB 1: CAPTURE -->
-    <section id="tab-capture" class="panel active">
+    <section id="tab-capture" class="panel">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
@@ -241,6 +329,11 @@
           <span id="traceEventCounter" class="muted">已记录过程事件：0 条</span>
         </div>
         <div id="problemStatement" class="math-hero"></div>
+        <div style="margin-top:12px;">
+          <span class="muted"><strong>开卷定理小抄（忘了前提随时点开看，无需死背）：</strong></span>
+          <div id="openBookToolbox" class="toolbox-bar"></div>
+          <div id="openBookDetail" class="toolbox-detail"></div>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -363,6 +456,8 @@
 
   <script>
     let allProblems = [];
+    let primerData = null;
+    let activeToolboxCardId = null;
     let traceEvents = [];
     let lastInputTime = Date.now();
     let lastStrokeTime = Date.now();
@@ -402,7 +497,7 @@
     }
 
     function formatProofHtml(raw) {
-      const escaped = escapeHtml(raw);
+      let escaped = escapeHtml(raw).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       if (escaped.includes("$")) return escaped;
       return escaped.replace(/(\\(?:sum|int|sqrt|ln|frac|infty|cdot|left|right)[A-Za-z0-9_{}^()\/+-]*)/g, "$$$1$$");
     }
@@ -453,9 +548,164 @@
       if (name === "report") loadPatchbookAndAnalytics();
     }
 
+    function goToCaptureTab() {
+      switchTab("capture", document.getElementById("tabBtn-capture"));
+    }
+
+    async function loadPrimerAndReadiness() {
+      if (!primerData) {
+        primerData = await fetchJsonChecked("/api/primer");
+        renderPrimerSection();
+        renderOpenBookToolbox();
+      }
+      await refreshReadinessBadge();
+    }
+
+    async function refreshReadinessBadge() {
+      try {
+        const saved = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness`);
+        const badge = document.getElementById("readinessBadge");
+        if (saved && saved.total) {
+          badge.textContent = `热身小测：${saved.score} / ${saved.total}`;
+        } else {
+          badge.textContent = "热身小测：未完成";
+        }
+      } catch (_) {}
+    }
+
+    function renderPrimerSection() {
+      if (!primerData) return;
+      document.getElementById("primerTitle").textContent = primerData.title || "UTM MAT139H5 零基础起跑线";
+      document.getElementById("primerSubtitle").textContent = primerData.subtitle || "";
+
+      const defsEl = document.getElementById("primerDefs");
+      defsEl.innerHTML = (primerData.definitions || []).map(d => `
+        <div class="primer-box">
+          <h4>${escapeHtml(d.title)}</h4>
+          <div><strong>大白话直觉：</strong>${formatProofHtml(d.intuition)}</div>
+          <div style="margin-top:6px;"><strong>严格定义：</strong>${formatProofHtml(d.formal_latex)}</div>
+          <div class="muted" style="margin-top:6px;">例子：${formatProofHtml(d.example_latex)}</div>
+          <div class="primer-trap"><strong>避坑：</strong>${formatProofHtml(d.common_trap)}</div>
+        </div>
+      `).join("");
+      renderMath(defsEl);
+
+      const benchEl = document.getElementById("primerBenchmarks");
+      benchEl.innerHTML = (primerData.benchmarks || []).map(b => `
+        <div class="primer-box">
+          <h4>${escapeHtml(b.title)}</h4>
+          <div class="math-hero" style="margin:6px 0;">${formatProofHtml(b.formula_latex)}</div>
+          <div><strong>收敛：</strong>${formatProofHtml(b.converges_when)}</div>
+          <div><strong>发散：</strong>${formatProofHtml(b.diverges_when)}</div>
+          <div class="muted" style="margin-top:6px;">${formatProofHtml(b.memory_hook)}</div>
+        </div>
+      `).join("");
+      renderMath(benchEl);
+
+      const cardsEl = document.getElementById("primerToolCards");
+      cardsEl.innerHTML = (primerData.tool_cards || []).map(c => `
+        <div class="primer-box">
+          <h4>${escapeHtml(c.name)}</h4>
+          <div><strong>什么时候看它：</strong>${formatProofHtml(c.when_to_look_at_it)}</div>
+          <div style="margin-top:6px;"><strong>必写前提：</strong><ul>${(c.mandatory_hypotheses || []).map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>
+          <div><strong>结论：</strong>${formatProofHtml(c.conclusion_latex)}</div>
+          <div class="primer-trap"><strong>注意：</strong>${formatProofHtml(c.watch_out)}</div>
+        </div>
+      `).join("");
+      renderMath(cardsEl);
+
+      const quizEl = document.getElementById("primerQuiz");
+      quizEl.innerHTML = (primerData.readiness_quiz || []).map((q, qi) => `
+        <div class="primer-box" style="margin-bottom:10px;">
+          <div><strong>Q${qi + 1}.</strong> ${formatProofHtml(q.prompt_latex)}</div>
+          <div style="margin-top:6px;">
+            ${(q.options || []).map((opt, oi) => `
+              <label style="display:block;margin:4px 0;">
+                <input type="radio" name="rq_${escapeHtml(q.question_id)}" value="${oi}" ${oi === 0 ? "checked" : ""} />
+                ${formatProofHtml(opt)}
+              </label>
+            `).join("")}
+          </div>
+          <div id="rq_fb_${escapeHtml(q.question_id)}" class="muted" style="margin-top:6px;"></div>
+        </div>
+      `).join("");
+      renderMath(quizEl);
+    }
+
+    async function submitReadinessQuiz() {
+      if (!primerData) return;
+      const answers = {};
+      for (const q of (primerData.readiness_quiz || [])) {
+        const chosen = document.querySelector(`input[name="rq_${q.question_id}"]:checked`);
+        if (chosen) answers[q.question_id] = parseInt(chosen.value, 10);
+      }
+      try {
+        const res = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness-check`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers })
+        });
+        for (const fb of (res.per_question_feedback || [])) {
+          const el = document.getElementById(`rq_fb_${fb.question_id}`);
+          if (el) {
+            el.className = fb.is_correct ? "status-line" : "error-line";
+            el.innerHTML = `${fb.is_correct ? "答对 ✓" : "再留意一下 ✗"}：${formatProofHtml(fb.explanation)}`;
+            renderMath(el);
+          }
+        }
+        await refreshReadinessBadge();
+        setStatus(
+          "readinessResult",
+          res.ready_for_capture
+            ? `热身完成（${res.score}/${res.total}）！你已经具备起跑线概念，可以点击“进入 Tab 1 开始做题采集”了。`
+            : `热身得分 ${res.score}/${res.total}，可以先扫一眼上面的解析再进入 Tab 1（系统已默默记下你的初始盲区，帮助后续更贴合你）。`,
+          !res.ready_for_capture
+        );
+      } catch (err) {
+        setStatus("readinessResult", `热身提交失败：${err.message}`, true);
+      }
+    }
+
+    function renderOpenBookToolbox() {
+      if (!primerData) return;
+      const bar = document.getElementById("openBookToolbox");
+      bar.innerHTML = (primerData.tool_cards || []).map(c => `
+        <button type="button" class="toolbox-chip" data-card-id="${escapeHtml(c.card_id)}" onclick="toggleToolboxCard(this)">
+          ${escapeHtml(c.name.split("(")[0].trim())}
+        </button>
+      `).join("");
+    }
+
+    function toggleToolboxCard(btn) {
+      if (!primerData) return;
+      const cardId = btn.dataset.cardId;
+      const detail = document.getElementById("openBookDetail");
+      document.querySelectorAll(".toolbox-chip").forEach(el => el.classList.remove("open"));
+      if (activeToolboxCardId === cardId && detail.style.display === "block") {
+        activeToolboxCardId = null;
+        detail.style.display = "none";
+        return;
+      }
+      activeToolboxCardId = cardId;
+      btn.classList.add("open");
+      const card = (primerData.tool_cards || []).find(c => c.card_id === cardId);
+      if (!card) return;
+      // Silently log theorem_peek event to surface which tool the student instinctively reaches for
+      pushEvent("theorem_peek", cardId);
+      detail.innerHTML = `
+        <strong>${escapeHtml(card.name)}</strong>
+        <div><strong>必写前提：</strong>${(card.mandatory_hypotheses || []).map(h => formatProofHtml(h)).join("；")}</div>
+        <div><strong>结论：</strong>${formatProofHtml(card.conclusion_latex)}</div>
+        <div class="muted"><strong>注意：</strong>${formatProofHtml(card.watch_out)}</div>
+      `;
+      detail.style.display = "block";
+      renderMath(detail);
+    }
+
     async function onStudentChanged() {
       renderSelectedProblem();
       await refreshProgressPill();
+      await refreshReadinessBadge();
       const active = document.querySelector(".panel.active").id;
       if (active === "tab-audit") loadAuditList();
       if (active === "tab-teach") refreshTeachingItems();
@@ -488,6 +738,7 @@
         setupDraftTracker();
         setupCanvas();
         setupClipboardPaste();
+        await loadPrimerAndReadiness();
         renderSelectedProblem();
         await refreshProgressPill();
       } catch (err) {
@@ -517,6 +768,10 @@
       document.getElementById("captureStatus").textContent = "";
       document.getElementById("traceEventCounter").textContent = "已记录过程事件：0 条";
       document.getElementById("followupCard").style.display = "none";
+      activeToolboxCardId = null;
+      const tbDetail = document.getElementById("openBookDetail");
+      if (tbDetail) tbDetail.style.display = "none";
+      document.querySelectorAll(".toolbox-chip").forEach(el => el.classList.remove("open"));
       clearCanvas(false);
     }
 

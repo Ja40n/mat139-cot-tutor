@@ -1,0 +1,148 @@
+{
+  "title": "UTM MAT139H5 零基础起跑线：无穷级数收敛与发散",
+  "subtitle": "5 分钟看懂底层定义与 6 件工具零件（只给零件、不塞固定套路，保留你自己的思考直觉）",
+  "definitions": [
+    {
+      "id": "infinite_series_convergence",
+      "title": "1. 什么是无穷级数收敛（Convergence）？",
+      "intuition": "把无穷多个数一项一项加下去，如果“前 $N$ 项的累加和”越来越稳地靠近某一个有限的具体数字 $S$，我们就说这个级数收敛。",
+      "formal_latex": "令部分和 $S_N = \\sum_{n=1}^{N} a_n$。若极限 $\\lim_{N \\to \\infty} S_N = S$ 存在且为有限实数，则称级数 $\\sum_{n=1}^{\\infty} a_n$ 收敛（且和为 $S$）。",
+      "example_latex": "例如 $\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\cdots$ 的部分和是 $0.5, 0.75, 0.875, \\dots \\to 1$，所以它收敛于 $1$。",
+      "common_trap": "注意区分“数列 $a_n$ 趋近于 0”和“级数 $\\sum a_n$ 的累加和有限”——这是两件完全不同的事！"
+    },
+    {
+      "id": "divergence",
+      "title": "2. 什么是发散（Divergence）？",
+      "intuition": "累加和要么一路飙到无穷大（像 $1 + 1 + 1 + \\cdots$ 或调和级数 $1 + \\frac{1}{2} + \\frac{1}{3} + \\cdots$），要么来回震荡停不下来（像 $1 - 1 + 1 - 1 + \\cdots$），只要不趋近一个有限数字，就叫发散。",
+      "formal_latex": "若部分和极限 $\\lim_{N \\to \\infty} S_N$ 不存在或为 $\\pm\\infty$，则称级数 $\\sum_{n=1}^{\\infty} a_n$ 发散。",
+      "example_latex": "最经典的反直觉发散例子是调和级数 $\\sum_{n=1}^{\\infty} \\frac{1}{n}$：虽然 $\\frac{1}{n} \\to 0$，但累加起来仍会冲向 $+\\infty$。",
+      "common_trap": "不要凭直觉以为“加的数越来越小就一定加不满”，衰减速度够不够快才是关键。"
+    },
+    {
+      "id": "absolute_vs_conditional",
+      "title": "3. 绝对收敛 vs 条件收敛（有正有负时）",
+      "intuition": "如果把每一项的负号都扒掉（全变正数）加起来依然有限，那叫“绝对收敛”（极其稳固）；如果全变正数会爆掉，但靠正负抵消才能稳住，那叫“条件收敛”。",
+      "formal_latex": "若 $\\sum |a_n|$ 收敛，则 $\\sum a_n$ **绝对收敛**（且必然收敛）；若 $\\sum a_n$ 收敛但 $\\sum |a_n|$ 发散，则称其**条件收敛**。",
+      "example_latex": "$\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}$ 本身收敛，但加绝对值后变成发散的 $\\sum \\frac{1}{n}$，所以它是条件收敛。",
+      "common_trap": "看到 $\\sum |a_n|$ 发散时，不能直接下结论说原级数发散——还得回头看原级数有没有靠正负抵消收敛。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "p_series",
+      "title": "基准尺子 A：$p$-级数（最常用的比较标杆）",
+      "formula_latex": "$\\sum_{n=1}^{\\infty} \\frac{1}{n^p}$",
+      "converges_when": "$p > 1$ 时收敛（衰减得比 $\\frac{1}{n}$ 更快，如 $\\frac{1}{n^2}, \\frac{1}{n^{3/2}}$）",
+      "diverges_when": "$p \\le 1$ 时发散（包括边界 $p = 1$ 的调和级数 $\\sum \\frac{1}{n}$ 和 $\\sum \\frac{1}{\\sqrt{n}}$）",
+      "memory_hook": "临界线在 $p = 1$：严格大于 1 才够快收敛，等于或小于 1 全部发散。"
+    },
+    {
+      "id": "geometric_series",
+      "title": "基准尺子 B：几何级数（指数衰减标杆）",
+      "formula_latex": "$\\sum_{n=0}^{\\infty} c r^n$（$c \\neq 0$）",
+      "converges_when": "$|r| < 1$ 时收敛（和为 $\\frac{c}{1-r}$）",
+      "diverges_when": "$|r| \\ge 1$ 时发散",
+      "memory_hook": "每项乘一个公比 $r$：公比绝对值严格小于 1 才收敛。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "divergence_test",
+      "name": "发散判别法 (Divergence / nth-Term Test)",
+      "when_to_look_at_it": "通项看起来根本不会趋近于 0（比如分子分母同阶，或者像 $(1+1/n)^n$）",
+      "mandatory_hypotheses": ["无额外正项前提，直接计算 $\\lim_{n \\to \\infty} a_n$"],
+      "conclusion_latex": "若 $\\lim_{n \\to \\infty} a_n \\neq 0$ 或极限不存在 $\\Rightarrow$ 原级数必**发散**。",
+      "watch_out": "若算出来极限等于 0，本判别法**完全失效**（不能推出收敛！）。"
+    },
+    {
+      "card_id": "direct_comparison",
+      "name": "直接比较判别法 (Direct Comparison Test, DCT)",
+      "when_to_look_at_it": "表达式里带震荡有界项（如 $\\sin n, \\cos^2 n$）或能一眼写出明确的大小不等式",
+      "mandatory_hypotheses": ["必须显式写出非负性：$0 \\le a_n \\le b_n$（对所有充分大的 $n$）"],
+      "conclusion_latex": "大的 $\\sum b_n$ 收敛 $\\Rightarrow$ 小的 $\\sum a_n$ 收敛；小的 $\\sum a_n$ 发散 $\\Rightarrow$ 大的 $\\sum b_n$ 发散。",
+      "watch_out": "不等号方向不能反：比收敛级数大、或比发散级数小，都推不出任何结论。"
+    },
+    {
+      "card_id": "limit_comparison",
+      "name": "极限比较判别法 (Limit Comparison Test, LCT)",
+      "when_to_look_at_it": "长得很像某个 $p$-级数或几何级数，但分母带减号、加杂项或含 $\\sin(1/n^2)$，直接写不等号很别扭",
+      "mandatory_hypotheses": ["必须显式说明最终 $a_n > 0$ 且基准 $b_n > 0$"],
+      "conclusion_latex": "算 $L = \\lim_{n \\to \\infty} \\frac{a_n}{b_n}$：若 $0 < L < \\infty$，两者同敛散；若 $L=0$ 且 $\\sum b_n$ 收敛则 $\\sum a_n$ 收敛；若 $L=\\infty$ 且 $\\sum b_n$ 发散则 $\\sum a_n$ 发散。",
+      "watch_out": "如果 $\\lim \\frac{a_n}{b_n}$ 震荡不存在（如含 $\\sin n$），不能用 LCT。"
+    },
+    {
+      "card_id": "integral_test",
+      "name": "积分判别法 (Integral Test)",
+      "when_to_look_at_it": "通项像 $\\frac{1}{n\\ln n}$ 这样把 $n$ 换成 $x$ 后刚好容易用换元法求积分",
+      "mandatory_hypotheses": ["设 $f(x)$ 对应 $a_n$，在 $[N, \\infty)$ 上必须验齐三件套：**连续 (continuous)、正值 ($f(x)>0$)、单调递减 ($f'(x)<0$)**"],
+      "conclusion_latex": "反常积分 $\\int_N^{\\infty} f(x)\\,dx$ 收敛 $\\iff$ 级数 $\\sum_{n=N}^{\\infty} a_n$ 收敛。",
+      "watch_out": "MAT139 批改最常扣分点：直接开始积分，忘了证明 $f(x)$ 递减！"
+    },
+    {
+      "card_id": "ratio_root_test",
+      "name": "比值 / 根值判别法 (Ratio & Root Test)",
+      "when_to_look_at_it": "含阶乘 $n!$ 或指数 $c^n$ 时看 Ratio；整个式子带 $n$ 次方 $(\\cdot)^n$ 时看 Root",
+      "mandatory_hypotheses": ["Ratio 算 $L = \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$；Root 算 $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$"],
+      "conclusion_latex": "$L < 1 \\Rightarrow$ 绝对收敛；$L > 1$（含 $\\infty$）$\\Rightarrow$ 发散；$L = 1 \\Rightarrow$ 失效。",
+      "watch_out": "纯多项式分式（如 $\\frac{n+1}{n^3-n}$）用比值法几乎总是 $L=1$ 失效，别浪费时间。"
+    },
+    {
+      "card_id": "alternating_series",
+      "name": "交错级数判别法 (Alternating Series Test, AST)",
+      "when_to_look_at_it": "通项带 $(-1)^n$ 或 $(-1)^{n-1}$ 正负交替出现",
+      "mandatory_hypotheses": ["写 $a_n = (-1)^n b_n$，必须验齐三件套：**$b_n > 0$、$\\lim_{n\\to\\infty} b_n = 0$、$b_n$ 最终单调递减 ($b_{n+1} \\le b_n$)**"],
+      "conclusion_latex": "三条全满足 $\\Rightarrow$ 原级数**收敛**。",
+      "watch_out": "只验了 $\\lim b_n = 0$ 不够，必须证明最终递减（可用导数 $f'(x) < 0$）；且 AST 只能证明收敛，不能直接说明绝对收敛。"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_pseries",
+      "prompt_latex": "快速判断：基准 $p$-级数 $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$ 收敛还是发散？",
+      "options": [
+        "收敛，因为通项 $\\frac{1}{\\sqrt{n}} \\to 0$",
+        "发散，因为这里 $p = \\frac{1}{2} \\le 1$",
+        "无法判断，必须用比值法"
+      ],
+      "correct_index": 1,
+      "explanation": "$\\frac{1}{\\sqrt{n}} = \\frac{1}{n^{1/2}}$ 是 $p=1/2 \\le 1$ 的 $p$-级数，所以发散。",
+      "blindspot_tag": "p_series_threshold_confusion"
+    },
+    {
+      "question_id": "q_converse_trap",
+      "prompt_latex": "如果算出来 $\\lim_{n \\to \\infty} a_n = 0$，我们能直接得出 $\\sum a_n$ 收敛吗？",
+      "options": [
+        "能，通项趋近于 0 就一定收敛",
+        "不能，$\\lim a_n = 0$ 只是收敛的必要条件，比如 $\\sum \\frac{1}{n}$ 依然发散",
+        "只有在 $a_n > 0$ 时才能直接推出收敛"
+      ],
+      "correct_index": 1,
+      "explanation": "这是 MAT139 最常见的逻辑陷阱：$\\lim a_n = 0$ 什么都推不出，必须继续用其他判别法。",
+      "blindspot_tag": "converse_nth_term_fallacy"
+    },
+    {
+      "question_id": "q_dct_direction",
+      "prompt_latex": "想用直接比较判别法证明一个正项级数 $\\sum a_n$ **收敛**，你需要构造什么方向的不等式？",
+      "options": [
+        "找一个已知收敛的 $\\sum b_n$，证明 $0 \\le a_n \\le b_n$",
+        "找一个已知收敛的 $\\sum b_n$，证明 $a_n \\ge b_n$",
+        "找一个已知发散的 $\\sum b_n$，证明 $0 \\le a_n \\le b_n$"
+      ],
+      "correct_index": 0,
+      "explanation": "想证收敛，必须被一个更大的“有限天花板”（已知收敛级数）压住：$0 \\le a_n \\le b_n$。",
+      "blindspot_tag": "dct_inequality_direction_confusion"
+    },
+    {
+      "question_id": "q_ast_hypotheses",
+      "prompt_latex": "使用交错级数判别法 (AST) 证明 $\\sum (-1)^n b_n$ 收敛时，除了 $b_n > 0$ 和 $\\lim b_n = 0$ 之外，还必须检查什么？",
+      "options": [
+        "不需要再检查其他条件",
+        "必须证明 $b_n$ 最终单调递减（即对充分大的 $n$ 有 $b_{n+1} \\le b_n$）",
+        "必须先证明 $\\sum b_n$ 也收敛"
+      ],
+      "correct_index": 1,
+      "explanation": "AST 三件套缺一不可：$b_n > 0$、$\\lim b_n = 0$、以及 $b_n$ 最终单调递减。",
+      "blindspot_tag": "forgets_ast_monotonicity"
+    }
+  ]
+}

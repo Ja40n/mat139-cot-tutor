@@ -4,7 +4,13 @@ import json
 import re
 
 from mat139_tutor.llm_client import LLMClient
-from mat139_tutor.schemas import ProofProblem, RawTrace, StudentProfile, TraceEvent
+from mat139_tutor.schemas import (
+    ProofProblem,
+    RawTrace,
+    ReadinessAttempt,
+    StudentProfile,
+    TraceEvent,
+)
 
 
 def _parse_duration_ms(payload: str) -> int:
@@ -17,6 +23,7 @@ def extract_hotspots(
 ) -> list[dict]:
     """Identify the most informative pauses, deletions, and canvas erasures."""
     scored: list[tuple[int, dict]] = []
+    seen_peeks: set[str] = set()
     for ev in events:
         if ev.kind == "pause":
             duration = _parse_duration_ms(ev.payload)
@@ -48,6 +55,21 @@ def extract_hotspots(
                     },
                 )
             )
+        elif ev.kind == "theorem_peek":
+            card_id = ev.payload.strip()
+            if card_id and card_id not in seen_peeks:
+                seen_peeks.add(card_id)
+                scored.append(
+                    (
+                        12000,
+                        {
+                            "timestamp_ms": ev.timestamp_ms,
+                            "kind": "theorem_peek",
+                            "card_id": card_id,
+                            "summary": f"Peeked at theorem card '{card_id}' at t={ev.timestamp_ms}ms",
+                        },
+                    )
+                )
     scored.sort(key=lambda item: item[0], reverse=True)
     return [item[1] for item in scored[:max_hotspots]]
 
@@ -184,12 +206,16 @@ def generate_micro_probes(
 
 
 def distill_student_profile(
-    student_id: str, traces: list[RawTrace], llm: LLMClient
+    student_id: str,
+    traces: list[RawTrace],
+    llm: LLMClient,
+    readiness: ReadinessAttempt | None = None,
 ) -> StudentProfile:
-    """Distill a structured StudentProfile from 3-10 rich student traces."""
+    """Distill a structured StudentProfile from 3-10 rich student traces and readiness signals."""
     system_prompt = (
         "You are an expert cognitive modeler creating a Student Profile from a small sample (3-10 problems) "
-        "of UTM MAT139H5 series proof attempts, including pause/deletion hotspots, cued recall, and micro-probes. "
+        "of UTM MAT139H5 series proof attempts, including pause/deletion/theorem_peek hotspots, "
+        "readiness diagnostic blindspots, cued recall, and micro-probes. "
         'Return JSON: {"dominant_intuitions": [str], "common_blindspots": [str], '
         '"preferred_tone": str, "summary": str}.'
     )
@@ -204,16 +230,20 @@ def distill_student_profile(
         }
         for t in traces
     ]
-    raw = llm.complete_json(
-        "strong",
-        system_prompt,
-        json.dumps({"student_id": student_id, "traces": condensed}, ensure_ascii=False),
-    )
+    payload: dict = {"student_id": student_id, "traces": condensed}
+    if readiness is not None:
+        payload["readiness_baseline"] = readiness.model_dump()
+    raw = llm.complete_json("strong", system_prompt, json.dumps(payload, ensure_ascii=False))
+    blindspots = [str(x) for x in (raw.get("common_blindspots") or []) if str(x).strip()]
+    if readiness is not None:
+        for tag in readiness.detected_blindspots:
+            if tag not in blindspots:
+                blindspots.append(tag)
     return StudentProfile(
         student_id=student_id,
-        dominant_intuitions=[str(x) for x in raw.get("dominant_intuitions", [])],
-        common_blindspots=[str(x) for x in raw.get("common_blindspots", [])],
-        preferred_tone=str(raw.get("preferred_tone", "step-by-step")),
-        summary=str(raw.get("summary", "")),
+        dominant_intuitions=[str(x) for x in (raw.get("dominant_intuitions") or []) if str(x).strip()],
+        common_blindspots=blindspots,
+        preferred_tone=str(raw.get("preferred_tone") or "step-by-step"),
+        summary=str(raw.get("summary") or ""),
         sample_count=len(traces),
     )

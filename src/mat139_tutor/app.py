@@ -38,6 +38,7 @@ from mat139_tutor.schemas import (
     MicroProbeQA,
     ProofProblem,
     RawTrace,
+    ReadinessAttempt,
     StudentProfile,
     TraceEvent,
     VariantSubmission,
@@ -54,7 +55,12 @@ from mat139_tutor.teaching_service import (
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = DEFAULT_ROOT / "data"
 DEFAULT_BANK_PATH = DEFAULT_DATA_DIR / "mat139_series_bank.json"
+DEFAULT_PRIMER_PATH = DEFAULT_DATA_DIR / "mat139_primer.json"
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+
+
+class ReadinessCheckRequest(BaseModel):
+    answers: dict[str, int] = Field(default_factory=dict)
 
 
 class OCRScratchpadRequest(BaseModel):
@@ -117,16 +123,19 @@ def create_app(
     data_dir: Path | None = None,
     bank_path: Path | None = None,
     llm: LLMClient | None = None,
+    primer_path: Path | None = None,
 ) -> FastAPI:
     load_dotenv(DEFAULT_ROOT / ".env")
     resolved_data_dir = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
     resolved_bank_path = Path(bank_path) if bank_path is not None else DEFAULT_BANK_PATH
+    resolved_primer_path = Path(primer_path) if primer_path is not None else DEFAULT_PRIMER_PATH
 
     store = StudentStorage(resolved_data_dir)
     bank = [
         ProofProblem.model_validate(item)
         for item in json.loads(resolved_bank_path.read_text(encoding="utf-8"))
     ]
+    primer_raw = json.loads(resolved_primer_path.read_text(encoding="utf-8"))
     bank_by_id = {p.problem_id: p for p in bank}
     variant_by_core = {
         p.paired_core_id: p for p in bank if p.role == "variant" and p.paired_core_id
@@ -162,6 +171,75 @@ def create_app(
     @app.get("/api/problems")
     def list_problems() -> list[dict]:
         return [p.model_dump() for p in bank]
+
+    @app.get("/api/primer")
+    def get_primer() -> dict:
+        """Return zero-background primer & open-book tool cards without leaking quiz answers."""
+        sanitized_quiz = [
+            {
+                "question_id": q["question_id"],
+                "prompt_latex": q["prompt_latex"],
+                "options": q["options"],
+            }
+            for q in primer_raw.get("readiness_quiz", [])
+        ]
+        return {
+            "title": primer_raw.get("title", ""),
+            "subtitle": primer_raw.get("subtitle", ""),
+            "definitions": primer_raw.get("definitions", []),
+            "benchmarks": primer_raw.get("benchmarks", []),
+            "tool_cards": primer_raw.get("tool_cards", []),
+            "readiness_quiz": sanitized_quiz,
+        }
+
+    @app.get("/api/students/{student_id}/readiness")
+    def get_readiness(student_id: str) -> dict | None:
+        try:
+            saved = store.load_readiness_attempt(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return saved.model_dump() if saved is not None else None
+
+    @app.post("/api/students/{student_id}/readiness-check")
+    def check_readiness(student_id: str, req: ReadinessCheckRequest) -> dict:
+        quiz = primer_raw.get("readiness_quiz", [])
+        score = 0
+        blindspots: list[str] = []
+        feedback: list[dict] = []
+        for q in quiz:
+            qid = q["question_id"]
+            chosen = req.answers.get(qid)
+            is_right = chosen == q["correct_index"]
+            if is_right:
+                score += 1
+            else:
+                tag = str(q.get("blindspot_tag", "")).strip()
+                if tag and tag not in blindspots:
+                    blindspots.append(tag)
+            feedback.append(
+                {
+                    "question_id": qid,
+                    "is_correct": is_right,
+                    "explanation": q["explanation"],
+                    "correct_option": q["options"][q["correct_index"]],
+                }
+            )
+        attempt = ReadinessAttempt(
+            student_id=student_id,
+            answers=req.answers,
+            score=score,
+            total=len(quiz),
+            detected_blindspots=blindspots,
+        )
+        try:
+            store.save_readiness_attempt(student_id, attempt)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            **attempt.model_dump(),
+            "ready_for_capture": score >= max(1, len(quiz) - 1),
+            "per_question_feedback": feedback,
+        }
 
     @app.post("/api/ocr-scratchpad")
     def ocr_scratchpad(req: OCRScratchpadRequest) -> dict:
@@ -239,10 +317,11 @@ def create_app(
     def export_bundle(student_id: str) -> Response:
         try:
             traces = store.list_traces(student_id)
+            readiness = store.load_readiness_attempt(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-        profile = distill_student_profile(student_id, traces, active_llm)
+        profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
         store.save_profile(student_id, profile)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -263,9 +342,10 @@ def create_app(
         """Local zero-GPU demo shortcut: simulates Colab pipeline and auto-imports teaching bundle."""
         try:
             traces = store.list_traces(student_id)
+            readiness = store.load_readiness_attempt(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        profile = distill_student_profile(student_id, traces, active_llm)
+        profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
         store.save_profile(student_id, profile)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -300,9 +380,13 @@ def create_app(
     def byo_profile_prompt(student_id: str) -> dict:
         try:
             traces = store.list_traces(student_id)
+            readiness = store.load_readiness_attempt(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"prompt": build_byo_profile_prompt(student_id, traces), "trace_count": len(traces)}
+        return {
+            "prompt": build_byo_profile_prompt(student_id, traces, readiness=readiness),
+            "trace_count": len(traces),
+        }
 
     @app.post("/api/students/{student_id}/byo/import-profile")
     def byo_import_profile(student_id: str, req: ByoImportProfileRequest) -> dict:

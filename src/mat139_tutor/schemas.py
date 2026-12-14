@@ -25,9 +25,18 @@ class ProofProblem(BaseModel):
 
 class TraceEvent(BaseModel):
     timestamp_ms: int = Field(ge=0)
-    kind: Literal["input", "pause", "delete", "revisit_prompt", "canvas_erase"]
+    kind: Literal["input", "pause", "delete", "revisit_prompt", "canvas_erase", "theorem_peek"]
     payload: str = ""
     snapshot_b64: str | None = None
+
+
+class ReadinessAttempt(BaseModel):
+    student_id: str
+    answers: dict[str, int] = Field(default_factory=dict)
+    score: int = Field(ge=0)
+    total: int = Field(ge=0)
+    detected_blindspots: list[str] = Field(default_factory=list)
+    completed_at: str = Field(default_factory=_utc_now_iso)
 
 
 class CuedRecallQA(BaseModel):

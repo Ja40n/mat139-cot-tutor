@@ -8,13 +8,18 @@ from mat139_tutor.schemas import (
     IfThenPatch,
     ProofProblem,
     RawTrace,
+    ReadinessAttempt,
     StudentProfile,
     TeachingItem,
 )
 from mat139_tutor.teaching_service import _normalize_diff_steps
 
 
-def build_byo_profile_prompt(student_id: str, traces: list[RawTrace]) -> str:
+def build_byo_profile_prompt(
+    student_id: str,
+    traces: list[RawTrace],
+    readiness: ReadinessAttempt | None = None,
+) -> str:
     """Build a copy-pasteable prompt for ChatGPT/Gemini web apps to distill a StudentProfile JSON."""
     condensed = [
         {
@@ -29,9 +34,12 @@ def build_byo_profile_prompt(student_id: str, traces: list[RawTrace]) -> str:
         }
         for t in traces
     ]
+    data_block: dict = {"traces": condensed}
+    if readiness is not None:
+        data_block["readiness_baseline"] = readiness.model_dump()
     return (
         "你是一位大学数学证明认知分析专家（UTM MAT139H5 无穷级数收敛/发散证明）。\n"
-        "请根据下面这位学生极小样本的做题草稿、停顿/涂改热点、卡点追问和诊断微探针，"
+        "请根据下面这位学生极小样本的做题草稿、停顿/涂改/翻定理卡热点、热身诊断盲区、卡点追问和诊断微探针，"
         "提炼他最真实的思考习惯与隐性盲区，并**仅返回一个合法的 JSON 对象**：\n\n"
         "输出 JSON 格式：\n"
         '{\n'
@@ -42,7 +50,7 @@ def build_byo_profile_prompt(student_id: str, traces: list[RawTrace]) -> str:
         '}\n\n'
         f"学生 ID: {student_id}\n"
         "原始采集数据：\n"
-        + json.dumps(condensed, ensure_ascii=False, indent=2)
+        + json.dumps(data_block, ensure_ascii=False, indent=2)
     )
 
 

@@ -11,6 +11,7 @@ from mat139_tutor.schemas import (
     AlignmentRating,
     AuditDecision,
     RawTrace,
+    ReadinessAttempt,
     StudentBundleManifest,
     StudentProfile,
     TeachingBundleManifest,
@@ -95,6 +96,9 @@ class StudentStorage:
                 json.dumps([t.model_dump() for t in traces], ensure_ascii=False, indent=2),
             )
             zf.writestr("student_profile.json", profile.model_dump_json(indent=2))
+            readiness = self.load_readiness_attempt(student_id)
+            if readiness is not None:
+                zf.writestr("readiness.json", readiness.model_dump_json(indent=2))
         return out_path
 
     def import_teaching_bundle(self, student_id: str, bundle_zip: Path) -> list[TeachingItem]:
@@ -237,3 +241,18 @@ class StudentStorage:
         )
         items_tmp.replace(student_dir / "teaching_items.json")
         return items
+
+    def save_readiness_attempt(self, student_id: str, attempt: ReadinessAttempt) -> Path:
+        if attempt.student_id != student_id:
+            raise ValueError(
+                f"ReadinessAttempt student_id {attempt.student_id!r} does not match {student_id!r}"
+            )
+        target = self._student_dir(student_id) / "readiness.json"
+        target.write_text(attempt.model_dump_json(indent=2), encoding="utf-8")
+        return target
+
+    def load_readiness_attempt(self, student_id: str) -> ReadinessAttempt | None:
+        target = self._student_dir(student_id) / "readiness.json"
+        if not target.exists():
+            return None
+        return ReadinessAttempt.model_validate_json(target.read_text(encoding="utf-8"))
