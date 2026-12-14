@@ -1,0 +1,362 @@
+[
+  {
+    "problem_id": "ser_core_01",
+    "title": "Rational Series with Subtracted Lower-Order Term",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{n + 1}{n^3 - n} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "reference_proof": "For all n >= 2, a_n = (n+1)/(n^3 - n) > 0 and b_n = 1/n^2 > 0. Compute lim_{n->infty} (a_n / b_n) = lim_{n->infty} (n^3 + n^2)/(n^3 - n) = 1. Since 0 < 1 < infty and the p-series \\sum 1/n^2 converges (p = 2 > 1), by the Limit Comparison Test, \\sum_{n=2}^{\\infty} (n+1)/(n^3 - n) converges.",
+    "common_misconceptions": [
+      "Trying direct bound (n+1)/(n^3-n) <= (n+1)/n^3 (wrong direction because subtracting n makes denominator smaller, so fraction gets larger)",
+      "Forgetting to state a_n > 0 and b_n > 0 before applying Limit Comparison Test"
+    ],
+    "patch_family": "lct_denominator_subtraction"
+  },
+  {
+    "problem_id": "ser_var_01",
+    "title": "Variant: Rational Series with Subtracted Square Root",
+    "role": "variant",
+    "paired_core_id": "ser_core_01",
+    "latex_statement": "Prove whether the series \\sum_{n=3}^{\\infty} \\frac{2n + 5}{n^3 - 2n^2} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "reference_proof": "For all n >= 3, n^3 - 2n^2 = n^2(n-2) > 0, so a_n = (2n+5)/(n^3-2n^2) > 0. Compare with b_n = 1/n^2 > 0. Then lim_{n->infty} a_n/b_n = lim_{n->infty} (2n^3+5n^2)/(n^3-2n^2) = 2 in (0, infty). Since \\sum 1/n^2 converges (p=2>1), by the Limit Comparison Test the series converges.",
+    "common_misconceptions": [
+      "Dropping -2n^2 in denominator while claiming <= bound",
+      "Omitting positivity verification for n >= 3"
+    ],
+    "patch_family": "lct_denominator_subtraction"
+  },
+  {
+    "problem_id": "ser_core_02",
+    "title": "Bounded Trigonometric Numerator with Positive Denominator",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{2 + \\sin(n)}{n^2 + 1} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["direct_comparison"],
+    "reference_proof": "Since -1 <= sin(n) <= 1 for all n >= 1, we have 1 <= 2 + sin(n) <= 3, and n^2 + 1 > n^2 > 0. Hence 0 < (2 + sin(n))/(n^2 + 1) <= 3/n^2 for all n >= 1. Since \\sum 3/n^2 = 3\\sum 1/n^2 converges (p = 2 > 1), by the Direct Comparison Test the given series converges.",
+    "common_misconceptions": [
+      "Using Limit Comparison Test with 1/n^2 even though lim (2 + sin n) does not exist",
+      "Forgetting to show 2 + sin(n) >= 0 (non-negativity)"
+    ],
+    "patch_family": "dct_bounded_oscillation"
+  },
+  {
+    "problem_id": "ser_var_02",
+    "title": "Variant: Bounded Cosine Squared Numerator",
+    "role": "variant",
+    "paired_core_id": "ser_core_02",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{1 + \\cos^2(n)}{n^{3/2} + n} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["direct_comparison"],
+    "reference_proof": "For all n >= 1, 0 <= cos^2(n) <= 1 implies 0 < 1 + cos^2(n) <= 2, and n^{3/2} + n > n^{3/2} > 0. Thus 0 < (1 + cos^2(n))/(n^{3/2} + n) <= 2/n^{3/2}. Since \\sum 2/n^{3/2} converges (p = 3/2 > 1), by the Direct Comparison Test the series converges.",
+    "common_misconceptions": [
+      "Attempting Limit Comparison Test where limit does not exist",
+      "Writing inequality in reverse direction"
+    ],
+    "patch_family": "dct_bounded_oscillation"
+  },
+  {
+    "problem_id": "ser_core_03",
+    "title": "Divergence via Harmonic Lower Bound",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{1}{\\sqrt{n^2 - 1}} converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "reference_proof": "For all n >= 2, 0 < n^2 - 1 < n^2, so 0 < \\sqrt{n^2 - 1} < n, which implies 1/\\sqrt{n^2 - 1} > 1/n > 0. Since the harmonic series \\sum 1/n diverges (p = 1), by the Direct Comparison Test the given series diverges.",
+    "common_misconceptions": [
+      "Bounding from above by a divergent series instead of from below",
+      "Claiming divergence just because denominator looks like n without proving inequality"
+    ],
+    "patch_family": "dct_lower_bound_divergence"
+  },
+  {
+    "problem_id": "ser_var_03",
+    "title": "Variant: Divergent Radical Series",
+    "role": "variant",
+    "paired_core_id": "ser_core_03",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n} + \\ln(n+1)} converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "reference_proof": "For all n >= 1, \\ln(n+1) <= n and more simply for n >= 1, \\ln(n+1) <= 2\\sqrt{n} (or compare with 1/\\sqrt{n} via LCT: lim (1/(\\sqrt{n}+\\ln(n+1)))/(1/\\sqrt{n}) = lim 1/(1 + \\ln(n+1)/\\sqrt{n}) = 1). Since a_n, b_n > 0 and \\sum 1/\\sqrt{n} diverges (p = 1/2 <= 1), the series diverges.",
+    "common_misconceptions": [
+      "Assuming ln(n+1) grows faster than sqrt(n)",
+      "Using an upper bound to argue divergence"
+    ],
+    "patch_family": "dct_lower_bound_divergence"
+  },
+  {
+    "problem_id": "ser_core_04",
+    "title": "Non-Zero Term Limit (Divergence Test)",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{n^2 + 3n}{2n^2 + 5} converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["divergence_test"],
+    "reference_proof": "Compute the limit of the nth term: lim_{n->infty} (n^2 + 3n)/(2n^2 + 5) = lim_{n->infty} (1 + 3/n)/(2 + 5/n^2) = 1/2 != 0. By the Divergence Test (nth-Term Test), the series diverges.",
+    "common_misconceptions": [
+      "Trying Ratio Test (which gives L = 1, inconclusive) instead of checking lim a_n first",
+      "Thinking lim a_n = 1/2 < 1 implies convergence"
+    ],
+    "patch_family": "check_nth_term_first"
+  },
+  {
+    "problem_id": "ser_var_04",
+    "title": "Variant: Exponential Limit Non-Zero Term",
+    "role": "variant",
+    "paired_core_id": "ser_core_04",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\left(1 + \\frac{1}{n}\\right)^n converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["divergence_test"],
+    "reference_proof": "We know lim_{n->infty} (1 + 1/n)^n = e != 0. Since the terms do not converge to 0, by the Divergence Test the series diverges.",
+    "common_misconceptions": [
+      "Trying Root Test or Ratio Test unnecessarily (both give L = 1)",
+      "Confusing sequence convergence to e with series convergence"
+    ],
+    "patch_family": "check_nth_term_first"
+  },
+  {
+    "problem_id": "ser_core_05",
+    "title": "Factorial vs Exponential (Ratio Test)",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{3^n}{n!} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["ratio_test"],
+    "reference_proof": "Let a_n = 3^n / n! > 0. Then lim_{n->infty} |a_{n+1}/a_n| = lim_{n->infty} (3^{n+1}/(n+1)!) * (n!/3^n) = lim_{n->infty} 3/(n+1) = 0 < 1. By the Ratio Test, the series converges.",
+    "common_misconceptions": [
+      "Trying to compare 3^n / n! with a p-series directly without proving a bound",
+      "Algebra mistake simplifying (n+1)!/n!"
+    ],
+    "patch_family": "ratio_test_factorial"
+  },
+  {
+    "problem_id": "ser_var_05",
+    "title": "Variant: Polynomial Times Factorial Ratio",
+    "role": "variant",
+    "paired_core_id": "ser_core_05",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{n^2 \\cdot 2^n}{n!} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["ratio_test"],
+    "reference_proof": "Let a_n = n^2 2^n / n! > 0. Compute lim_{n->infty} |a_{n+1}/a_n| = lim_{n->infty} ((n+1)^2 / n^2) * (2 / (n+1)) = lim_{n->infty} 2(n+1)/n^2 = 0 < 1. By the Ratio Test, the series converges.",
+    "common_misconceptions": [
+      "Forgetting to include the (n+1)^2 / n^2 factor in the ratio",
+      "Applying Integral Test to factorial terms"
+    ],
+    "patch_family": "ratio_test_factorial"
+  },
+  {
+    "problem_id": "ser_core_06",
+    "title": "Competing Exponential and Polynomial (Ratio or Root Test)",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{n^3}{2^n} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["ratio_test", "root_test", "direct_comparison"],
+    "reference_proof": "Let a_n = n^3 / 2^n > 0. By the Ratio Test, lim_{n->infty} |a_{n+1}/a_n| = lim_{n->infty} ((n+1)/n)^3 * (1/2) = 1^3 * (1/2) = 1/2 < 1. Therefore the series converges.",
+    "common_misconceptions": [
+      "Claiming '2^n grows faster than n^3 so it converges' without using a valid convergence test",
+      "Using Divergence Test (lim a_n = 0 is inconclusive)"
+    ],
+    "patch_family": "ratio_poly_over_exp"
+  },
+  {
+    "problem_id": "ser_var_06",
+    "title": "Variant: Exponential Over Polynomial (Divergent)",
+    "role": "variant",
+    "paired_core_id": "ser_core_06",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\frac{5^n}{n^4 + 1} converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["ratio_test", "divergence_test", "root_test"],
+    "reference_proof": "Let a_n = 5^n / (n^4 + 1) > 0. By the Ratio Test, lim_{n->infty} |a_{n+1}/a_n| = lim_{n->infty} 5 * (n^4 + 1)/((n+1)^4 + 1) = 5 > 1. Therefore the series diverges.",
+    "common_misconceptions": [
+      "Getting the ratio upside down and concluding 1/5 < 1",
+      "Hand-waving growth rates without computing the limit"
+    ],
+    "patch_family": "ratio_poly_over_exp"
+  },
+  {
+    "problem_id": "ser_core_07",
+    "title": "Logarithmic Boundary Case (Integral Test)",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{1}{n \\ln(n)} converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["integral_test"],
+    "reference_proof": "Let f(x) = 1/(x ln x) on [2, infty). For x >= 2, x > 0 and ln x > 0 so f is positive and continuous. Moreover f'(x) = -(ln x + 1)/(x ln x)^2 < 0 on [2, infty), so f is decreasing. Compute \\int_2^{\\infty} 1/(x ln x) dx = lim_{t->infty} [ln(ln x)]_2^t = infty. Since the improper integral diverges, by the Integral Test the series diverges.",
+    "common_misconceptions": [
+      "Forgetting to verify the three hypotheses of the Integral Test: positive, continuous, and eventually decreasing",
+      "Assuming 1/(n ln n) converges because it is smaller than 1/n"
+    ],
+    "patch_family": "integral_test_hypotheses"
+  },
+  {
+    "problem_id": "ser_var_07",
+    "title": "Variant: Squared Log Denominator (Integral Test Converges)",
+    "role": "variant",
+    "paired_core_id": "ser_core_07",
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{1}{n (\\ln n)^2} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["integral_test"],
+    "reference_proof": "Let f(x) = 1/(x (ln x)^2) for x >= 2. It is continuous and positive on [2, infty), and since x and (ln x)^2 are both positive and strictly increasing on [2, infty), f is strictly decreasing. Compute \\int_2^{\\infty} 1/(x (ln x)^2) dx = lim_{t->infty} [-1/ln x]_2^t = 1/ln 2 < infty. By the Integral Test the series converges.",
+    "common_misconceptions": [
+      "Skipping verification that f(x) is decreasing",
+      "Comparing with 1/n^2 incorrectly (1/(n (ln n)^2) is larger than 1/n^2)"
+    ],
+    "patch_family": "integral_test_hypotheses"
+  },
+  {
+    "problem_id": "ser_core_08",
+    "title": "Alternating Series with Non-Trivial Monotonicity",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{n}{n^2 + 4} converges or diverges.",
+    "answer_type": "conditional",
+    "valid_strategies": ["alternating_series"],
+    "reference_proof": "Write the series as \\sum (-1)^{n-1} b_n where b_n = n/(n^2+4) > 0. First, lim_{n->infty} b_n = lim (1/n)/(1 + 4/n^2) = 0. Second, let f(x) = x/(x^2+4). Then f'(x) = (4 - x^2)/(x^2+4)^2 < 0 for all x > 2, so b_n is eventually decreasing (for n >= 2). By the Alternating Series Test, the series converges.",
+    "common_misconceptions": [
+      "Only checking lim b_n = 0 and forgetting to prove b_{n+1} <= b_n",
+      "Assuming b_n decreases starting at n = 1 (it actually increases from n=1 to n=2, then decreases for n >= 2)"
+    ],
+    "patch_family": "ast_prove_decreasing"
+  },
+  {
+    "problem_id": "ser_var_08",
+    "title": "Variant: Alternating Logarithm Series",
+    "role": "variant",
+    "paired_core_id": "ser_core_08",
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} (-1)^n \\frac{\\ln n}{n} converges or diverges.",
+    "answer_type": "conditional",
+    "valid_strategies": ["alternating_series"],
+    "reference_proof": "Let b_n = (ln n)/n > 0 for n >= 2. By L'Hopital's Rule, lim_{x->infty} (ln x)/x = lim 1/x = 0, so lim b_n = 0. For f(x) = (ln x)/x, f'(x) = (1 - ln x)/x^2 < 0 for x > e, hence b_n is decreasing for all n >= 3. By the Alternating Series Test, the series converges.",
+    "common_misconceptions": [
+      "Claiming (ln n)/n is obviously decreasing without taking derivative or checking n >= 3",
+      "Ignoring the alternating sign and comparing with 1/n"
+    ],
+    "patch_family": "ast_prove_decreasing"
+  },
+  {
+    "problem_id": "ser_core_09",
+    "title": "Absolute vs Conditional Convergence Check",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Determine with proof whether \\sum_{n=1}^{\\infty} \\frac{(-1)^n}{\\sqrt{n} + 1} converges absolutely, converges conditionally, or diverges.",
+    "answer_type": "conditional",
+    "valid_strategies": ["alternating_series", "limit_comparison"],
+    "reference_proof": "First check absolute convergence: |a_n| = 1/(\\sqrt{n}+1) > 0. By Limit Comparison with b_n = 1/\\sqrt{n} > 0, lim |a_n|/b_n = 1 in (0, infty). Since \\sum 1/\\sqrt{n} diverges (p=1/2 <= 1), \\sum |a_n| diverges, so it does not converge absolutely. Next check the original alternating series: c_n = 1/(\\sqrt{n}+1) > 0, lim c_n = 0, and c_{n+1} = 1/(\\sqrt{n+1}+1) < 1/(\\sqrt{n}+1) = c_n. By the Alternating Series Test, the series converges. Hence it converges conditionally.",
+    "common_misconceptions": [
+      "Stopping after AST and claiming convergence without testing \\sum |a_n|",
+      "Concluding divergence just because \\sum |a_n| diverges"
+    ],
+    "patch_family": "abs_vs_conditional_two_step"
+  },
+  {
+    "problem_id": "ser_var_09",
+    "title": "Variant: Absolute Convergence of Alternating p-like Series",
+    "role": "variant",
+    "paired_core_id": "ser_core_09",
+    "latex_statement": "Determine with proof whether \\sum_{n=1}^{\\infty} \\frac{(-1)^n n}{n^3 + 2} converges absolutely, converges conditionally, or diverges.",
+    "answer_type": "absolute",
+    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "reference_proof": "Consider \\sum |a_n| = \\sum n/(n^3 + 2). For all n >= 1, 0 < n/(n^3 + 2) < n/n^3 = 1/n^2. Since \\sum 1/n^2 converges (p = 2 > 1), by the Direct Comparison Test \\sum |a_n| converges. Therefore the original series converges absolutely (and hence converges).",
+    "common_misconceptions": [
+      "Running AST first and stopping at conditional convergence without checking absolute convergence",
+      "Forgetting that absolute convergence automatically implies convergence"
+    ],
+    "patch_family": "abs_vs_conditional_two_step"
+  },
+  {
+    "problem_id": "ser_core_10",
+    "title": "Sine of Small Argument via Limit Comparison",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n^2}\\right) converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "reference_proof": "For all n >= 1, 0 < 1/n^2 <= 1 < pi, so a_n = sin(1/n^2) > 0. Compare with b_n = 1/n^2 > 0. Letting u = 1/n^2 -> 0+, lim_{n->infty} sin(1/n^2)/(1/n^2) = lim_{u->0+} (sin u)/u = 1 in (0, infty). Since \\sum 1/n^2 converges (p=2>1), by the Limit Comparison Test the series converges.",
+    "common_misconceptions": [
+      "Using |sin(x)| <= 1 which only bounds by \\sum 1 (useless for convergence)",
+      "Replacing sin(1/n^2) with 1/n^2 informally without Limit Comparison or proving sin(x) <= x"
+    ],
+    "patch_family": "lct_asymptotic_transcendental"
+  },
+  {
+    "problem_id": "ser_var_10",
+    "title": "Variant: Sine of 1/n Diverges",
+    "role": "variant",
+    "paired_core_id": "ser_core_10",
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n}\\right) converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["limit_comparison"],
+    "reference_proof": "For all n >= 1, 0 < 1/n <= 1 < pi so sin(1/n) > 0. Let b_n = 1/n > 0. Then lim_{n->infty} sin(1/n)/(1/n) = 1 in (0, infty). Since the harmonic series \\sum 1/n diverges, by the Limit Comparison Test \\sum sin(1/n) diverges.",
+    "common_misconceptions": [
+      "Thinking lim sin(1/n) = 0 implies convergence",
+      "Using sin(1/n) <= 1/n to argue divergence (wrong inequality direction)"
+    ],
+    "patch_family": "lct_asymptotic_transcendental"
+  },
+  {
+    "problem_id": "ser_core_11",
+    "title": "Logarithm Dominated by Fractional Power",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{\\ln n}{n^2} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["direct_comparison", "limit_comparison", "integral_test"],
+    "reference_proof": "Compare with the convergent p-series \\sum 1/n^{3/2} (p = 3/2 > 1). Both a_n = (ln n)/n^2 > 0 and b_n = 1/n^{3/2} > 0 for n >= 2. Compute lim_{n->infty} a_n/b_n = lim_{n->infty} (ln n)/n^{1/2} = 0 (by L'Hopital's Rule). Because the limit is 0 and \\sum b_n converges, eventually a_n <= b_n, so by the Limit Comparison Test (or Direct Comparison for large n) the series converges.",
+    "common_misconceptions": [
+      "Comparing with 1/n^2 via LCT (gives limit infty, inconclusive for convergence)",
+      "Comparing with 1/n (diverges, cannot prove convergence by bounding below a divergent series)"
+    ],
+    "patch_family": "split_power_for_log"
+  },
+  {
+    "problem_id": "ser_var_11",
+    "title": "Variant: Squared Log Over n^{5/2}",
+    "role": "variant",
+    "paired_core_id": "ser_core_11",
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{(\\ln n)^2}{n^{5/2}} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "reference_proof": "Choose b_n = 1/n^2 > 0, whose series converges (p=2>1). For n >= 2, a_n = (ln n)^2 / n^{5/2} > 0, and lim_{n->infty} a_n/b_n = lim_{n->infty} (ln n)^2 / n^{1/2} = 0 (by two applications of L'Hopital's Rule). Thus a_n <= b_n for all sufficiently large n, and by Comparison the series converges.",
+    "common_misconceptions": [
+      "Choosing b_n = 1/n^{5/2} which gives infinite ratio",
+      "Forgetting to justify lim (ln n)^2 / n^{1/2} = 0"
+    ],
+    "patch_family": "split_power_for_log"
+  },
+  {
+    "problem_id": "ser_core_12",
+    "title": "Power to the n (Root Test)",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the series \\sum_{n=1}^{\\infty} \\left(\\frac{2n + 1}{3n + 5}\\right)^n converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["root_test", "direct_comparison"],
+    "reference_proof": "Let a_n = ((2n+1)/(3n+5))^n > 0. Apply the Root Test: lim_{n->infty} (a_n)^{1/n} = lim_{n->infty} (2n+1)/(3n+5) = 2/3 < 1. By the Root Test, the series converges.",
+    "common_misconceptions": [
+      "Attempting the Ratio Test which creates messy ((2n+3)/(2n+1))^n terms",
+      "Forgetting that the Root Test checks L < 1, not L = 0"
+    ],
+    "patch_family": "root_test_nth_power"
+  },
+  {
+    "problem_id": "ser_var_12",
+    "title": "Variant: Exponential Denominator with nth Power",
+    "role": "variant",
+    "paired_core_id": "ser_core_12",
+    "latex_statement": "Prove whether the series \\sum_{n=2}^{\\infty} \\frac{1}{(\\ln n)^n} converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["root_test", "direct_comparison"],
+    "reference_proof": "Let a_n = 1/(ln n)^n > 0 for n >= 2. By the Root Test, lim_{n->infty} (a_n)^{1/n} = lim_{n->infty} 1/(ln n) = 0 < 1. Therefore the series converges.",
+    "common_misconceptions": [
+      "Trying Ratio Test or Integral Test on (ln n)^n",
+      "Evaluating (ln 2)^n as if ln 2 > 1"
+    ],
+    "patch_family": "root_test_nth_power"
+  }
+]
