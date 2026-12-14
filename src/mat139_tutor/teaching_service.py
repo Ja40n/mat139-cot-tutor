@@ -253,3 +253,25 @@ def evaluate_variant_submission(
         "first_error_step": judge.first_error_step,
         "feedback": f"证明尚未完全严谨{step_msg}：{safe_reason}。请重新核对判别法前提与推导方向。",
     }
+
+
+def build_patchbook(items: list[TeachingItem]) -> list[dict]:
+    """Deduplicate personal If-Then patches into a printable cheat-sheet sorted by frequency."""
+    grouped: dict[str, dict] = {}
+    for item in items:
+        p = item.if_then_patch
+        entry = grouped.get(p.patch_id)
+        if entry is None:
+            grouped[p.patch_id] = {
+                "patch_id": p.patch_id,
+                "trigger_when": p.trigger_when,
+                "avoid_habit": p.avoid_habit,
+                "do_instead": p.do_instead,
+                "problem_ids": [item.problem_id],
+                "count": 1,
+            }
+        else:
+            if item.problem_id not in entry["problem_ids"]:
+                entry["problem_ids"].append(item.problem_id)
+            entry["count"] += 1
+    return sorted(grouped.values(), key=lambda x: (-x["count"], x["patch_id"]))

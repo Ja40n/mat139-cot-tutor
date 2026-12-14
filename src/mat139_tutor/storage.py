@@ -224,3 +224,16 @@ class StudentStorage:
             return []
         raw = json.loads(target.read_text(encoding="utf-8"))
         return [AlignmentRating.model_validate(item) for item in raw]
+
+    def upsert_teaching_item(self, student_id: str, item: TeachingItem) -> list[TeachingItem]:
+        """Insert or replace a single TeachingItem (used by BYO-Chat manual import)."""
+        student_dir = self._student_dir(student_id)
+        items = [existing for existing in self.list_teaching_items(student_id) if existing.item_id != item.item_id]
+        items.append(item)
+        items_tmp = student_dir / "teaching_items.json.tmp"
+        items_tmp.write_text(
+            json.dumps([i.model_dump() for i in items], ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        items_tmp.replace(student_dir / "teaching_items.json")
+        return items

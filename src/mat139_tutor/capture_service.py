@@ -34,7 +34,8 @@ def extract_hotspots(
                 )
         elif ev.kind in ("delete", "canvas_erase"):
             text = ev.payload.strip()
-            weight = 15000 + len(text) * 200
+            has_snapshot = bool(ev.snapshot_b64)
+            weight = 15000 + len(text) * 200 + (3000 if has_snapshot else 0)
             scored.append(
                 (
                     weight,
@@ -42,6 +43,7 @@ def extract_hotspots(
                         "timestamp_ms": ev.timestamp_ms,
                         "kind": ev.kind,
                         "deleted_text": text,
+                        "has_snapshot": has_snapshot,
                         "summary": f"{ev.kind} at t={ev.timestamp_ms}ms: {text[:80]}",
                     },
                 )

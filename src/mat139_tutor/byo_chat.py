@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+import json
+
+from mat139_tutor.capture_service import extract_hotspots
+from mat139_tutor.llm_client import parse_json_payload
+from mat139_tutor.schemas import (
+    IfThenPatch,
+    ProofProblem,
+    RawTrace,
+    StudentProfile,
+    TeachingItem,
+)
+from mat139_tutor.teaching_service import _normalize_diff_steps
+
+
+def build_byo_profile_prompt(student_id: str, traces: list[RawTrace]) -> str:
+    """Build a copy-pasteable prompt for ChatGPT/Gemini web apps to distill a StudentProfile JSON."""
+    condensed = [
+        {
+            "problem_id": t.problem_id,
+            "draft": "\n".join(
+                p for p in [t.draft_text.strip(), (t.ocr_transcription or "").strip()] if p
+            ),
+            "crossed_out_notes": t.crossed_out_notes,
+            "hotspots": extract_hotspots(t.events),
+            "cued_recall": [qa.model_dump() for qa in t.cued_recall],
+            "micro_probes": [mp.model_dump() for mp in t.micro_probes],
+        }
+        for t in traces
+    ]
+    return (
+        "你是一位大学数学证明认知分析专家（UTM MAT139H5 无穷级数收敛/发散证明）。\n"
+        "请根据下面这位学生极小样本的做题草稿、停顿/涂改热点、卡点追问和诊断微探针，"
+        "提炼他最真实的思考习惯与隐性盲区，并**仅返回一个合法的 JSON 对象**：\n\n"
+        "输出 JSON 格式：\n"
+        '{\n'
+        '  "dominant_intuitions": ["常用起手直觉1", "常用起手直觉2"],\n'
+        '  "common_blindspots": ["常见思维盲区1", "常见思维盲区2"],\n'
+        '  "preferred_tone": "concise_intuitive",\n'
+        '  "summary": "两三句话概括这个学生做级数证明的典型思考路径"\n'
+        '}\n\n'
+        f"学生 ID: {student_id}\n"
+        "原始采集数据：\n"
+        + json.dumps(condensed, ensure_ascii=False, indent=2)
+    )
+
+
+def import_byo_profile_json(student_id: str, raw_json_text: str, sample_count: int) -> StudentProfile:
+    raw = parse_json_payload(raw_json_text)
+    return StudentProfile(
+        student_id=student_id,
+        dominant_intuitions=[str(x) for x in raw.get("dominant_intuitions", [])],
+        common_blindspots=[str(x) for x in raw.get("common_blindspots", [])],
+        preferred_tone=str(raw.get("preferred_tone", "step-by-step")),
+        summary=str(raw.get("summary", "")),
+        sample_count=sample_count,
+    )
+
+
+def build_byo_teaching_prompt(
+    problem: ProofProblem,
+    variant: ProofProblem,
+    student_draft: str,
+    profile: StudentProfile,
+) -> str:
+    """Build a copy-pasteable prompt for ChatGPT/Gemini web apps to produce a minimal-edit TeachingItem JSON."""
+    payload = {
+        "problem_id": problem.problem_id,
+        "latex_statement": problem.latex_statement,
+        "valid_strategies": problem.valid_strategies,
+        "reference_proof": problem.reference_proof,
+        "student_profile": profile.model_dump(),
+        "student_draft": student_draft,
+        "paired_variant_id": variant.problem_id,
+    }
+    return (
+        "你是一位 UTM MAT139H5 大学数学证明导师。同一道级数题存在多种高手思路，"
+        "请从该学生的原草稿和思维画像出发，找到**改动他原有思考方式幅度最小**、"
+        "同时**每一步都严格严谨无伪证（必须显式核验正项/单调性/不等号方向等前提）**的完整思维链，"
+        "并仅高亮 1–2 个关键最小改动转折步。请**仅返回一个合法 JSON 对象**：\n\n"
+        "输出 JSON 格式：\n"
+        '{\n'
+        '  "master_cot": "顺着学生原直觉展开的完整严谨思考链",\n'
+        '  "thinking_diff": [\n'
+        '    {"step_index": 1, "kind": "keep", "student_segment": "...", "master_segment": "...", "rationale": "..."},\n'
+        '    {"step_index": 2, "kind": "minimal_edit", "student_segment": "...", "master_segment": "...", "rationale": "..."}\n'
+        '  ],\n'
+        '  "if_then_patch": {\n'
+        '    "patch_id": "patch_xxx",\n'
+        '    "trigger_when": "当遇到……时",\n'
+        '    "avoid_habit": "别急着……",\n'
+        '    "do_instead": "改为……"\n'
+        '  },\n'
+        '  "think_column": ["思考步1", "思考步2"],\n'
+        '  "formal_column": ["考场规范书写步1", "考场规范书写步2"],\n'
+        '  "cloze_prompt": "遮罩关键转折步的反问",\n'
+        '  "cloze_expected_concept": "期望命中的关键判别法与前提"\n'
+        '}\n\n'
+        "题目与学生上下文：\n"
+        + json.dumps(payload, ensure_ascii=False, indent=2)
+    )
+
+
+def import_byo_teaching_json(
+    raw_json_text: str,
+    problem: ProofProblem,
+    variant: ProofProblem,
+    student_draft: str,
+) -> TeachingItem:
+    """Parse pasted JSON from external ChatGPT/Gemini web apps into a validated TeachingItem."""
+    raw = parse_json_payload(raw_json_text)
+    master_cot = str(raw.get("master_cot", "")).strip() or problem.reference_proof
+    diff_steps = _normalize_diff_steps(raw.get("thinking_diff", []), student_draft, master_cot)
+
+    raw_patch = raw.get("if_then_patch")
+    if not isinstance(raw_patch, dict):
+        raw_patch = {}
+    patch = IfThenPatch(
+        patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
+        trigger_when=str(raw_patch.get("trigger_when") or f"遇到类似 {problem.title} 时"),
+        avoid_habit=str(raw_patch.get("avoid_habit") or "直接套用易错方向的不等式或漏前提"),
+        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并验证前提"),
+    )
+    think_col = [str(x) for x in raw.get("think_column", []) if str(x).strip()] or [
+        line for line in master_cot.splitlines() if line.strip()
+    ]
+    formal_col = [str(x) for x in raw.get("formal_column", []) if str(x).strip()] or [
+        problem.reference_proof
+    ]
+    return TeachingItem(
+        item_id=f"item_{problem.problem_id}",
+        problem_id=problem.problem_id,
+        variant_problem_id=variant.problem_id,
+        student_draft=student_draft,
+        master_cot=master_cot,
+        thinking_diff=diff_steps,
+        if_then_patch=patch,
+        think_column=think_col,
+        formal_column=formal_col,
+        formal_proof=problem.reference_proof,
+        cloze_prompt=str(raw.get("cloze_prompt") or "请用自己的话补全关键转折步："),
+        cloze_expected_concept=str(
+            raw.get("cloze_expected_concept") or ", ".join(problem.valid_strategies)
+        ),
+    )
