@@ -201,6 +201,277 @@ class OpenAICompatLLMClient:
         raise RuntimeError(f"LLM vision completion failed after retries: {last_err}") from last_err
 
 
+_UNIVERSAL_CLOZE_KEYWORDS = (
+    "归纳",
+    "反证",
+    "逆否",
+    "定义",
+    "前提",
+    "假设",
+    "量词",
+    "唯一",
+    "存在",
+    "线性",
+    "正交",
+    "上确界",
+    "epsilon",
+    "delta",
+    "induction",
+    "contradiction",
+    "contrapositive",
+    "definition",
+    "hypothesis",
+    "bijection",
+    "injective",
+    "surjective",
+    "subspace",
+    "linear",
+    "supremum",
+    "rolle",
+    "mvt",
+)
+_CLOZE_STOPWORDS = {
+    "the",
+    "and",
+    "for",
+    "with",
+    "that",
+    "this",
+    "from",
+    "into",
+    "use",
+    "using",
+    "check",
+    "verify",
+    "show",
+    "prove",
+    "are",
+    "was",
+    "were",
+    "not",
+    "but",
+    "can",
+    "will",
+    "all",
+    "any",
+    "its",
+    "has",
+    "have",
+    "then",
+    "when",
+    "than",
+}
+
+
+def _parse_json_dict_safe(text: str) -> dict | None:
+    try:
+        parsed = json.loads(text)
+    except Exception:  # noqa: BLE001
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _extract_non_series_context(user_prompt: str) -> dict | None:
+    data = _parse_json_dict_safe(user_prompt)
+    if data is None:
+        return None
+    domain = str(data.get("domain") or "").strip()
+    if not domain or "series" in domain.lower():
+        return None
+    problem_text = str(data.get("problem") or data.get("latex_statement") or "")
+    if "\\sum" in problem_text:
+        return None
+    return data
+
+
+def _mock_str_list(value: object) -> list[str]:
+    if isinstance(value, str):
+        cleaned = value.strip()
+        return [cleaned] if cleaned else []
+    if isinstance(value, list):
+        return [str(x).strip() for x in value if x is not None and str(x).strip()]
+    return []
+
+
+def _infer_mock_domain_and_skill(statement: str, domain_hint: str) -> tuple[str, str]:
+    low = f"{domain_hint} {statement}".lower()
+    if domain_hint.strip():
+        domain = domain_hint.strip()
+    elif any(k in low for k in ("subspace", "linear", "matrix", "vector", "eigen", "kernel", "线性", "子空间")):
+        domain = "Linear Algebra"
+    elif any(k in low for k in ("even", "odd", "prime", "divid", "integer", "mod", "偶数", "奇数", "素数", "整除")):
+        domain = "Number Theory"
+    elif any(k in low for k in ("induction", "recursive", "fibonacci", "归纳", "递推")):
+        domain = "Discrete Mathematics"
+    elif any(k in low for k in ("epsilon", "delta", "continuous", "supremum", "rolle", "mvt", "连续", "上确界")):
+        domain = "Real Analysis"
+    elif any(k in low for k in ("group", "ring", "field", "homomorphism", "bijection", "群", "环", "双射")):
+        domain = "Abstract Algebra"
+    else:
+        domain = "General Mathematics"
+
+    if any(k in low for k in ("induction", "归纳", "递推")):
+        skill = "induction_and_recursion"
+    elif any(k in low for k in ("even", "odd", "contradiction", "contrapositive", "反证", "逆否", "irrational")):
+        skill = "contradiction_and_contrapositive"
+    elif any(k in low for k in ("unique", "exists", "唯一", "存在")):
+        skill = "existence_and_uniqueness"
+    elif any(k in low for k in ("epsilon", "delta", "quantifier", "量词")):
+        skill = "quantifier_and_order"
+    elif any(k in low for k in ("rolle", "mvt", "continuous", "hypothesis", "前提", "定理")):
+        skill = "hypothesis_verification"
+    elif any(k in low for k in ("inequal", "bound", "supremum", "放缩", "不等", "上确界")):
+        skill = "inequality_and_bounds"
+    elif any(k in low for k in ("subspace", "linear", "group", "ring", "definition", "子空间", "定义")):
+        skill = "structure_and_definitions"
+    else:
+        skill = "general_proof_strategy"
+    return domain, skill
+
+
+def _build_mock_intake_payload(user_prompt: str) -> dict:
+    req = _parse_json_dict_safe(user_prompt) or {}
+    statement = str(req.get("latex_statement") or user_prompt).strip()
+    domain_hint = str(req.get("domain_hint") or "").strip()
+    title_hint = str(req.get("title_hint") or "").strip()
+    domain, skill = _infer_mock_domain_and_skill(statement, domain_hint)
+    title = title_hint or f"{domain} Proof Exercise"
+    low = statement.lower()
+    if "even" in low and "n^2" in low:
+        return {
+            "title": title,
+            "domain": domain,
+            "answer_type": "proof",
+            "assumptions": ["$n \\in \\mathbb{Z}$", "$n^2$ is even"],
+            "goal": "$n$ is even",
+            "proof_methods": ["contrapositive"],
+            "valid_strategies": ["contrapositive", "contradiction"],
+            "mandatory_checks": [
+                "State the contrapositive explicitly: if $n$ is odd, then $n^2$ is odd",
+                "Show $2k^2 + 2k \\in \\mathbb{Z}$ before concluding $n^2$ is odd",
+            ],
+            "common_misconceptions": [
+                "Proving the converse (if $n$ is even then $n^2$ is even) instead of the target implication",
+                "Omitting the closure step that $2k^2 + 2k$ is an integer",
+            ],
+            "skill_category": "contradiction_and_contrapositive",
+            "patch_family": "contrapositive_parity",
+            "prerequisite_cards": [
+                {
+                    "card_id": "def_parity",
+                    "title": "Definition of Even and Odd Integers",
+                    "kind": "definition",
+                    "statement_latex": "An integer $n$ is even if $n = 2k$ and odd if $n = 2k+1$ for some $k \\in \\mathbb{Z}$.",
+                    "when_to_use": "Translating parity statements into algebraic form",
+                    "mandatory_hypotheses": ["Specify $k \\in \\mathbb{Z}$"],
+                    "common_trap": "Reusing the same symbol for two independent integers",
+                },
+                {
+                    "card_id": "thm_contrapositive",
+                    "title": "Logical Equivalence of Contrapositive",
+                    "kind": "theorem",
+                    "statement_latex": "$P \\implies Q$ is logically equivalent to $\\neg Q \\implies \\neg P$.",
+                    "when_to_use": "When the conclusion $Q$ is simpler to negate than $P$",
+                    "mandatory_hypotheses": ["Verify negation flips both hypothesis and conclusion accurately"],
+                    "common_trap": "Confusing the contrapositive with the converse $Q \\implies P$",
+                },
+            ],
+            "ai_reference_proof": (
+                "We prove the contrapositive: assume $n$ is odd. By definition, there exists $k \\in \\mathbb{Z}$ "
+                "such that $n = 2k + 1$. Then $n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$. "
+                "Since $k \\in \\mathbb{Z}$, we have $2k^2 + 2k \\in \\mathbb{Z}$, so $n^2$ is odd. "
+                "By contraposition, if $n^2$ is even then $n$ is even."
+            ),
+            "variant": {
+                "title": f"{title} (Variant: Odd Parity)",
+                "latex_statement": "Prove that for every integer $m$, if $m^2$ is odd then $m$ is odd.",
+                "assumptions": ["$m \\in \\mathbb{Z}$", "$m^2$ is odd"],
+                "goal": "$m$ is odd",
+                "reference_proof": (
+                    "Proof by contrapositive: assume $m$ is even, so $m = 2k$ for some $k \\in \\mathbb{Z}$. "
+                    "Then $m^2 = 4k^2 = 2(2k^2)$, where $2k^2 \\in \\mathbb{Z}$, so $m^2$ is even. "
+                    "Thus if $m^2$ is odd then $m$ is odd."
+                ),
+                "mandatory_checks": [
+                    "State the contrapositive: if $m$ is even then $m^2$ is even",
+                    "Verify $2k^2 \\in \\mathbb{Z}$",
+                ],
+            },
+        }
+    return {
+        "title": title,
+        "domain": domain,
+        "answer_type": "proof",
+        "assumptions": [f"Given hypotheses in statement: {statement}"],
+        "goal": "Establish the stated conclusion rigorously from the definitions and hypotheses.",
+        "proof_methods": ["direct_proof"],
+        "valid_strategies": ["direct_proof", "definition_unfolding"],
+        "mandatory_checks": [
+            f"Explicitly list and verify every hypothesis required in {domain}",
+            "Justify each logical transition using definitions, lemmas, or algebraic identities",
+        ],
+        "common_misconceptions": [
+            "Skipping explicit definition unfolding or quantifier verification",
+            "Assuming the conclusion or invoking a converse implication without proof",
+        ],
+        "skill_category": skill,
+        "patch_family": f"{skill}_mock",
+        "prerequisite_cards": [
+            {
+                "card_id": "prereq_def_unfold",
+                "title": f"{domain} Core Definitions",
+                "kind": "definition",
+                "statement_latex": "Expand every key object, domain, and quantifier in the statement before manipulating expressions.",
+                "when_to_use": "Starting a formal proof from given assumptions",
+                "mandatory_hypotheses": ["Check the domain and quantifier order of every variable"],
+                "common_trap": "Working informally without specifying sets or scopes",
+            },
+            {
+                "card_id": "prereq_logic_check",
+                "title": f"{domain} Justification Protocol",
+                "kind": "technique",
+                "statement_latex": "Each implication $P \\implies Q$ must cite its definition, theorem hypothesis, or valid algebraic step.",
+                "when_to_use": "Checking proof completeness before finalizing",
+                "mandatory_hypotheses": ["All hypotheses of any cited theorem must be verified"],
+                "common_trap": "Leaving implicit leaps or edge cases unchecked",
+            },
+        ],
+        "ai_reference_proof": (
+            f"Step 1: Unfold the definitions and hypotheses in {domain}. "
+            "Step 2: Apply valid logical and algebraic transformations while verifying each required assumption. "
+            "Step 3: Conclude the target statement directly from the verified chain of implications."
+        ),
+        "variant": {
+            "title": f"{title} (Transfer Variant)",
+            "latex_statement": f"Variant in {domain}: adapt the same proof strategy to verify an analogous claim based on {statement}",
+            "assumptions": [f"Analogous hypotheses in {domain}"],
+            "goal": "Establish the analogous conclusion rigorously.",
+            "reference_proof": (
+                f"Step 1: State the analogous hypotheses in {domain}. "
+                "Step 2: Reuse the same proof strategy and explicitly check all prerequisites. "
+                "Step 3: Conclude the variant claim."
+            ),
+            "mandatory_checks": [
+                "State and verify every hypothesis for the variant",
+                "Justify each step cleanly without circular reasoning",
+            ],
+        },
+    }
+
+
+def _cloze_matches_expected_concept(student_fill: str, expected_concept: str) -> bool:
+    if not expected_concept:
+        return False
+    low_fill = student_fill.lower()
+    for word in re.findall(r"[a-z]{3,}", expected_concept.lower()):
+        if word not in _CLOZE_STOPWORDS and word in low_fill:
+            return True
+    for chunk in re.findall(r"[\u4e00-\u9fff]{2,}", expected_concept):
+        if chunk in student_fill:
+            return True
+    return False
+
+
 def _detect_mock_strategy(user_prompt: str) -> str:
     low = user_prompt.lower()
     if "\\sin(n)" in low or "\\cos^2(n)" in low:
@@ -227,6 +498,19 @@ class OfflineMockLLMClient:
         self, tier: Literal["fast", "strong"], system_prompt: str, user_prompt: str
     ) -> dict:
         sp = system_prompt.lower()
+        if "problem intake" in sp:
+            return _build_mock_intake_payload(user_prompt)
+        if "rewrite proof" in sp:
+            payload = _parse_json_dict_safe(user_prompt) or {}
+            prev = str(payload.get("previous_proof") or "").strip()
+            revised = (
+                f"{prev}\nAll hypotheses, variable domains, and boundary cases have been verified explicitly."
+                if prev
+                else "Verified revised proof with explicit hypotheses and complete logical justifications."
+            )
+            return {"revised_proof": revised}
+        if "adversarial critic" in sp:
+            return {"has_issues": False, "warnings": []}
         if "student profile" in sp:
             return {
                 "dominant_intuitions": ["prefers_direct_algebraic_bound", "checks_dominant_term"],
@@ -234,7 +518,17 @@ class OfflineMockLLMClient:
                 "preferred_tone": "intuitive_step_by_step",
                 "summary": "倾向先直接放缩或看主导项，但容易忽略正项/单调性前提及分母减项后的不等号方向。",
             }
+        non_series = _extract_non_series_context(user_prompt)
         if "cued recall" in sp:
+            if non_series is not None:
+                domain = str(non_series.get("domain") or "General Mathematics")
+                title = str(non_series.get("title") or domain)
+                return {
+                    "questions": [
+                        f"在解这道 {domain} 题（{title}）时，你刚才停顿或修改的地方原本想用哪一条定义或策略？",
+                        "删掉或犹豫那一步，是因为不确定某个前提条件是否满足，还是推导方向卡住了？",
+                    ]
+                }
             return {
                 "questions": [
                     "你刚才在草稿里停顿/涂改的地方，当时脑子里原本想试哪一种判别法？",
@@ -242,6 +536,34 @@ class OfflineMockLLMClient:
                 ]
             }
         if "micro-probe" in sp:
+            if non_series is not None:
+                domain = str(non_series.get("domain") or "General Mathematics")
+                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["展开定义直接推导"]
+                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提"]
+                misconceptions = _mock_str_list(non_series.get("common_misconceptions"))
+                trap = misconceptions[0] if misconceptions else "直接跳步，暂不专门核验前提"
+                return {
+                    "probes": [
+                        {
+                            "probe_id": "probe_strategy",
+                            "question": f"面对这道 {domain} 证明题，你第一直觉更倾向哪一步？",
+                            "options": [
+                                f"优先尝试：{strategies[0]}",
+                                "先逐条展开已知定义和待证目标",
+                                "尝试反证法或逆否命题",
+                            ],
+                        },
+                        {
+                            "probe_id": "probe_condition",
+                            "question": f"在 {domain} 推导收尾前，你平时会先确认什么？",
+                            "options": [
+                                checks[0],
+                                trap,
+                                "先补全变量作用域与边界情形",
+                            ],
+                        },
+                    ]
+                }
             return {
                 "probes": [
                     {
@@ -309,6 +631,21 @@ class OfflineMockLLMClient:
                 "edit_distance_score": 0.2 if rigorous else 0.9,
             }
         if "minimal-edit repair" in sp:
+            if non_series is not None:
+                domain = str(non_series.get("domain") or "General Mathematics")
+                title = str(non_series.get("title") or domain)
+                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["direct proof"]
+                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提与定义作用域"]
+                ref_proof = str(non_series.get("reference_proof") or "Verified formal proof.").strip()
+                check_line = "；".join(checks[:2])
+                return {
+                    "repaired_cot": (
+                        f"Step 1 (保留原直觉): 你已抓住了 {domain}（{title}）的核心结构。\n"
+                        f"Step 2 (最小改动): 按「{strategies[0]}」补齐必检前提：{check_line}。\n"
+                        "Step 3: 逐条写明依据并收束到待证结论。"
+                    ),
+                    "formal_proof": ref_proof or "Verified formal proof.",
+                }
             strat = _detect_mock_strategy(user_prompt)
             repairs = {
                 "dct_oscillation": (
@@ -360,6 +697,53 @@ class OfflineMockLLMClient:
                 "aligned_correct_cot": "保留起手直觉，补齐判别法硬前提后严谨证毕。",
             }
         if "thinking diff" in sp:
+            if non_series is not None:
+                domain = str(non_series.get("domain") or "General Mathematics")
+                title = str(non_series.get("title") or domain)
+                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["direct_proof"]
+                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提"]
+                misconceptions = _mock_str_list(non_series.get("common_misconceptions"))
+                skill = str(non_series.get("skill_category") or "general_proof_strategy").strip()
+                patch_family = str(non_series.get("patch_family") or skill).strip()
+                patch_slug = re.sub(r"[^a-zA-Z0-9_]+", "_", patch_family.lower()).strip("_") or "general_proof"
+                avoid = misconceptions[0] if misconceptions else "跳过定义展开或遗漏关键前提核验"
+                do_instead = f"沿用「{strategies[0]}」并先核验：{'；'.join(checks[:2])}"
+                return {
+                    "thinking_diff": [
+                        {
+                            "step_index": 1,
+                            "kind": "keep",
+                            "student_segment": f"观察到 {title} 的核心对象与结构",
+                            "master_segment": "保留你的起手直觉，它已锁定正确的证明入口",
+                            "rationale": "起手方向合理，无需推翻重来",
+                        },
+                        {
+                            "step_index": 2,
+                            "kind": "minimal_edit",
+                            "student_segment": avoid,
+                            "master_segment": do_instead,
+                            "rationale": f"在 {domain} 证明中显式补齐必检前提才能消除逻辑跳步",
+                        },
+                    ],
+                    "if_then_patch": {
+                        "patch_id": f"patch_{patch_slug}",
+                        "trigger_when": f"遇到 {domain} 中的「{title}」类证明题时",
+                        "avoid_habit": avoid,
+                        "do_instead": do_instead,
+                    },
+                    "think_column": [
+                        f"草稿直觉：识别 {domain} 题设与待证结构",
+                        f"最小转折：{do_instead}",
+                        "确认所有量词、作用域与结论衔接无缺口",
+                    ],
+                    "formal_column": [
+                        f"写出 {domain} 已知条件与所用定义。",
+                        f"逐条验证：{'；'.join(checks[:2])}。",
+                        "完成严谨推导并明确陈述待证结论。",
+                    ],
+                    "cloze_prompt": f"在完成这道 {domain} 证明时，必须显式补齐哪一步前提核验？",
+                    "cloze_expected_concept": f"{strategies[0]}；{checks[0]}",
+                }
             strat = _detect_mock_strategy(user_prompt)
             templates = {
                 "dct_oscillation": {
@@ -489,41 +873,54 @@ class OfflineMockLLMClient:
                 "cloze_expected_concept": tpl["concept"],
             }
         if "cloze" in sp:
-            try:
-                student_fill = str(json.loads(user_prompt).get("student_fill", "")).lower()
-            except Exception:  # noqa: BLE001
-                student_fill = user_prompt.lower()
-            ok = any(
-                k in student_fill
-                for k in (
-                    "lct",
-                    "dct",
-                    "ast",
-                    "极限比较",
-                    "直接比较",
-                    "limit comparison",
-                    "direct comparison",
-                    "ratio",
-                    "root",
-                    "比值",
-                    "根值",
-                    "integral",
-                    "积分",
-                    "divergence",
-                    "发散",
-                    "单调",
-                    "正项",
-                )
+            payload = _parse_json_dict_safe(user_prompt)
+            if payload is not None:
+                raw_fill = str(payload.get("student_fill") or "")
+                expected_concept = str(
+                    payload.get("expected_concept") or payload.get("cloze_expected_concept") or ""
+                ).strip()
+            else:
+                raw_fill = user_prompt
+                expected_concept = ""
+            student_fill = raw_fill.lower()
+            keywords = (
+                "lct",
+                "dct",
+                "ast",
+                "极限比较",
+                "直接比较",
+                "limit comparison",
+                "direct comparison",
+                "ratio",
+                "root",
+                "比值",
+                "根值",
+                "integral",
+                "积分",
+                "divergence",
+                "发散",
+                "单调",
+                "正项",
+                *_UNIVERSAL_CLOZE_KEYWORDS,
+            )
+            ok = any(k in student_fill for k in keywords) or _cloze_matches_expected_concept(
+                raw_fill, expected_concept
             )
             return {
                 "is_correct": ok,
-                "feedback": "回答命中关键转折点！" if ok else "还差一点点：请对照下方补丁再补一次关键判别法与前提。",
+                "feedback": "回答命中关键转折点！" if ok else "还差一点点：请对照下方补丁再补一次关键策略与前提。",
             }
         return {}
 
     def complete_vision_json(
         self, image_data_url: str, system_prompt: str, user_prompt: str
     ) -> dict:
+        if "problem statement ocr" in system_prompt.lower():
+            return {
+                "latex_statement": "Prove that for every integer $n$, if $n^2$ is even then $n$ is even.",
+                "extracted_reference_proof": "",
+                "domain_hint": "Number Theory",
+            }
         return {
             "transcription": "[离线模拟草稿识别] 试着直接比较 1/n^2，但在分母减项处卡住。",
             "crossed_out_notes": ["(n+1)/(n^3-n) <= (n+1)/n^3 (划掉)"],
