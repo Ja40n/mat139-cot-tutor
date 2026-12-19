@@ -44,13 +44,21 @@ def evaluate_proof_two_stage(
         )
 
     fast_system = (
-        "You are a fast screen filter for UTM MAT139H5 series proofs. "
+        f"You are a fast screen filter for university mathematics proofs in {problem.domain}. "
         "Reject clearly incomplete, empty, off-topic, or non-proof responses. "
         'Return JSON: {"passed": bool, "reason": str}.'
     )
     fast_user = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
             "candidate_cot": candidate_cot,
         },
         ensure_ascii=False,
@@ -76,19 +84,40 @@ def evaluate_proof_two_stage(
         )
 
     step_count = _count_steps(candidate_cot)
+    checks_desc = (
+        "; ".join(problem.mandatory_checks)
+        if problem.mandatory_checks
+        else "explicit verification of all definitions, theorem hypotheses, and boundary cases"
+    )
+    misconceptions_desc = (
+        "; ".join(problem.common_misconceptions)
+        if problem.common_misconceptions
+        else "none specified"
+    )
     strong_system = (
-        "You are a strict step-level math proof verifier for UTM MAT139H5 infinite series. "
-        "Check every logical step against the reference proof and theorem hypotheses "
-        "(positivity, monotonicity, inequality direction, limit existence, converse fallacies). "
+        f"You are a strict step-level math proof verifier for {problem.domain}. "
+        "Accept any mathematically equivalent proof path whose every step is rigorous and justified. "
+        "Check every logical step for skipped steps, circular reasoning, quantifier misplacement, "
+        "converse fallacies, and missing hypotheses. "
+        f"Verify every mandatory check: [{checks_desc}]. "
+        f"Watch specifically for these common misconceptions: [{misconceptions_desc}]. "
         "Reject any plausible-sounding fallacy or skipped hypothesis. "
         'Return JSON: {"is_rigorous": bool, "first_error_step": int|null, '
         '"error_reason": str, "style_alignment_score": float, "edit_distance_score": float}.'
     )
     strong_user = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "proof_methods": problem.proof_methods or problem.valid_strategies,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
             "reference_proof": problem.reference_proof,
             "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
             "student_draft": student_draft,
             "candidate_cot": candidate_cot,
             "step_count": step_count,
@@ -142,16 +171,24 @@ def generate_minimal_edit_repair(
 ) -> PreferencePair:
     """Generate a minimal-edit master CoT from a stuck student draft for cold-start DPO."""
     system_prompt = (
-        "You are a minimal-edit repair specialist for UTM MAT139H5 series proofs. "
+        f"You are a minimal-edit repair specialist for {problem.domain} proofs. "
         "Multiple valid master proof paths exist. Starting from the student's draft and cognitive profile, "
         "find the rigorous proof path that modifies the student's thinking the LEAST, unfolding every "
-        "implicit expert leap into transparent steps. "
+        "implicit expert leap into transparent steps and explicitly satisfying every mandatory check. "
         'Return JSON: {"repaired_cot": str, "formal_proof": str}.'
     )
     user_prompt = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "proof_methods": problem.proof_methods or problem.valid_strategies,
             "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
             "reference_proof": problem.reference_proof,
             "student_profile": profile.model_dump(),
             "student_draft": student_draft,
@@ -162,7 +199,7 @@ def generate_minimal_edit_repair(
     repaired_cot = str(raw.get("repaired_cot", "")).strip() or problem.reference_proof
     return PreferencePair(
         problem_id=problem.problem_id,
-        prompt=f"Prove convergence or divergence: {problem.latex_statement}",
+        prompt=f"Prove ({problem.domain}): {problem.latex_statement}",
         chosen=repaired_cot,
         rejected=student_draft.strip() or "(student got stuck with empty draft)",
         source="cold_start_repair",
@@ -201,7 +238,7 @@ def build_sft_dataset(
             student_samples.append(
                 {
                     "problem_id": prob.problem_id,
-                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "prompt": f"Prove ({prob.domain}): {prob.latex_statement}",
                     "completion": draft,
                     "sample_type": "student_real_trace",
                 }
@@ -209,7 +246,8 @@ def build_sft_dataset(
 
     # 2. Augment remaining student-style and aligned-correct samples via fast LLM
     aug_system = (
-        "You augment UTM MAT139H5 series proof training data matching a student's cognitive style. "
+        "You augment university mathematics proof training data matching a student's cognitive style "
+        "while preserving strict logical rigor and verifying mandatory checks. "
         'Return JSON: {"draft_cot": str, "aligned_correct_cot": str}.'
     )
     idx = 0
@@ -221,7 +259,13 @@ def build_sft_dataset(
             aug_system,
             json.dumps(
                 {
+                    "domain": prob.domain,
+                    "title": prob.title,
                     "problem": prob.latex_statement,
+                    "valid_strategies": prob.valid_strategies,
+                    "mandatory_checks": prob.mandatory_checks,
+                    "common_misconceptions": prob.common_misconceptions,
+                    "skill_category": prob.skill_category,
                     "reference_proof": prob.reference_proof,
                     "student_profile": profile.model_dump(),
                     "variant_index": idx,
@@ -234,7 +278,7 @@ def build_sft_dataset(
             student_samples.append(
                 {
                     "problem_id": prob.problem_id,
-                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "prompt": f"Prove ({prob.domain}): {prob.latex_statement}",
                     "completion": draft_cot,
                     "sample_type": "student_augmented",
                 }
@@ -244,7 +288,7 @@ def build_sft_dataset(
             correct_samples.append(
                 {
                     "problem_id": prob.problem_id,
-                    "prompt": f"Prove convergence or divergence: {prob.latex_statement}",
+                    "prompt": f"Prove ({prob.domain}): {prob.latex_statement}",
                     "completion": aligned_cot,
                     "sample_type": "correct_aligned",
                 }

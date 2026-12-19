@@ -7,11 +7,19 @@ from typing import Literal
 from mat139_tutor.llm_client import LLMClient, parse_bool_strict
 from mat139_tutor.schemas import (
     IfThenPatch,
+    META_SKILL_CATEGORIES,
     ProofProblem,
     StudentProfile,
     TeachingItem,
     ThinkingDiffStep,
 )
+
+
+def _resolve_skill_category(raw_category: object, problem: ProofProblem) -> str:
+    candidate = str(raw_category or "").strip()
+    if candidate in META_SKILL_CATEGORIES:
+        return candidate
+    return problem.skill_category.strip() or "general_proof_strategy"
 
 
 def _parse_step_index(value: object, fallback: int) -> int:
@@ -84,19 +92,32 @@ def build_teaching_item(
     llm: LLMClient,
 ) -> TeachingItem:
     """Convert a trained minimal-edit master CoT into a complete patch-based TeachingItem."""
+    allowed_skills = ", ".join(META_SKILL_CATEGORIES.keys())
     system_prompt = (
-        "You build a Thinking Diff and If-Then cognitive patch for a UTM MAT139H5 series proof. "
+        f"You build a Thinking Diff and If-Then cognitive patch for a {problem.domain} proof. "
         "Align the student's draft against the minimal-edit master CoT, highlighting ONLY 1 to 2 "
         "'minimal_edit' pivots while marking valid intuition as 'keep'. Also provide a two-column "
         "Think-to-Formal breakdown and a short cloze verification prompt. "
+        f"Optionally tag if_then_patch.skill_category using one of: [{allowed_skills}]. "
         'Return JSON: {"thinking_diff": [{"step_index": int, "kind": "keep"|"minimal_edit"|"continuation", '
         '"student_segment": str, "master_segment": str, "rationale": str}], '
-        '"if_then_patch": {"patch_id": str, "trigger_when": str, "avoid_habit": str, "do_instead": str}, '
+        '"if_then_patch": {"patch_id": str, "trigger_when": str, "avoid_habit": str, "do_instead": str, '
+        '"skill_category": str}, '
         '"think_column": [str], "formal_column": [str], "cloze_prompt": str, "cloze_expected_concept": str}.'
     )
     user_prompt = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "proof_methods": problem.proof_methods or problem.valid_strategies,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
+            "patch_family": problem.patch_family,
             "reference_proof": problem.reference_proof,
             "student_profile": profile.model_dump(),
             "student_draft": student_draft,
@@ -112,9 +133,11 @@ def build_teaching_item(
         raw_patch = {}
     patch = IfThenPatch(
         patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
-        trigger_when=str(raw_patch.get("trigger_when") or f"遇到类似 {problem.title} 的级数题时"),
-        avoid_habit=str(raw_patch.get("avoid_habit") or "直接套用易反转方向的不等式或省略前提"),
-        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并显式验证前提"),
+        trigger_when=str(raw_patch.get("trigger_when") or f"遇到 {problem.domain} 中类似 {problem.title} 的证明题时"),
+        avoid_habit=str(raw_patch.get("avoid_habit") or "跳过定义展开、遗漏关键前提核验或引入未证明的逆命题"),
+        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并显式核验必检前提"),
+        skill_category=_resolve_skill_category(raw_patch.get("skill_category"), problem),
+        unit_id=problem.unit_id,
     )
     think_col = [str(x) for x in raw.get("think_column", []) if str(x).strip()] or [
         line for line in master_cot.splitlines() if line.strip()
@@ -137,6 +160,9 @@ def build_teaching_item(
         cloze_expected_concept=str(
             raw.get("cloze_expected_concept") or ", ".join(problem.valid_strategies)
         ),
+        unit_id=problem.unit_id,
+        domain=problem.domain,
+        reference_status=problem.reference_status,
     )
 
 
@@ -180,15 +206,18 @@ def evaluate_cloze_and_hint(
             "patch_hint": item.if_then_patch.model_dump(),
         }
 
+    domain_label = item.domain.strip() or "university mathematics"
     system_prompt = (
-        "You grade a student's cloze fill-in for a UTM MAT139H5 series proof pivot. "
+        f"You grade a student's cloze fill-in for a {domain_label} proof pivot. "
         "Do NOT reveal the full formal proof if incorrect; give a brief encouraging hint. "
         'Return JSON: {"is_correct": bool, "feedback": str}.'
     )
     user_prompt = json.dumps(
         {
+            "domain": item.domain,
             "cloze_prompt": item.cloze_prompt,
             "expected_concept": item.cloze_expected_concept,
+            "cloze_expected_concept": item.cloze_expected_concept,
             "student_fill": cleaned,
         },
         ensure_ascii=False,
@@ -238,7 +267,7 @@ def evaluate_variant_submission(
         }
 
     step_msg = f"（第 {judge.first_error_step} 步附近）" if judge.first_error_step else ""
-    reason = judge.error_reason or "推导中存在逻辑缺口或遗漏判别法前提"
+    reason = judge.error_reason or "推导中存在逻辑缺口或遗漏关键前提"
     # Never spoil variant_problem.reference_proof inside feedback
     safe_reason = reason.replace(variant_problem.reference_proof, "[已隐藏参考证明]")
     if mode == "treatment":
@@ -251,15 +280,38 @@ def evaluate_variant_submission(
     return {
         "is_rigorous": False,
         "first_error_step": judge.first_error_step,
-        "feedback": f"证明尚未完全严谨{step_msg}：{safe_reason}。请重新核对判别法前提与推导方向。",
+        "feedback": f"证明尚未完全严谨{step_msg}：{safe_reason}。请重新核对所用前提条件与推导方向。",
     }
 
 
-def build_patchbook(items: list[TeachingItem]) -> list[dict]:
+def build_patchbook(
+    items: list[TeachingItem],
+    *,
+    unit_id: str | None = None,
+    skill_category: str | None = None,
+) -> list[dict]:
     """Deduplicate personal If-Then patches into a printable cheat-sheet sorted by frequency."""
+    filter_unit = (
+        unit_id.strip()
+        if isinstance(unit_id, str) and unit_id.strip() and unit_id.strip() != "all"
+        else None
+    )
+    filter_skill = (
+        skill_category.strip()
+        if isinstance(skill_category, str)
+        and skill_category.strip()
+        and skill_category.strip() != "all"
+        else None
+    )
     grouped: dict[str, dict] = {}
     for item in items:
         p = item.if_then_patch
+        item_unit = (item.unit_id or p.unit_id or "mat139_series").strip() or "mat139_series"
+        item_skill = (p.skill_category or "general_proof_strategy").strip() or "general_proof_strategy"
+        if filter_unit is not None and item_unit != filter_unit:
+            continue
+        if filter_skill is not None and item_skill != filter_skill:
+            continue
         entry = grouped.get(p.patch_id)
         if entry is None:
             grouped[p.patch_id] = {
@@ -269,9 +321,14 @@ def build_patchbook(items: list[TeachingItem]) -> list[dict]:
                 "do_instead": p.do_instead,
                 "problem_ids": [item.problem_id],
                 "count": 1,
+                "skill_category": item_skill,
+                "skill_label": META_SKILL_CATEGORIES.get(item_skill, item_skill),
+                "unit_ids": [item_unit],
             }
         else:
             if item.problem_id not in entry["problem_ids"]:
                 entry["problem_ids"].append(item.problem_id)
+            if item_unit not in entry["unit_ids"]:
+                entry["unit_ids"].append(item_unit)
             entry["count"] += 1
     return sorted(grouped.values(), key=lambda x: (-x["count"], x["patch_id"]))

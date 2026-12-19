@@ -5,9 +5,86 @@ import io
 from collections import defaultdict
 from statistics import mean
 
+from mat139_tutor.schemas import ProofProblem, TeachingItem
 from mat139_tutor.storage import StudentStorage
 
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+_LEGACY_UNIT_ID = "mat139_series"
+
+
+def _normalize_unit_filter(unit_id: str | None) -> str | None:
+    if isinstance(unit_id, str):
+        cleaned = unit_id.strip()
+        if cleaned and cleaned != "all":
+            return cleaned
+    return None
+
+
+def _resolve_item_unit(
+    item: TeachingItem | None,
+    item_id: str,
+    problem_unit_map: dict[str, str] | None,
+    variant_problem_id: str = "",
+) -> str:
+    pmap = problem_unit_map or {}
+    if item is not None:
+        if item.unit_id.strip():
+            return item.unit_id.strip()
+        if item.if_then_patch.unit_id.strip():
+            return item.if_then_patch.unit_id.strip()
+        mapped = pmap.get(item.problem_id, "").strip()
+        if mapped:
+            return mapped
+    if variant_problem_id and pmap.get(variant_problem_id, "").strip():
+        return pmap[variant_problem_id].strip()
+    if item_id.startswith("item_") and pmap.get(item_id[5:], "").strip():
+        return pmap[item_id[5:]].strip()
+    return _LEGACY_UNIT_ID
+
+
+def _resolve_row_meta(
+    item: TeachingItem | None,
+    item_id: str,
+    variant_problem_id: str,
+    problem_meta_map: dict[str, ProofProblem] | None,
+) -> tuple[str, str, str]:
+    meta_map = problem_meta_map or {}
+    prob_meta = (
+        meta_map.get(variant_problem_id)
+        or (meta_map.get(item.problem_id) if item is not None else None)
+        or (meta_map.get(item_id[5:]) if item_id.startswith("item_") else None)
+    )
+    row_unit = (
+        (item.unit_id.strip() if item is not None and item.unit_id.strip() else "")
+        or (
+            item.if_then_patch.unit_id.strip()
+            if item is not None and item.if_then_patch.unit_id.strip()
+            else ""
+        )
+        or (prob_meta.unit_id.strip() if prob_meta is not None and prob_meta.unit_id.strip() else "")
+        or _LEGACY_UNIT_ID
+    )
+    row_domain = (
+        (item.domain.strip() if item is not None and item.domain.strip() else "")
+        or (prob_meta.domain.strip() if prob_meta is not None and prob_meta.domain.strip() else "")
+    )
+    item_skill = (
+        item.if_then_patch.skill_category.strip()
+        if item is not None and item.if_then_patch.skill_category.strip()
+        else ""
+    )
+    meta_skill = (
+        prob_meta.skill_category.strip()
+        if prob_meta is not None and prob_meta.skill_category.strip()
+        else ""
+    )
+    if item_skill and item_skill != "general_proof_strategy":
+        row_skill = item_skill
+    elif meta_skill:
+        row_skill = meta_skill
+    else:
+        row_skill = item_skill or "general_proof_strategy"
+    return row_unit, row_domain, row_skill
 
 
 def _safe_mean(values: list[float | int]) -> float | None:
@@ -71,10 +148,16 @@ def _summarize_group(group_subs: list) -> dict:
 
 
 def compute_experiment_metrics(
-    storage: StudentStorage, student_ids: list[str] | None = None
+    storage: StudentStorage,
+    student_ids: list[str] | None = None,
+    *,
+    unit_id: str | None = None,
+    problem_unit_map: dict[str, str] | None = None,
 ) -> dict:
     """Aggregate Spec §6 evaluation metrics across all pilot students (Treatment vs Control)."""
     students = student_ids if student_ids is not None else storage.list_students()
+    target_unit = _normalize_unit_filter(unit_id)
+    pmap = problem_unit_map or {}
 
     total_traces = 0
     total_teaching_items = 0
@@ -99,6 +182,35 @@ def compute_experiment_metrics(
         subs = storage.list_variant_submissions(sid)
         ratings = storage.list_alignment_ratings(sid)
         cfg = storage.load_student_config(sid)
+
+        if target_unit is not None:
+            items_by_id = {item.item_id: item for item in items}
+            traces = [
+                t
+                for t in traces
+                if (pmap.get(t.problem_id, "").strip() or _LEGACY_UNIT_ID) == target_unit
+            ]
+            items = [
+                item
+                for item in items
+                if _resolve_item_unit(item, item.item_id, pmap) == target_unit
+            ]
+            decisions = {
+                item_id: dec
+                for item_id, dec in decisions.items()
+                if _resolve_item_unit(items_by_id.get(item_id), item_id, pmap) == target_unit
+            }
+            subs = [
+                s
+                for s in subs
+                if _resolve_item_unit(items_by_id.get(s.item_id), s.item_id, pmap, s.variant_problem_id)
+                == target_unit
+            ]
+            ratings = [
+                r
+                for r in ratings
+                if _resolve_item_unit(items_by_id.get(r.item_id), r.item_id, pmap) == target_unit
+            ]
 
         total_traces += len(traces)
         total_teaching_items += len(items)
@@ -190,8 +302,14 @@ def compute_experiment_metrics(
     }
 
 
-def export_experiment_csv(storage: StudentStorage) -> str:
+def export_experiment_csv(
+    storage: StudentStorage,
+    *,
+    unit_id: str | None = None,
+    problem_meta_map: dict[str, ProofProblem] | None = None,
+) -> str:
     """Export per-submission experiment rows as CSV with formula-injection protection and de-duplicated ratings."""
+    target_unit = _normalize_unit_filter(unit_id)
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -211,14 +329,42 @@ def export_experiment_csv(storage: StudentStorage) -> str:
             "readiness_score",
             "audit_status",
             "submitted_at",
+            "unit_id",
+            "domain",
+            "skill_category",
         ]
     )
     for sid in storage.list_students():
+        items_by_id = {item.item_id: item for item in storage.list_teaching_items(sid)}
         decisions = storage.get_audit_decisions(sid)
         ratings = {(r.item_id, r.mode): r for r in storage.list_alignment_ratings(sid)}
         readiness = storage.load_readiness_attempt(sid)
         readiness_str = f"{readiness.score}/{readiness.total}" if readiness else ""
         subs = storage.list_variant_submissions(sid)
+
+        if target_unit is not None:
+            subs = [
+                sub
+                for sub in subs
+                if _resolve_row_meta(
+                    items_by_id.get(sub.item_id),
+                    sub.item_id,
+                    sub.variant_problem_id,
+                    problem_meta_map,
+                )[0]
+                == target_unit
+            ]
+            ratings = {
+                key: rating
+                for key, rating in ratings.items()
+                if _resolve_row_meta(
+                    items_by_id.get(rating.item_id),
+                    rating.item_id,
+                    "",
+                    problem_meta_map,
+                )[0]
+                == target_unit
+            }
 
         last_idx_by_key: dict[tuple[str, str], int] = {}
         for idx, sub in enumerate(subs):
@@ -234,6 +380,12 @@ def export_experiment_csv(storage: StudentStorage) -> str:
             if attach_rating:
                 emitted_rating_keys.add(key)
             dec = decisions.get(sub.item_id)
+            row_unit, row_domain, row_skill = _resolve_row_meta(
+                items_by_id.get(sub.item_id),
+                sub.item_id,
+                sub.variant_problem_id,
+                problem_meta_map,
+            )
             writer.writerow(
                 [
                     _sanitize_csv_cell(sid),
@@ -251,6 +403,9 @@ def export_experiment_csv(storage: StudentStorage) -> str:
                     readiness_str,
                     dec.status if dec else "pending",
                     sub.submitted_at,
+                    _sanitize_csv_cell(row_unit),
+                    _sanitize_csv_cell(row_domain),
+                    _sanitize_csv_cell(row_skill),
                 ]
             )
 
@@ -258,6 +413,12 @@ def export_experiment_csv(storage: StudentStorage) -> str:
             if key in emitted_rating_keys:
                 continue
             dec = decisions.get(rating.item_id)
+            row_unit, row_domain, row_skill = _resolve_row_meta(
+                items_by_id.get(rating.item_id),
+                rating.item_id,
+                "",
+                problem_meta_map,
+            )
             writer.writerow(
                 [
                     _sanitize_csv_cell(sid),
@@ -275,14 +436,27 @@ def export_experiment_csv(storage: StudentStorage) -> str:
                     readiness_str,
                     dec.status if dec else "pending",
                     rating.rated_at,
+                    _sanitize_csv_cell(row_unit),
+                    _sanitize_csv_cell(row_domain),
+                    _sanitize_csv_cell(row_skill),
                 ]
             )
     return buf.getvalue()
 
 
-def export_experiment_markdown(storage: StudentStorage) -> str:
+def export_experiment_markdown(
+    storage: StudentStorage,
+    *,
+    unit_id: str | None = None,
+    problem_unit_map: dict[str, str] | None = None,
+) -> str:
     """Generate a concise Markdown pilot experiment report comparing Treatment vs Control."""
-    m = compute_experiment_metrics(storage)
+    target_unit = _normalize_unit_filter(unit_id)
+    m = compute_experiment_metrics(
+        storage,
+        unit_id=unit_id,
+        problem_unit_map=problem_unit_map,
+    )
 
     def _pct(val: float | None) -> str:
         return f"{val * 100:.1f}%" if val is not None else "N/A"
@@ -293,8 +467,12 @@ def export_experiment_markdown(storage: StudentStorage) -> str:
     t = m["transfer"]["treatment"]
     c = m["transfer"]["control"]
     lines = [
-        "# UTM MAT139H5 思维蒸馏受控实验报告",
+        "# 通用数学证明思维蒸馏受控实验报告",
         "",
+    ]
+    if target_unit is not None:
+        lines.extend([f"> 统计范围：单元 `{target_unit}`", ""])
+    lines.extend([
         f"- 参与学生数：**{m['total_students']}**",
         f"- 原始采集轨迹数：**{m['total_traces']}**",
         f"- 生成教学项数：**{m['total_teaching_items']}**",
@@ -320,7 +498,7 @@ def export_experiment_markdown(storage: StudentStorage) -> str:
         "",
         "| 学生 ID | 分组 | 采集题数 | 教学项数 | 实验组变体通过 | 对照组变体通过 | 评分数 |",
         "| :--- | :---: | ---: | ---: | :---: | :---: | ---: |",
-    ]
+    ])
     for row in m["per_student"]:
         lines.append(
             f"| `{row['student_id']}` | {row['experiment_group']} | {row['trace_count']} | {row['teaching_item_count']} | {row['treatment_pass']} | {row['control_pass']} | {row['rating_count']} |"

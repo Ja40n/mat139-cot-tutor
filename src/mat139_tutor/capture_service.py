@@ -78,14 +78,17 @@ def transcribe_scratchpad_image(
     problem: ProofProblem, image_data_url: str, llm: LLMClient
 ) -> dict:
     """Use a vision-capable LLM to transcribe handwritten math drafts and crossed-out attempts."""
+    checks_text = "; ".join(problem.mandatory_checks) if problem.mandatory_checks else "none specified"
     system_prompt = (
-        "You are a math scratchpad vision transcriber for UTM MAT139H5 series proofs. "
-        "Transcribe handwritten equations into clean LaTeX/text, and explicitly list any "
+        f"You are a university mathematics proof scratchpad vision transcriber specializing in {problem.domain}. "
+        "Transcribe handwritten equations, logical steps, and definitions into clean LaTeX/text, and explicitly list any "
         "crossed-out attempts, arrows, or erasures that reveal rejected thoughts. "
         'Return JSON: {"transcription": str, "crossed_out_notes": [str], "hesitation_clues": [str]}.'
     )
     user_prompt = (
-        f"Problem ({problem.problem_id}): {problem.latex_statement}\n"
+        f"Domain: {problem.domain}\n"
+        f"Problem ({problem.problem_id} - {problem.title}): {problem.latex_statement}\n"
+        f"Mandatory checks to watch for: {checks_text}\n"
         "Transcribe the student's scratchpad image faithfully, including crossed-out work."
     )
     raw = llm.complete_vision_json(image_data_url, system_prompt, user_prompt)
@@ -110,18 +113,26 @@ def generate_cued_recall_questions(
 
     if not cleaned_draft and not hotspots and not crossed:
         return [
-            "看到这道级数题的第一眼，你脑子里最先闪过的直觉或想试的第一步是什么？",
-            "是什么地方让你觉得第一步下不去笔（比如不确定选哪个判别法，还是不确定怎么变形）？",
+            "看到这道证明题的第一眼，你脑子里最先闪过的直觉、定义或想试的第一步是什么？",
+            "是什么地方让你觉得第一步下不去笔（比如不确定从哪条定义展开、如何选证明方法，还是卡在某个前提条件）？",
         ]
 
     system_prompt = (
-        "You are conducting retrospective cued recall for a university calculus student (UTM MAT139H5). "
-        "Ask 1 to 3 concise, non-judgmental questions about their pauses, deletions, or crossed-out work "
+        f"You are conducting retrospective cued recall for a university mathematics student working on a {problem.domain} proof. "
+        "Ask 1 to 3 concise, non-judgmental questions about their pauses, deletions, theorem peeks, or crossed-out work "
         'to surface unspoken thoughts. Return JSON: {"questions": [str]}.'
     )
     user_prompt = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
             "draft": cleaned_draft,
             "hotspots": hotspots,
             "crossed_out_notes": crossed,
@@ -135,8 +146,8 @@ def generate_cued_recall_questions(
         questions = []
     if not questions:
         return [
-            "看到这道级数题的第一眼，你脑子里最先闪过的直觉或想试的第一步是什么？",
-            "你刚才卡住或涂改的地方，当时是觉得哪一步走不通？",
+            "看到这道证明题的第一眼，你脑子里最先闪过的直觉、定义或想试的第一步是什么？",
+            "你刚才卡住或涂改的地方，当时是觉得哪一步推导或前提走不通？",
         ]
     return questions[:3]
 
@@ -147,29 +158,43 @@ def generate_micro_probes(
     """Layer 3: Generate 1-2 diagnostic multiple-choice micro-probes to surface tacit assumptions."""
     cleaned_draft = (draft or "").strip()
     if not cleaned_draft:
+        methods = problem.proof_methods or problem.valid_strategies
+        fourth_option = (
+            f"优先尝试候选思路：{', '.join(methods[:2])}"
+            if methods
+            else "先用具体小例子验证直觉并构造证明骨架"
+        )
         return [
             {
                 "probe_id": f"{problem.problem_id}_init_probe",
-                "question": "如果必须选一个起步方向来试探这道级数题，你直觉上会先试哪一个？",
+                "question": f"如果必须选一个起步方向来试探这道 {problem.domain} 证明题，你直觉上会先试哪一个？",
                 "options": [
-                    "先看通项极限是不是 0（Divergence Test）",
-                    "看最高次项找 p-级数做比较（DCT / LCT）",
-                    "看到阶乘/指数先试比值或根值法（Ratio / Root Test）",
-                    "看到 (-1)^n 或 ln(n) 考虑交错级数或积分判别法",
+                    "先逐条展开已知定义、变量作用域和待证目标",
+                    "寻找可直接套用的定理，并先核验它的全部前提条件",
+                    "尝试反证法、逆否命题或数学归纳等结构化策略",
+                    fourth_option,
                 ],
             }
         ]
 
     system_prompt = (
-        "You are generating 1 to 2 short diagnostic micro-probe multiple-choice questions for a UTM MAT139H5 "
-        "series proof attempt. Design counterfactual or next-step recognition probes that reveal hidden "
-        "assumptions or preferred heuristics. "
+        f"You are generating 1 to 2 short diagnostic micro-probe multiple-choice questions for a {problem.domain} proof attempt. "
+        "Design counterfactual or next-step recognition probes that reveal hidden assumptions, quantifier confusion, "
+        "missing hypotheses, or preferred proof heuristics. "
         'Return JSON: {"probes": [{"probe_id": str, "question": str, "options": [str]}]}.'
     )
     user_prompt = json.dumps(
         {
+            "domain": problem.domain,
+            "title": problem.title,
             "problem": problem.latex_statement,
-            "known_misconceptions": problem.common_misconceptions,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "proof_methods": problem.proof_methods or problem.valid_strategies,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category,
             "student_draft": cleaned_draft,
         },
         ensure_ascii=False,
@@ -197,8 +222,8 @@ def generate_micro_probes(
                 "probe_id": f"{problem.problem_id}_fallback_probe",
                 "question": "在当前草稿基础上，你直觉上更愿意先检查哪一件事？",
                 "options": [
-                    "检查判别法的前提条件（如正项/单调递减）",
-                    "换一个比较基准或判别法",
+                    "检查所用定义或定理的硬前提、量词顺序与边界情形",
+                    "换一种证明方法或重新拆解待证目标",
                 ],
             }
         ]
@@ -214,7 +239,7 @@ def distill_student_profile(
     """Distill a structured StudentProfile from 3-10 rich student traces and readiness signals."""
     system_prompt = (
         "You are an expert cognitive modeler creating a Student Profile from a small sample (3-10 problems) "
-        "of UTM MAT139H5 series proof attempts, including pause/deletion/theorem_peek hotspots, "
+        "of university mathematics proof attempts across domains, including pause/deletion/theorem_peek hotspots, "
         "readiness diagnostic blindspots, cued recall, and micro-probes. "
         'Return JSON: {"dominant_intuitions": [str], "common_blindspots": [str], '
         '"preferred_tone": str, "summary": str}.'

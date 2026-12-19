@@ -6,19 +6,22 @@ from mat139_tutor.capture_service import extract_hotspots
 from mat139_tutor.llm_client import parse_json_payload
 from mat139_tutor.schemas import (
     IfThenPatch,
+    META_SKILL_CATEGORIES,
     ProofProblem,
     RawTrace,
     ReadinessAttempt,
     StudentProfile,
     TeachingItem,
 )
-from mat139_tutor.teaching_service import _normalize_diff_steps
+from mat139_tutor.teaching_service import _normalize_diff_steps, _resolve_skill_category
 
 
 def build_byo_profile_prompt(
     student_id: str,
     traces: list[RawTrace],
     readiness: ReadinessAttempt | None = None,
+    *,
+    domains: list[str] | None = None,
 ) -> str:
     """Build a copy-pasteable prompt for ChatGPT/Gemini web apps to distill a StudentProfile JSON."""
     condensed = [
@@ -37,8 +40,10 @@ def build_byo_profile_prompt(
     data_block: dict = {"traces": condensed}
     if readiness is not None:
         data_block["readiness_baseline"] = readiness.model_dump()
+    clean_domains = [d.strip() for d in (domains or []) if d and d.strip()]
+    domain_note = f"（涉及分支：{', '.join(clean_domains)}）" if clean_domains else ""
     return (
-        "你是一位大学数学证明认知分析专家（UTM MAT139H5 无穷级数收敛/发散证明）。\n"
+        f"你是一位大学数学证明认知分析专家{domain_note}。\n"
         "请根据下面这位学生极小样本的做题草稿、停顿/涂改/翻定理卡热点、热身诊断盲区、卡点追问和诊断微探针，"
         "提炼他最真实的思考习惯与隐性盲区，并**仅返回一个合法的 JSON 对象**：\n\n"
         "输出 JSON 格式：\n"
@@ -46,7 +51,7 @@ def build_byo_profile_prompt(
         '  "dominant_intuitions": ["常用起手直觉1", "常用起手直觉2"],\n'
         '  "common_blindspots": ["常见思维盲区1", "常见思维盲区2"],\n'
         '  "preferred_tone": "concise_intuitive",\n'
-        '  "summary": "两三句话概括这个学生做级数证明的典型思考路径"\n'
+        '  "summary": "两三句话概括这个学生做数学证明的典型思考路径"\n'
         '}\n\n'
         f"学生 ID: {student_id}\n"
         "原始采集数据：\n"
@@ -86,17 +91,26 @@ def build_byo_teaching_prompt(
     """Build a copy-pasteable prompt for ChatGPT/Gemini web apps to produce a minimal-edit TeachingItem JSON."""
     payload = {
         "problem_id": problem.problem_id,
+        "domain": problem.domain,
+        "title": problem.title,
         "latex_statement": problem.latex_statement,
+        "assumptions": problem.assumptions,
+        "goal": problem.goal,
+        "proof_methods": problem.proof_methods or problem.valid_strategies,
         "valid_strategies": problem.valid_strategies,
+        "mandatory_checks": problem.mandatory_checks,
+        "common_misconceptions": problem.common_misconceptions,
+        "skill_category": problem.skill_category or "general_proof_strategy",
         "reference_proof": problem.reference_proof,
         "student_profile": profile.model_dump(),
         "student_draft": student_draft,
         "paired_variant_id": variant.problem_id,
     }
+    allowed_skills = ", ".join(META_SKILL_CATEGORIES.keys())
     return (
-        "你是一位 UTM MAT139H5 大学数学证明导师。同一道级数题存在多种高手思路，"
+        f"你是一位 {problem.domain} 大学数学证明导师。同一道证明题存在多种高手思路，"
         "请从该学生的原草稿和思维画像出发，找到**改动他原有思考方式幅度最小**、"
-        "同时**每一步都严格严谨无伪证（必须显式核验正项/单调性/不等号方向等前提）**的完整思维链，"
+        "同时**每一步都严格严谨无伪证（必须显式核验题目全部必检前提、量词顺序与推导依据）**的完整思维链，"
         "并仅高亮 1–2 个关键最小改动转折步。请**仅返回一个合法 JSON 对象**：\n\n"
         "输出 JSON 格式：\n"
         '{\n'
@@ -109,12 +123,13 @@ def build_byo_teaching_prompt(
         '    "patch_id": "patch_xxx",\n'
         '    "trigger_when": "当遇到……时",\n'
         '    "avoid_habit": "别急着……",\n'
-        '    "do_instead": "改为……"\n'
+        '    "do_instead": "改为……",\n'
+        f'    "skill_category": "可选，取值自 {allowed_skills}"\n'
         '  },\n'
         '  "think_column": ["思考步1", "思考步2"],\n'
         '  "formal_column": ["考场规范书写步1", "考场规范书写步2"],\n'
         '  "cloze_prompt": "遮罩关键转折步的反问",\n'
-        '  "cloze_expected_concept": "期望命中的关键判别法与前提"\n'
+        '  "cloze_expected_concept": "期望命中的关键证明方法与前提"\n'
         '}\n\n'
         "题目与学生上下文：\n"
         + json.dumps(payload, ensure_ascii=False, indent=2)
@@ -137,9 +152,11 @@ def import_byo_teaching_json(
         raw_patch = {}
     patch = IfThenPatch(
         patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
-        trigger_when=str(raw_patch.get("trigger_when") or f"遇到类似 {problem.title} 时"),
-        avoid_habit=str(raw_patch.get("avoid_habit") or "直接套用易错方向的不等式或漏前提"),
-        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并验证前提"),
+        trigger_when=str(raw_patch.get("trigger_when") or f"遇到 {problem.domain} 中类似 {problem.title} 的证明题时"),
+        avoid_habit=str(raw_patch.get("avoid_habit") or "跳过定义展开、遗漏关键前提核验或引入未证明的逆命题"),
+        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并显式核验必检前提"),
+        skill_category=_resolve_skill_category(raw_patch.get("skill_category"), problem),
+        unit_id=problem.unit_id,
     )
     think_col = _coerce_str_list(raw.get("think_column")) or [
         line for line in master_cot.splitlines() if line.strip()
@@ -160,4 +177,7 @@ def import_byo_teaching_json(
         cloze_expected_concept=str(
             raw.get("cloze_expected_concept") or ", ".join(problem.valid_strategies)
         ),
+        unit_id=problem.unit_id,
+        domain=problem.domain,
+        reference_status=problem.reference_status,
     )
