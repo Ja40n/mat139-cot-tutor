@@ -74,6 +74,8 @@
     }
     .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .select-wide { max-width: 460px; }
+    .select-mid { max-width: 260px; }
     input[type="text"], select, textarea {
       border: 1px solid var(--rule);
       border-radius: 6px;
@@ -181,7 +183,7 @@
       nav.tabs button { padding: 9px 10px; font-size: 12.5px; }
       main { padding: 0 10px 56px; margin-top: 12px; }
       .card { padding: 13px; }
-      .filter-bar select { max-width: 100%; }
+      .filter-bar select, .select-wide, .select-mid { max-width: 100%; width: 100%; }
       .modal-card { padding: 14px !important; max-height: 94vh !important; }
     }
     .math-hero {
@@ -503,7 +505,7 @@
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
             <label for="problemSelect"><strong>核心证明题：</strong></label>
-            <select id="problemSelect" onchange="handleProblemSelectChange()" style="max-width:460px;"></select>
+            <select id="problemSelect" class="select-wide" onchange="handleProblemSelectChange()"></select>
             <span id="problemDomainPill" class="pill domain" style="display:none;"></span>
             <span id="progressPill" class="pill">已完成 0 / 0 题</span>
           </div>
@@ -597,7 +599,7 @@
         <div class="card">
           <h3>BYO-Chat 零 API 手动桥接（借用 ChatGPT / Gemini 网页版）</h3>
           <div class="toolbar" style="margin-bottom:8px;">
-            <select id="byoProblemSelect" style="max-width:260px;"></select>
+            <select id="byoProblemSelect" class="select-mid"></select>
             <button class="secondary" onclick="copyByoProfilePrompt()">复制画像 Prompt</button>
             <button onclick="copyByoTeachingPrompt()">复制单题教学 Prompt</button>
           </div>
@@ -626,7 +628,7 @@
               <option value="current">仅当前单元</option>
             </select>
             <label for="teachItemSelect"><strong>教学题项：</strong></label>
-            <select id="teachItemSelect" onchange="loadTeachingView()" style="max-width:420px;"></select>
+            <select id="teachItemSelect" class="select-wide" onchange="loadTeachingView()"></select>
             <span id="groupModeWrap" class="toolbar">
               <label for="groupModeSelect"><strong>实验分组：</strong></label>
               <select id="groupModeSelect" onchange="onGroupDropdownChange()">
@@ -902,6 +904,14 @@
       document.getElementById("tabBtn-audit").style.display = "none";
       document.getElementById("groupModeWrap").style.display = "none";
       document.getElementById("analyticsCard").style.display = "none";
+      const teachUnitFilter = document.getElementById("teachUnitFilter");
+      teachUnitFilter.value = "current";
+      teachUnitFilter.disabled = true;
+      const patchUnitFilter = document.getElementById("patchUnitFilter");
+      if (Array.from(patchUnitFilter.options).some(o => o.value === currentUnitId)) {
+        patchUnitFilter.value = currentUnitId;
+      }
+      patchUnitFilter.disabled = true;
       if (currentAssignedGroup === "control") {
         document.getElementById("tabBtn-report").style.display = "none";
       } else {
@@ -944,8 +954,15 @@
       ).join("");
 
       patchUnitFilter.innerHTML = `<option value="all">全部单元</option>${filterOpts}`;
-      patchUnitFilter.value = (prevPatchUnit === "all" || allUnits.some(u => u.unit_id === prevPatchUnit))
-        ? prevPatchUnit : "all";
+      if (IS_STUDENT_VIEW) {
+        if (allUnits.some(u => u.unit_id === currentUnitId)) {
+          patchUnitFilter.value = currentUnitId;
+        }
+        patchUnitFilter.disabled = true;
+      } else {
+        patchUnitFilter.value = (prevPatchUnit === "all" || allUnits.some(u => u.unit_id === prevPatchUnit))
+          ? prevPatchUnit : "all";
+      }
 
       analyticsUnitFilter.innerHTML = `<option value="all">全部单元汇总</option>${filterOpts}`;
       analyticsUnitFilter.value = (prevAnalyticsUnit === "all" || allUnits.some(u => u.unit_id === prevAnalyticsUnit))
@@ -994,12 +1011,12 @@
     }
 
     async function loadUnitData(unitId, preferredCoreId = null) {
+      const [loadedPrimer, loadedProblems] = await Promise.all([
+        fetchUnitPrimer(unitId),
+        fetchJsonChecked(`/api/units/${encodeURIComponent(unitId)}/problems`),
+      ]);
       currentUnitId = unitId;
       document.getElementById("unitSelect").value = currentUnitId;
-      const [loadedPrimer, loadedProblems] = await Promise.all([
-        fetchUnitPrimer(currentUnitId),
-        fetchJsonChecked(`/api/units/${encodeURIComponent(currentUnitId)}/problems`),
-      ]);
       primerData = loadedPrimer;
       allProblems = loadedProblems;
       populateProblemSelects(preferredCoreId);
@@ -1037,6 +1054,7 @@
       const input = event.target;
       const file = input.files && input.files[0];
       if (!file) return;
+      const prevUnitId = currentUnitId;
       const fd = new FormData();
       fd.append("file", file);
       try {
@@ -1044,9 +1062,8 @@
           method: "POST",
           body: fd,
         });
-        const importedUnitId = res.unit && res.unit.unit_id ? res.unit.unit_id : currentUnitId;
+        const importedUnitId = res.unit && res.unit.unit_id ? res.unit.unit_id : prevUnitId;
         allUnits = await fetchJsonChecked("/api/units");
-        currentUnitId = importedUnitId;
         populateUnitSelectors();
         await loadUnitData(importedUnitId);
         const active = document.querySelector(".panel.active").id;
@@ -1055,6 +1072,8 @@
         if (active === "tab-report") await loadPatchbookAndAnalytics();
         showToast(`单元包导入成功：${(res.unit && res.unit.title) || importedUnitId}！`);
       } catch (err) {
+        currentUnitId = prevUnitId;
+        document.getElementById("unitSelect").value = prevUnitId;
         showToast(`导入单元包失败：${err.message}`, true);
       } finally {
         input.value = "";
@@ -1150,7 +1169,6 @@
       resetIntakeForm();
       closeIntakeModal();
       allUnits = await fetchJsonChecked("/api/units");
-      currentUnitId = "custom_intake";
       populateUnitSelectors();
       await loadUnitData("custom_intake", coreId);
       goToCaptureTab();
@@ -1441,7 +1459,7 @@
           const whenToUse = c.when_to_use || c.when_to_look_at_it || c.trigger || "";
           const formula = c.formula_latex || c.core_statement_latex || c.statement_latex || "";
           const conclusion = c.conclusion_latex || "";
-          const trap = c.common_trap || c.watch_out || "";
+          const trap = c.common_trap || c.trap || c.watch_out || "";
           const hyps = c.mandatory_hypotheses || [];
           return `
             <div class="primer-box">
@@ -1616,7 +1634,7 @@
           formula_latex: c.formula_latex || c.core_statement_latex || c.statement_latex || "",
           conclusion_latex: c.conclusion_latex || "",
           mandatory_hypotheses: c.mandatory_hypotheses || [],
-          common_trap: c.common_trap || c.watch_out || "",
+          common_trap: c.common_trap || c.trap || c.watch_out || "",
         });
       });
 

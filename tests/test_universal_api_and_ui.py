@@ -656,6 +656,10 @@ def test_frontend_universal_ui_contracts(tmp_path: Path):
     assert 'getElementById("openIntakeBtn").style.display = "none"' in html
     assert 'getElementById("importUnitLabel").style.display = "none"' in html
     assert 'getElementById("importUnitInput").style.display = "none"' in html
+    assert 'teachUnitFilter.value = "current"' in html
+    assert "teachUnitFilter.disabled = true" in html
+    assert "patchUnitFilter.value = currentUnitId" in html
+    assert "patchUnitFilter.disabled = true" in html
 
     # Dual-schema primer key compatibility
     for key in (
@@ -664,11 +668,19 @@ def test_frontend_universal_ui_contracts(tmp_path: Path):
         "when_to_use",
         "core_statement_latex",
         "common_trap",
+        "c.trap",
         "d.summary",
         "d.latex",
         "d.example",
     ):
         assert key in html, f"Missing primer schema compatibility key: {key}"
+
+    # Responsive select sizing (no inline fixed max-width overflow on 390px)
+    assert ".select-wide" in html
+    assert 'id="problemSelect" class="select-wide"' in html
+    assert 'id="teachItemSelect" class="select-wide"' in html
+    assert 'style="max-width:460px;"' not in html
+    assert 'style="max-width:420px;"' not in html
 
     # Existing security & regression anchors
     assert "function escapeHtml" in html
