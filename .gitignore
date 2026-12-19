@@ -8,3 +8,5 @@ data/students/
 *.egg-info/
 dist/
 build/
+*.lnk
+
