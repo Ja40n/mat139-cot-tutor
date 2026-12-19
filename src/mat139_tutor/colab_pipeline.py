@@ -26,9 +26,11 @@ from mat139_tutor.schemas import (
 )
 
 
-def format_proof_prompt(latex_statement: str) -> str:
+def format_proof_prompt(latex_statement: str, domain: str | None = None) -> str:
     """Canonical prompt template shared across SFT, sampling, KL NLL, DPO, and inference."""
-    return f"### Problem\nProve convergence or divergence: {latex_statement}\n### Thinking\n"
+    domain_label = (domain or "").strip()
+    prefix = f"[{domain_label}] " if domain_label else ""
+    return f"### Problem\n{prefix}Prove rigorously: {latex_statement}\n### Thinking\n"
 
 
 def _extract_trace_draft(trace: RawTrace | None) -> str:
@@ -115,7 +117,7 @@ def select_preference_pairs(
 
     rigorous.sort(key=lambda item: item[0])
     best_kl, best_cot = rigorous[0]
-    prompt = format_proof_prompt(problem.latex_statement)
+    prompt = format_proof_prompt(problem.latex_statement, problem.domain)
 
     pairs: list[PreferencePair] = []
     if flawed:
@@ -159,6 +161,19 @@ def load_student_bundle(student_bundle_zip: Path) -> tuple[StudentBundleManifest
     return manifest, traces, profile
 
 
+def load_problems_snapshot_from_bundle(student_bundle_zip: Path) -> list[ProofProblem] | None:
+    """Load embedded problems_snapshot.json from a student bundle ZIP, or return None if absent/empty."""
+    with zipfile.ZipFile(student_bundle_zip, "r") as zf:
+        if "problems_snapshot.json" not in zf.namelist():
+            return None
+        raw = json.loads(zf.read("problems_snapshot.json").decode("utf-8"))
+    if not isinstance(raw, list):
+        raise ValueError("problems_snapshot.json must contain a JSON list")
+    if not raw:
+        return None
+    return [ProofProblem.model_validate(item) for item in raw]
+
+
 def package_teaching_bundle(
     student_id: str,
     items: list[TeachingItem],
@@ -190,6 +205,14 @@ def _default_teaching_item(
     master_cot: str,
     kl_score: float,
 ) -> TeachingItem:
+    methods = problem.proof_methods or problem.valid_strategies
+    methods_text = ", ".join(methods)
+    checks_text = (
+        "; ".join(problem.mandatory_checks)
+        if problem.mandatory_checks
+        else "all required definitions, hypotheses, and boundary cases"
+    )
+    domain_label = problem.domain.strip() or "General Mathematics"
     return TeachingItem(
         item_id=f"item_{problem.problem_id}",
         problem_id=problem.problem_id,
@@ -201,7 +224,7 @@ def _default_teaching_item(
                 step_index=1,
                 kind="keep",
                 student_segment=student_draft or "Initial observation",
-                master_segment="Keep your opening observation on the series structure.",
+                master_segment=f"Keep your opening observation on the {domain_label} problem structure.",
                 rationale="Valid intuition anchor.",
             ),
             ThinkingDiffStep(
@@ -209,27 +232,32 @@ def _default_teaching_item(
                 kind="minimal_edit",
                 student_segment="Stuck point in draft",
                 master_segment=master_cot,
-                rationale="Minimal pivot to complete a rigorous MAT139 proof.",
+                rationale=f"Minimal pivot to complete a rigorous {domain_label} proof.",
             ),
         ],
         if_then_patch=IfThenPatch(
             patch_id=f"patch_{problem.patch_family or problem.problem_id}",
-            trigger_when=f"When solving {problem.title}",
-            avoid_habit="Forcing an invalid inequality or skipping test hypotheses",
-            do_instead=f"Pivot using {', '.join(problem.valid_strategies)} and verify all hypotheses",
+            trigger_when=f"When solving {domain_label} problems like {problem.title}",
+            avoid_habit="Skipping definitions, logical transitions, or mandatory hypotheses",
+            do_instead=f"Pivot using {methods_text} and verify: {checks_text}",
+            skill_category=problem.skill_category.strip() or "general_proof_strategy",
+            unit_id=problem.unit_id,
         ),
         think_column=[line for line in master_cot.splitlines() if line.strip()],
         formal_column=[problem.reference_proof],
         formal_proof=problem.reference_proof,
         cloze_prompt=f"Fill in the key pivot step for {problem.title}.",
-        cloze_expected_concept=", ".join(problem.valid_strategies),
+        cloze_expected_concept=methods_text,
         kl_score=kl_score,
+        unit_id=problem.unit_id,
+        domain=problem.domain,
+        reference_status=problem.reference_status,
     )
 
 
 def run_colab_pipeline_dry_run(
     student_bundle_zip: Path,
-    bank_path: Path,
+    bank_path: Path | None,
     out_teaching_zip: Path,
     llm: LLMClient,
     config: ColabTrainConfig | None = None,
@@ -240,10 +268,18 @@ def run_colab_pipeline_dry_run(
     """CPU-safe end-to-end simulation of the Colab SFT -> DPO -> batch teaching bundle pipeline."""
     cfg = config or ColabTrainConfig.for_gpu_tier("T4_16G")
     manifest, traces, profile = load_student_bundle(student_bundle_zip)
-    bank = [
-        ProofProblem.model_validate(item)
-        for item in json.loads(Path(bank_path).read_text(encoding="utf-8"))
-    ]
+    snapshot_bank = load_problems_snapshot_from_bundle(student_bundle_zip)
+    if snapshot_bank is not None:
+        bank = snapshot_bank
+    elif bank_path is not None:
+        bank = [
+            ProofProblem.model_validate(item)
+            for item in json.loads(Path(bank_path).read_text(encoding="utf-8"))
+        ]
+    else:
+        raise ValueError(
+            "No problems_snapshot.json found in student_bundle_zip and bank_path is None."
+        )
     all_cores = [p for p in bank if p.role == "core"]
     attempted_ids = {t.problem_id for t in traces}
     prioritized_cores = [p for p in all_cores if p.problem_id in attempted_ids] + [
@@ -269,9 +305,9 @@ def run_colab_pipeline_dry_run(
     wins = 0
     for core in cores:
         trace = trace_by_problem.get(core.problem_id)
-        draft = _extract_trace_draft(trace) or "Attempted initial series test and paused."
+        draft = _extract_trace_draft(trace) or "Attempted initial proof step and paused."
         repair = generate_minimal_edit_repair(core, draft, profile, llm)
-        repair.prompt = format_proof_prompt(core.latex_statement)
+        repair.prompt = format_proof_prompt(core.latex_statement, core.domain)
         candidates = [repair.chosen, draft]
         judges = [evaluate_proof_two_stage(core, cand, draft, llm) for cand in candidates]
         kl_scores = [0.25, 0.05]

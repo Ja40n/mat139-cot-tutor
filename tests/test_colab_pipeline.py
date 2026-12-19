@@ -176,3 +176,118 @@ def test_dry_run_selects_repaired_master_cot_and_uses_ocr_transcription(tmp_path
     assert "format_proof_prompt" in nb_src
     assert "if not all_pairs:" in nb_src
     assert "ocr_transcription" in nb_src
+
+
+def test_format_proof_prompt_is_domain_agnostic():
+    from mat139_tutor.colab_pipeline import format_proof_prompt
+
+    stmt = "If W is a subspace of V, then 0 \\in W."
+    with_domain = format_proof_prompt(stmt, domain="Linear Algebra")
+    assert "### Problem" in with_domain
+    assert "### Thinking" in with_domain
+    assert "Linear Algebra" in with_domain
+    assert "convergence or divergence" not in with_domain.lower()
+
+    without_domain = format_proof_prompt(stmt)
+    assert "### Problem" in without_domain
+    assert "### Thinking" in without_domain
+    assert stmt in without_domain
+    assert "convergence or divergence" not in without_domain.lower()
+
+
+def test_dry_run_uses_problems_snapshot_for_single_custom_number_theory_problem(tmp_path: Path):
+    from mat139_tutor.teaching_service import build_teaching_item
+
+    core = ProofProblem(
+        problem_id="custom_nt_core",
+        title="Even Square Implies Even",
+        role="core",
+        latex_statement="Prove that for every integer n, if n^2 is even then n is even.",
+        answer_type="proof",
+        valid_strategies=["contrapositive", "contradiction"],
+        proof_methods=["contrapositive"],
+        reference_proof=(
+            "Proof by contrapositive: assume n is odd, so n = 2k + 1 for some integer k. "
+            "Then n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1. Since 2k^2 + 2k is an integer, n^2 is odd."
+        ),
+        common_misconceptions=["Proving the converse instead of the contrapositive"],
+        patch_family="contrapositive_parity",
+        unit_id="custom_intake",
+        domain="Number Theory",
+        mandatory_checks=[
+            "State the contrapositive explicitly: if n is odd then n^2 is odd",
+            "Verify 2k^2 + 2k is an integer",
+        ],
+        skill_category="contradiction_and_contrapositive",
+        reference_status="user_provided",
+        source="custom_intake",
+    )
+    var = ProofProblem(
+        problem_id="custom_nt_var",
+        title="Odd Square Implies Odd",
+        role="variant",
+        paired_core_id="custom_nt_core",
+        latex_statement="Prove that for every integer m, if m^2 is odd then m is odd.",
+        answer_type="proof",
+        valid_strategies=["contrapositive"],
+        proof_methods=["contrapositive"],
+        reference_proof=(
+            "Proof by contrapositive: assume m is even, so m = 2k for some integer k. "
+            "Then m^2 = 2(2k^2), where 2k^2 is an integer, so m^2 is even."
+        ),
+        common_misconceptions=["Proving the converse"],
+        patch_family="contrapositive_parity",
+        unit_id="custom_intake",
+        domain="Number Theory",
+        mandatory_checks=[
+            "State the contrapositive explicitly: if m is even then m^2 is even",
+            "Verify 2k^2 is an integer",
+        ],
+        skill_category="contradiction_and_contrapositive",
+        reference_status="ai_generated_unverified",
+        source="custom_intake",
+    )
+
+    store = StudentStorage(tmp_path)
+    store.save_trace(
+        "alice",
+        RawTrace(
+            trace_id="t_nt",
+            student_id="alice",
+            problem_id="custom_nt_core",
+            draft_text="Tried writing n^2 = 2k directly and got stuck taking square root.",
+        ),
+    )
+    store.save_profile("alice", StudentProfile(student_id="alice", sample_count=1))
+    s_zip = tmp_path / "student_bundle.zip"
+    store.export_student_bundle(
+        "alice",
+        s_zip,
+        problems_snapshot=[core, var],
+        unit_id="custom_intake",
+    )
+
+    t_zip = tmp_path / "teaching_bundle.zip"
+    result_zip = run_colab_pipeline_dry_run(
+        student_bundle_zip=s_zip,
+        bank_path=None,
+        out_teaching_zip=t_zip,
+        llm=OfflineMockLLMClient(),
+        max_problems=4,
+        teaching_item_builder=build_teaching_item,
+    )
+    assert result_zip.exists()
+
+    items = store.import_teaching_bundle("alice", t_zip)
+    assert len(items) == 1
+    assert items[0].problem_id == "custom_nt_core"
+    assert items[0].variant_problem_id == "custom_nt_var"
+    assert items[0].domain == "Number Theory"
+    assert items[0].unit_id == "custom_intake"
+    assert items[0].if_then_patch.patch_id != "patch_lct_pivot"
+
+    nb_src = "\n".join(
+        "".join(cell.get("source", []))
+        for cell in json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))["cells"]
+    )
+    assert "load_problems_snapshot_from_bundle" in nb_src

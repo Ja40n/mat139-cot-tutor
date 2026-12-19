@@ -10,6 +10,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK_PATH = ROOT / "colab" / "train_and_generate.ipynb"
+REQUIRED_SYMBOLS_AND_GUARDS = (
+    "load_problems_snapshot_from_bundle",
+    "prepare_model_for_kbit_training",
+    "use_cache = False",
+    "processing_class=tokenizer",
+    "ref_adapter_name",
+    ".unload()",
+    "format_proof_prompt",
+    "if not all_pairs:",
+    "ocr_transcription",
+)
 
 
 def verify_notebook(notebook_path: Path = NOTEBOOK_PATH) -> list[str]:
@@ -22,6 +33,9 @@ def verify_notebook(notebook_path: Path = NOTEBOOK_PATH) -> list[str]:
     if nb.get("nbformat") != 4:
         errors.append(f"Unexpected nbformat: {nb.get('nbformat')}")
 
+    code_sources: list[str] = []
+    imported_names: set[str] = set()
+
     for idx, cell in enumerate(nb.get("cells", [])):
         if cell.get("cell_type") != "code":
             continue
@@ -32,6 +46,7 @@ def verify_notebook(notebook_path: Path = NOTEBOOK_PATH) -> list[str]:
             "" if line.lstrip().startswith(("!", "%")) else line.rstrip("\n")
             for line in raw_lines
         )
+        code_sources.append(cleaned)
         try:
             tree = ast.parse(cleaned, filename=f"cell_{idx}")
         except SyntaxError as exc:
@@ -47,10 +62,21 @@ def verify_notebook(notebook_path: Path = NOTEBOOK_PATH) -> list[str]:
                     errors.append(f"Cell {idx} failed importing module {node.module}: {exc}")
                     continue
                 for alias in node.names:
-                    if alias.name != "*" and not hasattr(mod, alias.name):
-                        errors.append(
-                            f"Cell {idx} imports missing symbol {alias.name} from {node.module}"
-                        )
+                    if alias.name != "*":
+                        imported_names.add(alias.name)
+                        if not hasattr(mod, alias.name):
+                            errors.append(
+                                f"Cell {idx} imports missing symbol {alias.name} from {node.module}"
+                            )
+
+    if "load_problems_snapshot_from_bundle" not in imported_names:
+        errors.append("Notebook must import load_problems_snapshot_from_bundle from mat139_tutor")
+
+    combined_code = "\n".join(code_sources)
+    for marker in REQUIRED_SYMBOLS_AND_GUARDS:
+        if marker not in combined_code:
+            errors.append(f"Notebook missing required symbol/guard: {marker}")
+
     return errors
 
 
