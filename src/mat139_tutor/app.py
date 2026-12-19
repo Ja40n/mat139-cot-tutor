@@ -989,7 +989,7 @@ def create_app(
         var_prob = registry.get_problem(item.variant_problem_id)
         effective_item = item
         if prob is not None and (
-            prob.reference_status in ("user_provided", "ai_verified_by_human")
+            prob.reference_status in ("user_provided", "ai_verified_by_human", "curated")
             or not item.formal_proof.strip()
         ):
             effective_item = item.model_copy(update={"formal_proof": prob.reference_proof})
@@ -999,7 +999,15 @@ def create_app(
             payload["formal_proof"] = effective_item.formal_proof
         payload["audit_status"] = audit_status
         payload["reference_status"] = prob.reference_status if prob is not None else item.reference_status
-        payload["critic_warnings"] = list(prob.critic_warnings) if prob is not None else []
+        merged_warnings: list[str] = []
+        for src in (prob, var_prob):
+            if src is None:
+                continue
+            for warning in src.critic_warnings:
+                if warning not in merged_warnings:
+                    merged_warnings.append(warning)
+        payload["critic_warnings"] = merged_warnings
+        payload["variant_critic_warnings"] = list(var_prob.critic_warnings) if var_prob else []
         payload["variant_reference_status"] = var_prob.reference_status if var_prob is not None else "curated"
         payload["domain"] = prob.domain if prob is not None else item.domain
         payload["unit_id"] = prob.unit_id if prob is not None else (item.unit_id or BUILTIN_SERIES_UNIT_ID)

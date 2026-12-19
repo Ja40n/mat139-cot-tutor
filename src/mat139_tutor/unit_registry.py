@@ -15,7 +15,7 @@ _ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 BUILTIN_SERIES_UNIT_ID = "mat139_series"
 CUSTOM_INTAKE_UNIT_ID = "custom_intake"
-RESERVED_UNIT_IDS = frozenset({BUILTIN_SERIES_UNIT_ID, CUSTOM_INTAKE_UNIT_ID})
+RESERVED_UNIT_IDS = frozenset({BUILTIN_SERIES_UNIT_ID, CUSTOM_INTAKE_UNIT_ID, "all"})
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = DEFAULT_ROOT / "data"
@@ -35,8 +35,21 @@ def _validate_id(value: str, label: str) -> None:
         )
 
 
+def _count_unescaped_dollars(text: str) -> int:
+    count = 0
+    backslashes = 0
+    for ch in text:
+        if ch == "\\":
+            backslashes += 1
+            continue
+        if ch == "$" and backslashes % 2 == 0:
+            count += 1
+        backslashes = 0
+    return count
+
+
 def _check_dollar_balance(text: str, field_name: str, problem_id: str) -> None:
-    if text.count("$") % 2 != 0:
+    if _count_unescaped_dollars(text) % 2 != 0:
         raise UnitValidationError(
             f"Unbalanced '$' math delimiter in {problem_id}.{field_name}"
         )
@@ -321,6 +334,10 @@ class UnitRegistry:
             raise UnitValidationError(
                 f"Variant paired_core_id {variant.paired_core_id!r} does not match core {core.problem_id!r}"
             )
+        _check_dollar_balance(core.latex_statement, "latex_statement", core.problem_id)
+        _check_dollar_balance(core.reference_proof, "reference_proof", core.problem_id)
+        _check_dollar_balance(variant.latex_statement, "latex_statement", variant.problem_id)
+        _check_dollar_balance(variant.reference_proof, "reference_proof", variant.problem_id)
 
         saved_core = core.model_copy(
             update={
@@ -368,10 +385,12 @@ class UnitRegistry:
 
         updates: dict = {"reference_status": reference_status}
         if reference_proof is not None:
+            if reference_proof:
+                _check_dollar_balance(reference_proof, "reference_proof", problem_id)
             updates["reference_proof"] = reference_proof
         if mandatory_checks is not None:
             updates["mandatory_checks"] = list(mandatory_checks)
-        if reference_status == "ai_verified_by_human":
+        if reference_status in ("ai_verified_by_human", "user_provided", "curated"):
             updates["critic_warnings"] = []
 
         try:

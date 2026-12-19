@@ -14,7 +14,7 @@ from mat139_tutor.schemas import (
     ThinkingDiffStep,
     TraceEvent,
 )
-from mat139_tutor.storage import BundleValidationError, StudentStorage
+from mat139_tutor.storage import MAX_ZIP_ENTRY_BYTES, BundleValidationError, StudentStorage
 
 
 def _make_sample_item(item_id: str = "item_1") -> TeachingItem:
@@ -134,3 +134,55 @@ def test_student_id_path_traversal_rejected(tmp_path: Path):
     store = StudentStorage(tmp_path)
     with pytest.raises(ValueError):
         store.list_traces("../escape")
+
+
+def test_safe_read_zip_member_uses_bounded_streaming_read(tmp_path: Path):
+    store = StudentStorage(tmp_path)
+    recorded_sizes: list[int] = []
+
+    class _FakeInfo:
+        file_size = 16
+
+    class _FakeStream:
+        def __init__(self, payload: bytes) -> None:
+            self._payload = payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb) -> None:
+            return None
+
+        def read(self, size: int = -1) -> bytes:
+            recorded_sizes.append(size)
+            if size < 0:
+                return self._payload
+            return self._payload[:size]
+
+    class _FakeZip:
+        def __init__(self, payload: bytes) -> None:
+            self._payload = payload
+
+        def getinfo(self, name: str):
+            return _FakeInfo()
+
+        def open(self, name: str, mode: str = "r"):
+            return _FakeStream(self._payload)
+
+        def read(self, name: str) -> bytes:
+            raise AssertionError("Unbounded zf.read() must not be called")
+
+    # Spoofed small header file_size but decompressed payload exceeds MAX_ZIP_ENTRY_BYTES
+    oversized_payload = b"a" * (MAX_ZIP_ENTRY_BYTES + 1024)
+    with pytest.raises(BundleValidationError, match="decompressed size exceeds limit"):
+        store._safe_read_zip_member(_FakeZip(oversized_payload), "teaching_items.json")
+    assert recorded_sizes == [MAX_ZIP_ENTRY_BYTES + 1]
+
+    # Real oversized member inside a ZIP file is also rejected
+    bomb_zip = tmp_path / "bomb_teaching.zip"
+    manifest = TeachingBundleManifest(student_id="alice", item_count=0)
+    with zipfile.ZipFile(bomb_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("manifest.json", manifest.model_dump_json())
+        zf.writestr("teaching_items.json", "a" * (MAX_ZIP_ENTRY_BYTES + 1))
+    with pytest.raises(BundleValidationError, match="exceeds size limit"):
+        store.import_teaching_bundle("alice", bomb_zip)

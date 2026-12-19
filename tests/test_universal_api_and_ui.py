@@ -352,6 +352,33 @@ def test_custom_problem_intake_full_closed_loop_with_soft_warning_and_live_verif
         == 404
     )
 
+    # Odd unescaped '$' is rejected (400); escaped '\$' passes cleanly (200)
+    assert (
+        client.patch(
+            f"/api/problems/{core_id}/verify-reference",
+            json={"reference_proof": "Unbalanced $n = 2k+1 here."},
+        ).status_code
+        == 400
+    )
+    esc_patch = client.patch(
+        f"/api/problems/{core_id}/verify-reference",
+        json={
+            "reference_proof": f"Price \\$5 note. {revised_core_proof}",
+            "reference_status": "ai_verified_by_human",
+        },
+    )
+    assert esc_patch.status_code == 200
+    assert (
+        client.patch(
+            f"/api/problems/{core_id}/verify-reference",
+            json={
+                "reference_proof": revised_core_proof,
+                "reference_status": "ai_verified_by_human",
+            },
+        ).status_code
+        == 200
+    )
+
     # 7. Live lookup WITHOUT regenerating student files: audit + Tab 3 control + variant submit see updates!
     audit_after = client.get("/api/students/alice/audit?unit_id=custom_intake").json()
     assert audit_after[0]["problem"]["reference_status"] == "ai_verified_by_human"
@@ -699,4 +726,109 @@ def test_frontend_universal_ui_contracts(tmp_path: Path):
     assert "draftPreview" in html
     assert "/api/analytics/metrics" in html
     assert "/byo/teaching-prompt" in html
+
+
+def test_teaching_view_curated_live_refresh_and_variant_critic_warnings(tmp_path: Path):
+    custom_dir = tmp_path / "custom_problems"
+    custom_dir.mkdir(parents=True)
+    custom_problems = [
+        {
+            "problem_id": "warn_core_01",
+            "title": "Warn Core",
+            "role": "core",
+            "paired_core_id": None,
+            "latex_statement": "Prove $n^2$ even implies $n$ even.",
+            "answer_type": "proof",
+            "valid_strategies": ["contrapositive"],
+            "reference_proof": "Stale draft proof.",
+            "unit_id": "custom_intake",
+            "domain": "Number Theory",
+            "source": "custom_intake",
+            "reference_status": "ai_generated_unverified",
+            "critic_warnings": ["Shared warning", "Core warning"],
+        },
+        {
+            "problem_id": "warn_var_01",
+            "title": "Warn Variant",
+            "role": "variant",
+            "paired_core_id": "warn_core_01",
+            "latex_statement": "Prove $n^2$ divisible by 3 implies $n$ divisible by 3.",
+            "answer_type": "proof",
+            "valid_strategies": ["contrapositive"],
+            "reference_proof": "Variant draft proof.",
+            "unit_id": "custom_intake",
+            "domain": "Number Theory",
+            "source": "custom_intake",
+            "reference_status": "ai_generated_unverified",
+            "critic_warnings": ["Shared warning", "Variant warning"],
+        },
+    ]
+    (custom_dir / "custom_bank.json").write_text(
+        json.dumps(custom_problems, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    client.post(
+        "/api/students/dana/traces",
+        json={"trace_id": "t_warn", "problem_id": "warn_core_01", "draft_text": "draft"},
+    )
+    gen = client.post("/api/students/dana/dry-run-generate?unit_id=custom_intake&max_problems=1")
+    assert gen.status_code == 200
+    item_id = client.get("/api/students/dana/teaching-items?unit_id=custom_intake").json()[0]["item_id"]
+
+    # Before verifying either: merged deduplicated warnings preserve order (core then variant)
+    before_tv = client.get(f"/api/students/dana/teaching/{item_id}?mode=treatment")
+    assert before_tv.status_code == 200
+    assert before_tv.json()["critic_warnings"] == [
+        "Shared warning",
+        "Core warning",
+        "Variant warning",
+    ]
+    assert before_tv.json()["variant_critic_warnings"] == [
+        "Shared warning",
+        "Variant warning",
+    ]
+
+    # Verify core as 'curated' with updated proof; variant stays unverified with warnings
+    curated_proof = "Curated live proof: assume $n = 2k+1$, then $n^2 = 2(2k^2+2k)+1$."
+    patch_core = client.patch(
+        "/api/problems/warn_core_01/verify-reference",
+        json={
+            "reference_proof": curated_proof,
+            "reference_status": "curated",
+        },
+    )
+    assert patch_core.status_code == 200
+    assert patch_core.json()["reference_status"] == "curated"
+    assert patch_core.json()["critic_warnings"] == []
+
+    # Tab 3 control view sees live curated formal_proof AND still exposes variant warnings
+    ctrl_tv = client.get(f"/api/students/dana/teaching/{item_id}?mode=control")
+    assert ctrl_tv.status_code == 200
+    ctrl_payload = ctrl_tv.json()
+    assert ctrl_payload["reference_status"] == "curated"
+    assert ctrl_payload["reference_proof"] == curated_proof
+    assert ctrl_payload["formal_proof"] == curated_proof
+    assert ctrl_payload["critic_warnings"] == ["Shared warning", "Variant warning"]
+    assert ctrl_payload["variant_critic_warnings"] == ["Shared warning", "Variant warning"]
+
+    # Tab 3 treatment view also retains variant warnings
+    treat_tv = client.get(f"/api/students/dana/teaching/{item_id}?mode=treatment")
+    assert treat_tv.status_code == 200
+    assert treat_tv.json()["critic_warnings"] == ["Shared warning", "Variant warning"]
+    assert treat_tv.json()["variant_critic_warnings"] == ["Shared warning", "Variant warning"]
+
+    # Marking variant as 'user_provided' clears variant warnings as well
+    patch_var = client.patch(
+        "/api/problems/warn_var_01/verify-reference",
+        json={"reference_status": "user_provided"},
+    )
+    assert patch_var.status_code == 200
+    assert patch_var.json()["critic_warnings"] == []
+    final_tv = client.get(f"/api/students/dana/teaching/{item_id}?mode=treatment").json()
+    assert final_tv["critic_warnings"] == []
+    assert final_tv["variant_critic_warnings"] == []
 

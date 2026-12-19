@@ -434,7 +434,7 @@ def test_unit_registry_custom_pair_verify_and_security_validation(tmp_path: Path
         )
 
     # Security validations on import_unit_pack_json
-    for bad_unit_id in ("../escape", "bad/unit", "mat139_series", "custom_intake", "bad unit!"):
+    for bad_unit_id in ("../escape", "bad/unit", "mat139_series", "custom_intake", "all", "bad unit!"):
         with pytest.raises(UnitValidationError):
             reg.import_unit_pack_json(_make_group_pack(unit_id=bad_unit_id))
 
@@ -446,11 +446,89 @@ def test_unit_registry_custom_pair_verify_and_security_validation(tmp_path: Path
     with pytest.raises(UnitValidationError):
         reg.import_unit_pack_json(_make_group_pack(core_id="ser_core_01", variant_id="grp_var_99"))
 
-    # Odd $ balance in latex_statement or reference_proof
+    # Odd unescaped $ balance in latex_statement or reference_proof
     with pytest.raises(UnitValidationError):
         reg.import_unit_pack_json(_make_group_pack(latex_statement="Unbalanced $G here."))
     with pytest.raises(UnitValidationError):
         reg.import_unit_pack_json(_make_group_pack(reference_proof="Unbalanced $e = ee' here."))
+    # Escaped \$ does not trigger false positive; double-backslash before stray $ still rejects
+    with pytest.raises(UnitValidationError):
+        reg.import_unit_pack_json(_make_group_pack(reference_proof="Broken \\\\$e = ee' here."))
+    escaped_meta = reg.import_unit_pack_json(
+        _make_group_pack(
+            unit_id="escaped_dollar_unit",
+            core_id="esc_core_01",
+            variant_id="esc_var_01",
+            latex_statement="Ticket costs \\$5 and $e \\in G$ is unique.",
+            reference_proof="Budget \\$10 suffices; $e = ee' = e'$.",
+        )
+    )
+    assert escaped_meta.unit_id == "escaped_dollar_unit"
+
+    # verify_or_update_reference rejects odd unescaped $, accepts escaped \$, clears warnings on curated/user_provided
+    with pytest.raises(UnitValidationError):
+        reg.verify_or_update_reference("cust_core_01", reference_proof="Broken $x = 1 proof.")
+    with pytest.raises(UnitValidationError):
+        reg.verify_or_update_reference("cust_core_01", reference_proof="Broken \\\\$x = 1 proof.")
+    esc_verified = reg.verify_or_update_reference(
+        "cust_core_01",
+        reference_proof="Fee is \\$5; base $n=1$: $1 = 1$.",
+        reference_status="ai_verified_by_human",
+    )
+    assert esc_verified.reference_proof == "Fee is \\$5; base $n=1$: $1 = 1$."
+
+    # add_custom_problem_pair rejects odd unescaped $ on core/variant statement and reference_proof
+    bad_core_stmt = core.model_copy(
+        update={"problem_id": "bad_c1", "latex_statement": "Broken $x statement."}
+    )
+    ok_var_1 = variant.model_copy(update={"problem_id": "bad_v1", "paired_core_id": "bad_c1"})
+    with pytest.raises(UnitValidationError):
+        reg.add_custom_problem_pair(bad_core_stmt, ok_var_1)
+
+    bad_core_ref = core.model_copy(
+        update={"problem_id": "bad_c2", "reference_proof": "Broken $y proof."}
+    )
+    ok_var_2 = variant.model_copy(update={"problem_id": "bad_v2", "paired_core_id": "bad_c2"})
+    with pytest.raises(UnitValidationError):
+        reg.add_custom_problem_pair(bad_core_ref, ok_var_2)
+
+    ok_core_3 = core.model_copy(update={"problem_id": "bad_c3"})
+    bad_var_stmt = variant.model_copy(
+        update={"problem_id": "bad_v3", "paired_core_id": "bad_c3", "latex_statement": "Broken $z var."}
+    )
+    with pytest.raises(UnitValidationError):
+        reg.add_custom_problem_pair(ok_core_3, bad_var_stmt)
+
+    ok_core_4 = core.model_copy(update={"problem_id": "bad_c4"})
+    bad_var_ref = variant.model_copy(
+        update={"problem_id": "bad_v4", "paired_core_id": "bad_c4", "reference_proof": "Broken $w ref."}
+    )
+    with pytest.raises(UnitValidationError):
+        reg.add_custom_problem_pair(ok_core_4, bad_var_ref)
+
+    esc_core, esc_var = reg.add_custom_problem_pair(
+        core.model_copy(
+            update={
+                "problem_id": "esc_cust_c",
+                "latex_statement": "Cost \\$3 for $n \\ge 1$.",
+                "reference_proof": "Check \\$3 and $n = 1$.",
+                "critic_warnings": ["stale warning"],
+            }
+        ),
+        variant.model_copy(
+            update={
+                "problem_id": "esc_cust_v",
+                "paired_core_id": "esc_cust_c",
+                "latex_statement": "Cost \\$4 for $n \\ge 1$.",
+                "reference_proof": "Check \\$4 and $n = 1$.",
+                "critic_warnings": ["variant warning"],
+            }
+        ),
+    )
+    assert esc_core.problem_id == "esc_cust_c"
+    assert esc_var.problem_id == "esc_cust_v"
+    assert reg.verify_or_update_reference("esc_cust_c", reference_status="user_provided").critic_warnings == []
+    assert reg.verify_or_update_reference("esc_cust_v", reference_status="curated").critic_warnings == []
 
     # Valid JSON import + export roundtrip
     meta = reg.import_unit_pack_json(_make_group_pack())

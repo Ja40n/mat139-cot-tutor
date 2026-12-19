@@ -160,7 +160,8 @@ class StudentStorage:
         info = zf.getinfo(name)
         if info.file_size > MAX_ZIP_ENTRY_BYTES:
             raise BundleValidationError(f"ZIP entry {name!r} exceeds size limit ({MAX_ZIP_ENTRY_BYTES} bytes)")
-        data = zf.read(name)
+        with zf.open(name, "r") as fp:
+            data = fp.read(MAX_ZIP_ENTRY_BYTES + 1)
         if len(data) > MAX_ZIP_ENTRY_BYTES:
             raise BundleValidationError(f"ZIP entry {name!r} decompressed size exceeds limit")
         return data
