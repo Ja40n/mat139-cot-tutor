@@ -22,7 +22,7 @@ from mat139_tutor.schemas import (
     UnitPackMeta,
 )
 from mat139_tutor.storage import MAX_ZIP_ENTRY_BYTES, StudentStorage
-from mat139_tutor.unit_registry import UnitRegistry, UnitValidationError
+from mat139_tutor.unit_registry import DEFAULT_DATA_DIR, UnitRegistry, UnitValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK_PATH = ROOT / "data" / "mat139_series_bank.json"
@@ -562,4 +562,118 @@ def test_unit_registry_rejects_problem_id_collisions_on_disk_load(tmp_path: Path
             default_primer_path=PRIMER_PATH,
             builtin_units_dir=tmp_path / "no_builtin_units",
         )
+
+
+def _assert_balanced_latex(text: str, label: str) -> None:
+    assert isinstance(text, str) and text.strip(), f"{label} must be a non-empty string"
+    assert text.count("$") % 2 == 0, f"Unbalanced '$' count in {label}"
+    parts = text.split("$")
+    for seg_idx, segment in enumerate(parts[1::2]):
+        depth = 0
+        for ch in segment:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                assert depth >= 0, f"Unexpected '}}' in math segment {seg_idx} of {label}: {segment!r}"
+        assert depth == 0, f"Unbalanced '{{}}' in math segment {seg_idx} of {label}: {segment!r}"
+
+
+def _iter_latex_fields(node: object, path: str = "primer"):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            sub_path = f"{path}.{key}"
+            if key.endswith("_latex") and isinstance(value, str):
+                yield sub_path, value
+            else:
+                yield from _iter_latex_fields(value, sub_path)
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            yield from _iter_latex_fields(item, f"{path}[{idx}]")
+
+
+def test_universal_showcase_unit_pack_integrity_and_balanced_latex():
+    reg = UnitRegistry(DEFAULT_DATA_DIR)
+    units = reg.list_units()
+    unit_ids = {u["unit_id"] for u in units}
+    assert {"mat139_series", "universal_showcase", "custom_intake"}.issubset(unit_ids)
+
+    meta = reg.get_unit_meta("universal_showcase")
+    assert meta is not None
+    assert meta.is_builtin is True
+    assert meta.domain == "Universal Mathematical Proofs"
+    assert 4 <= len(meta.default_checks) <= 5
+
+    problems = reg.list_problems("universal_showcase")
+    assert len(problems) == 16
+    cores = [p for p in problems if p.role == "core"]
+    variants = [p for p in problems if p.role == "variant"]
+    assert len(cores) == 8
+    assert len(variants) == 8
+
+    expected_core_ids = {f"uni_core_{i:02d}" for i in range(1, 9)}
+    expected_var_ids = {f"uni_var_{i:02d}" for i in range(1, 9)}
+    assert {p.problem_id for p in cores} == expected_core_ids
+    assert {p.problem_id for p in variants} == expected_var_ids
+    assert {p.paired_core_id for p in variants} == expected_core_ids
+    assert all(p.paired_core_id is None for p in cores)
+
+    series_ids = {p.problem_id for p in reg.list_problems("mat139_series")}
+    assert series_ids.isdisjoint({p.problem_id for p in problems})
+
+    domains = {p.domain for p in problems}
+    assert len(domains) >= 4
+
+    for prob in problems:
+        assert prob.unit_id == "universal_showcase"
+        assert prob.source == "builtin"
+        assert prob.reference_status == "curated"
+        assert prob.answer_type == "proof"
+        assert len(prob.assumptions) >= 1, f"{prob.problem_id} missing assumptions"
+        assert prob.goal.strip() != "", f"{prob.problem_id} missing goal"
+        assert len(prob.proof_methods) >= 1, f"{prob.problem_id} missing proof_methods"
+        assert len(prob.valid_strategies) >= 1, f"{prob.problem_id} missing valid_strategies"
+        assert len(prob.mandatory_checks) >= 2, f"{prob.problem_id} needs >= 2 mandatory_checks"
+        assert len(prob.common_misconceptions) >= 2, f"{prob.problem_id} needs >= 2 common_misconceptions"
+        assert prob.patch_family.strip() != "", f"{prob.problem_id} missing patch_family"
+        assert len(prob.prerequisite_cards) >= 1, f"{prob.problem_id} missing prerequisite_cards"
+        assert prob.skill_category in META_SKILL_CATEGORIES, f"{prob.problem_id} invalid skill_category"
+
+        _assert_balanced_latex(prob.latex_statement, f"{prob.problem_id}.latex_statement")
+        _assert_balanced_latex(prob.reference_proof, f"{prob.problem_id}.reference_proof")
+        for card in prob.prerequisite_cards:
+            _assert_balanced_latex(
+                card.statement_latex,
+                f"{prob.problem_id}.prerequisite_cards[{card.card_id}].statement_latex",
+            )
+
+    primer = reg.get_primer("universal_showcase")
+    assert primer.get("title", "").strip() != ""
+    assert primer.get("subtitle", "").strip() != ""
+    assert len(primer["definitions"]) >= 4
+    assert len(primer["benchmarks"]) >= 2
+    assert len(primer["tool_cards"]) >= 6
+    assert len(primer["readiness_quiz"]) == 4
+
+    for item in primer["definitions"]:
+        for key in ("id", "title", "intuition", "formal_latex", "example_latex"):
+            assert isinstance(item.get(key), str) and item[key].strip() != ""
+    for item in primer["benchmarks"]:
+        for key in ("id", "title", "statement_latex", "rule_of_thumb"):
+            assert isinstance(item.get(key), str) and item[key].strip() != ""
+    for card in primer["tool_cards"]:
+        for key in ("card_id", "name", "when_to_use", "formula_latex", "common_trap"):
+            assert isinstance(card.get(key), str) and card[key].strip() != ""
+        assert isinstance(card.get("mandatory_hypotheses"), list) and len(card["mandatory_hypotheses"]) >= 1
+    for q in primer["readiness_quiz"]:
+        for key in ("question_id", "prompt_latex", "blindspot_tag", "explanation"):
+            assert isinstance(q.get(key), str) and q[key].strip() != ""
+        assert isinstance(q.get("options"), list) and len(q["options"]) >= 2
+        assert isinstance(q.get("correct_index"), int) and 0 <= q["correct_index"] < len(q["options"])
+
+    latex_fields = list(_iter_latex_fields(primer))
+    assert len(latex_fields) >= 10
+    for field_path, value in latex_fields:
+        _assert_balanced_latex(value, field_path)
+
 

@@ -1,0 +1,166 @@
+{
+  "title": "通用数学证明零基础起跑线：跨分支逻辑与工具箱",
+  "subtitle": "5 分钟掌握微积分、离散数学、线性代数、数论与实分析共通的 4 个底层概念、2 把检验标尺和 6 张技法卡",
+  "definitions": [
+    {
+      "id": "forall_exists_order",
+      "title": "1. 全称量词与存在量词的顺序（Quantifier Order）",
+      "intuition": "在数学证明里，谁写在前面，谁就先出场；后面的变量可以根据前面的变量来挑，但绝不能反过来偷看后面才出场的变量。",
+      "formal_latex": "对比 $\\forall \\varepsilon > 0\\; \\exists \\delta > 0\\; P(\\varepsilon, \\delta)$（允许 $\\delta = \\delta(\\varepsilon)$ 随 $\\varepsilon$ 变化）与 $\\exists \\delta > 0\\; \\forall \\varepsilon > 0\\; P(\\varepsilon, \\delta)$（同一个 $\\delta$ 必须同时应付所有 $\\varepsilon$）。",
+      "example_latex": "证明 $\\lim_{x \\to 2}(3x-1)=5$ 时，顺序是“任取 $\\varepsilon > 0$，再取 $\\delta = \\frac{\\varepsilon}{3} > 0$，最后对任意满足 $0 < |x-2| < \\delta$ 的 $x$ 验证 $|(3x-1)-5| < \\varepsilon$”；此处 $\\delta$ 不能依赖 $x$。"
+    },
+    {
+      "id": "contrapositive_contradiction",
+      "title": "2. 逆否命题与反证法（Contrapositive & Contradiction）",
+      "intuition": "正面不好走时可以绕背：逆否命题是把“若 $P$ 则 $Q$”改成“若非 $Q$ 则非 $P$”；反证法则是先假设结论错，一路推到自相矛盾（比如推出 $2$ 同时整除互素的两数）。",
+      "formal_latex": "逆否等价：$(P \\Rightarrow Q) \\iff (\\neg Q \\Rightarrow \\neg P)$。反证法结构：要证 $R$，假设 $\\neg R$ 成立，并严格推出形如 $S \\land \\neg S$ 的矛盾，从而断定 $R$ 必真。",
+      "example_latex": "证“若 $m^2$ 为偶数则 $m$ 为偶数”常用逆否命题：假设 $m = 2t+1$ 为奇数，推出 $m^2 = 2(2t^2+2t)+1$ 为奇数；证 $\\sqrt{2}$ 无理则常假设 $\\sqrt{2} = \\frac{a}{b}$ 且 $\\gcd(a,b)=1$，推出 $2 \\mid a$ 且 $2 \\mid b$。"
+    },
+    {
+      "id": "induction_structure",
+      "title": "3. 数学归纳法的双齿轮结构（Mathematical Induction）",
+      "intuition": "就像推倒无穷多块多米诺骨牌：基础情形确保第一块确实被推倒，归纳步确保任意一块倒下都能撞倒下一块，两步缺一不可。",
+      "formal_latex": "设 $P(n)$ 是关于整数 $n \\ge n_0$ 的命题。若 (1) 基础情形 $P(n_0)$ 成立；且 (2) 对任意整数 $k \\ge n_0$，由归纳假设 $P(k)$ 能推出 $P(k+1)$，则 $\\forall n \\ge n_0,\\; P(n)$ 成立。",
+      "example_latex": "证明 $2^n < n!$ 对所有整数 $n \\ge 4$ 成立时，基础情形必须是 $n_0 = 4$（$16 < 24$），而不能从 $n = 1, 2, 3$ 启动，因为不等式在前三项并不成立。"
+    },
+    {
+      "id": "definition_unfolding",
+      "title": "4. 定义展开法（Definition Unfolding）",
+      "intuition": "遇到“子空间”“线性无关”“整除”“上确界”等抽象词不知道怎么下手时，第一步永远是把名词替换成它背后的精确等式或不等式。",
+      "formal_latex": "例如整除：$a \\mid b \\iff \\exists k \\in \\mathbb{Z},\\; b = ak$；线性无关：$c_1 v_1 + \\dots + c_m v_m = 0 \\implies c_1 = \\dots = c_m = 0$；子空间需验 $0 \\in W$、加法封闭、数乘封闭。",
+      "example_latex": "证明 $\\ker(T)$ 是子空间时，展开定义 $u, v \\in \\ker(T) \\iff T(u) = 0_W,\\; T(v) = 0_W$，再利用线性性立刻得到 $T(u+v) = 0_W$ 与 $T(cu) = 0_W$。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "counterexample_vs_proof",
+      "title": "标尺 A：全称命题的真伪门槛（反例 vs 严格证明）",
+      "statement_latex": "否定 $\\forall x \\in D,\\; P(x)$ 只需给出 $1$ 个反例 $x_0 \\in D$ 使 $\\neg P(x_0)$；肯定 $\\forall x \\in D,\\; P(x)$ 则必须对任意未指定的 $x \\in D$ 完成覆盖全部情况的推导。",
+      "rule_of_thumb": "举反例只需 1 个，证成立需覆盖全部；代入两三个数字验证只能建立直觉，绝不能替代证明。"
+    },
+    {
+      "id": "existence_vs_uniqueness",
+      "title": "标尺 B：存在唯一性命题的双向拆分（Existence & Uniqueness）",
+      "statement_latex": "命题 $\\exists! x \\in D,\\; P(x)$ 等价于两项独立断言：(1) 存在性 $\\exists x \\in D,\\; P(x)$；(2) 唯一性 $\\forall x_1, x_2 \\in D,\\; (P(x_1) \\land P(x_2) \\Rightarrow x_1 = x_2)$。",
+      "rule_of_thumb": "存在性要给出构造或调用存在定理（如 IVT、良序原理）；唯一性要假设两解 $x_1, x_2$ 证明 $x_1 = x_2$（或用反证法配合严格单调/罗尔定理导出矛盾）。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "direct_proof",
+      "name": "直接证明法 (Direct Proof)",
+      "when_to_use": "前提条件与结论之间能够通过定义展开、代数变形或定理串联直接接通（如子空间检验、线性无关传递、整除组合）。",
+      "formula_latex": "要证 $P \\Rightarrow Q$：任取满足 $P$ 的一般对象，展开定义并经等价/蕴含推导链 $P \\implies P_1 \\implies \\dots \\implies Q$。",
+      "mandatory_hypotheses": [
+        "假设的对象必须是任意一般元素，不能赋予额外特殊取值",
+        "每一步变形或引用定理（如 $2 \\neq 0$ 可除、矩阵对称 $A^T = A$）都须显式注明依据"
+      ],
+      "common_trap": "把待证结论 $Q$ 当作已知条件反向推回 $P$（循环论证），或忽略标量所在数域（例如在 $\\mathbb{F}_2$ 上除以 $2$）。"
+    },
+    {
+      "card_id": "contrapositive",
+      "name": "逆否命题法 (Proof by Contrapositive)",
+      "when_to_use": "结论 $Q$ 比前提 $P$ 更简单，或其否定 $\\neg Q$ 更容易写出具体代数形式（如奇偶性、非整除性蕴含）。",
+      "formula_latex": "改证等价命题 $\\neg Q \\Rightarrow \\neg P$：假设 $Q$ 不成立，直接推出 $P$ 也不成立。",
+      "mandatory_hypotheses": [
+        "必须准确写出 $\\neg Q$ 与 $\\neg P$（注意全称量词与存在量词的互换）",
+        "若 $\\neg Q$ 分成多个余数情形（如 $m = 3q+1$ 或 $3q+2$），需完整穷举不漏项"
+      ],
+      "common_trap": "误把逆命题 $Q \\Rightarrow P$ 或否命题 $\\neg P \\Rightarrow \\neg Q$ 当成与原命题等价！"
+    },
+    {
+      "card_id": "contradiction",
+      "name": "反证法 (Proof by Contradiction)",
+      "when_to_use": "证明“不存在”“无理数”“无穷多”等否定或无限性结论，正面缺乏抓手时。",
+      "formula_latex": "要证 $R$：假设 $\\neg R$ 成立，结合已有公理与引理推导出矛盾（如 $\\gcd(a,b)=1$ 且 $2 \\mid a, 2 \\mid b$，或 $p_j \\mid 1$ 且 $p_j \\ge 2$）。",
+      "mandatory_hypotheses": [
+        "写明反设的完整前提（如设 $\\sqrt{2} = \\frac{a}{b}$ 时必须声明 $a, b \\in \\mathbb{Z},\\; b \\neq 0$ 且 $\\gcd(a,b)=1$）",
+        "矛盾点必须与反设或公认事实严格冲突，并在结尾显式宣告矛盾"
+      ],
+      "common_trap": "设分数却忘了约分到最简 $\\gcd(a,b)=1$，或在欧几里得素数证明里误称 $p_1 \\cdots p_k + 1$ 本身必然是素数。"
+    },
+    {
+      "card_id": "mathematical_induction",
+      "name": "数学归纳法 (Mathematical Induction)",
+      "when_to_use": "要证明命题 $P(n)$ 对从某个起点 $n_0$ 开始的所有整数 $n \\ge n_0$ 都成立（整除、求和、递推、不等式）。",
+      "formula_latex": "基础情形：直接验证 $P(n_0)$ 为真；归纳步：假设对某个 $k \\ge n_0$ 有 $P(k)$ 为真，据此推出 $P(k+1)$ 为真。",
+      "mandatory_hypotheses": [
+        "显式验证起点 $n_0$（注意有时 $n_0$ 不是 $1$，如 $2^n < n!$ 的起点是 $n_0 = 4$）",
+        "在归纳步中明确指出哪一步使用了归纳假设 $P(k)$ 以及 $k \\ge n_0$ 的界"
+      ],
+      "common_trap": "循环地把“对所有 $k$ 成立”当作归纳假设，或放缩不等式时未确认乘数正负与 $k$ 的取值范围。"
+    },
+    {
+      "card_id": "epsilon_delta",
+      "name": "$\\varepsilon$-$\\delta$ 构造法 ($\\varepsilon$-$\\delta$ Argument)",
+      "when_to_use": "证明极限、连续性、一致连续性或上确界的精确定义，需要把误差严格压在任意给定的正阈值之内。",
+      "formula_latex": "极限：$\\forall \\varepsilon > 0,\\; \\exists \\delta > 0,\\; \\forall x,\\; (0 < |x-a| < \\delta \\implies |f(x)-L| < \\varepsilon)$；一致连续：$\\delta$ 不可依赖 $x, y$。",
+      "mandatory_hypotheses": [
+        "必须证明构造出的 $\\delta > 0$ 且无除零风险（如 Lipschitz 情形优先取 $\\delta = \\frac{\\varepsilon}{L+1}$ 以兼容 $L=0$）",
+        "若用 $\\delta = \\min\\{1, c\\varepsilon\\}$ 限制辅助因子 $|x+3|$，必须先由 $|x-a|<1$ 导出其上界"
+      ],
+      "common_trap": "把草稿里的逆向凑数直接当成证明，或让 $\\delta$ 偷偷依赖点 $x$，导致把一致连续误证为逐点连续。"
+    },
+    {
+      "card_id": "existence_uniqueness",
+      "name": "存在与唯一性拆分法 (Existence & Uniqueness)",
+      "when_to_use": "题目含“有且仅有”“唯一实根”“唯一逆元”等 $\\exists!$ 结构。",
+      "formula_latex": "拆分为两段独立论证：(I) 存在性（构造具体对象，或用 IVT / 良序原理证明存在）；(II) 唯一性（设两解 $a < b$，用罗尔定理或代数消去得出矛盾或 $a=b$）。",
+      "mandatory_hypotheses": [
+        "使用介值定理 (IVT) 前必须显式说明函数在闭区间 $[u, v]$ 上连续且端点异号",
+        "使用罗尔定理 (Rolle's Theorem) 前必须显式说明在 $[a, b]$ 上连续、在 $(a, b)$ 上可微且 $f(a)=f(b)$"
+      ],
+      "common_trap": "只证明导数 $f'(x) > 0$（只说明“至多一个根”）却忘了证明“至少存在一个根”！"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_quantifier_order",
+      "prompt_latex": "关于全称与存在量词的顺序，对比命题 A：$\\forall \\varepsilon > 0\\; \\exists \\delta > 0\\; P(\\varepsilon, \\delta)$ 与命题 B：$\\exists \\delta > 0\\; \\forall \\varepsilon > 0\\; P(\\varepsilon, \\delta)$，以下说法正确的是？",
+      "options": [
+        "命题 A 中 $\\delta$ 可以根据给定的 $\\varepsilon$ 选取；命题 B 要求同一个 $\\delta$ 对所有 $\\varepsilon > 0$ 同时成立",
+        "命题 A 与命题 B 逻辑完全等价，量词可以随意调换顺序",
+        "命题 B 中 $\\delta$ 可以根据 $\\varepsilon$ 选取，而命题 A 中不能"
+      ],
+      "correct_index": 0,
+      "blindspot_tag": "quantifier_order_swap",
+      "explanation": "在量词序列中，写在后面的存在变量可以依赖前面的全称变量；调换 $\\forall$ 与 $\\exists$ 通常会彻底改变命题强弱。"
+    },
+    {
+      "question_id": "q_contrapositive",
+      "prompt_latex": "若想间接证明蕴含命题“若 $m^2$ 是偶数，则 $m$ 是偶数”（记作 $P \\Rightarrow Q$），哪一个命题与原命题逻辑完全等价？",
+      "options": [
+        "若 $m$ 是偶数，则 $m^2$ 是偶数（$Q \\Rightarrow P$）",
+        "若 $m^2$ 是奇数，则 $m$ 是奇数（$\\neg P \\Rightarrow \\neg Q$）",
+        "若 $m$ 是奇数，则 $m^2$ 是奇数（$\\neg Q \\Rightarrow \\neg P$）"
+      ],
+      "correct_index": 2,
+      "blindspot_tag": "converse_vs_contrapositive",
+      "explanation": "原命题 $P \\Rightarrow Q$ 只与它的逆否命题 $\\neg Q \\Rightarrow \\neg P$ 等价；逆命题和否命题一般都不等价。"
+    },
+    {
+      "question_id": "q_induction_base",
+      "prompt_latex": "某同学在证明“$\\forall n \\ge 4,\\; 2^n < n!$”时只写了归纳步“若 $2^k < k!$ 则 $2^{k+1} < (k+1)!$”，省略了基础情形 $n=4$。他的证明存在什么问题？",
+      "options": [
+        "没有问题，只要归纳步正确，命题就一定对所有整数成立",
+        "严重缺失基础情形：仅凭归纳步无法启动多米诺骨牌（例如假命题 $n = n + 1$ 也能写出合法归纳步）",
+        "只需要补验 $n = 0$ 即可，无需检查 $n = 4$"
+      ],
+      "correct_index": 1,
+      "blindspot_tag": "missing_induction_base_case",
+      "explanation": "数学归纳法必须同时具备基础情形与归纳步；缺少基础情形时，即使能由 $P(k)$ 推出 $P(k+1)$，也可能不存在任何使 $P(n)$ 为真的起点。"
+    },
+    {
+      "question_id": "q_existence_uniqueness",
+      "prompt_latex": "要严格证明方程 $x^3 + 3x - 2 = 0$ “有且仅有一个实根”，以下哪组步骤是完整且无漏洞的？",
+      "options": [
+        "只计算导数 $f'(x) = 3x^2 + 3 > 0$ 即可得出有且仅有一个实根",
+        "先验连续性并用 IVT 证明至少存在一个根（如 $f(0) < 0 < f(1)$），再结合罗尔定理与 $f'(x) > 0$ 证明至多一个根",
+        "只找到 $f(0) = -2 < 0$ 与 $f(1) = 2 > 0$ 并调用 IVT 即可"
+      ],
+      "correct_index": 1,
+      "blindspot_tag": "incomplete_existence_or_uniqueness",
+      "explanation": "“有且仅有”必须同时证明存在性（至少一个，例如 IVT）和唯一性（至多一个，例如罗尔定理 + $f'(x) > 0$）；单靠其中一半均不完整。"
+    }
+  ]
+}
