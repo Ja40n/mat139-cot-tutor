@@ -9,6 +9,7 @@ from mat139_tutor.schemas import META_SKILL_CATEGORIES, PrerequisiteCard, ProofP
 
 _VALID_CARD_KINDS = {"definition", "theorem", "technique", "benchmark"}
 _ALPHA_OR_CJK_RE = re.compile(r"[A-Za-z\u4e00-\u9fff]")
+_STRAY_AFTER_DOLLAR = set(" \t\r\n.,;:!?)]}。，；：！？、")
 
 
 class InvalidProblemInputError(ValueError):
@@ -16,7 +17,7 @@ class InvalidProblemInputError(ValueError):
 
 
 def sanitize_balanced_latex(text: str) -> str:
-    """Ensure unescaped '$' count is even by removing a trailing dangling '$' if unpaired."""
+    """Ensure unescaped '$' count is even by removing a stray or trailing dangling '$'."""
     if not text:
         return ""
     value = str(text)
@@ -31,6 +32,12 @@ def sanitize_balanced_latex(text: str) -> str:
         backslashes = 0
     if len(unescaped_positions) % 2 == 1:
         drop_idx = unescaped_positions[-1]
+        for pair_start in range(0, len(unescaped_positions), 2):
+            pos = unescaped_positions[pair_start]
+            next_ch = value[pos + 1] if pos + 1 < len(value) else ""
+            if not next_ch or next_ch in _STRAY_AFTER_DOLLAR:
+                drop_idx = pos
+                break
         return value[:drop_idx] + value[drop_idx + 1 :]
     return value
 
@@ -295,7 +302,7 @@ def ocr_problem_statement(image_data_url: str, llm: LLMClient) -> dict:
     return {
         "latex_statement": _coerce_latex_str(raw.get("latex_statement")),
         "extracted_reference_proof": _coerce_latex_str(raw.get("extracted_reference_proof")),
-        "domain_hint": _coerce_clean_str(raw.get("domain_hint")),
+        "domain_hint": _coerce_latex_str(raw.get("domain_hint")),
     }
 
 

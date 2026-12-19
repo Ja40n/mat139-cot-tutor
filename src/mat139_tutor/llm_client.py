@@ -906,9 +906,10 @@ class OfflineMockLLMClient:
             ok = any(k in student_fill for k in keywords) or _cloze_matches_expected_concept(
                 raw_fill, expected_concept
             )
+            fail_label = "关键策略与前提" if non_series is not None else "关键判别法与前提"
             return {
                 "is_correct": ok,
-                "feedback": "回答命中关键转折点！" if ok else "还差一点点：请对照下方补丁再补一次关键策略与前提。",
+                "feedback": "回答命中关键转折点！" if ok else f"还差一点点：请对照下方补丁再补一次{fail_label}。",
             }
         return {}
 

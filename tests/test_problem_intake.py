@@ -198,11 +198,21 @@ def test_adversarial_critic_triggers_rewrite_and_persists_residual_warnings():
     for card in core.prerequisite_cards:
         assert _count_unescaped_dollars(card.statement_latex) % 2 == 0
 
+    # Stray mid-sentence $ must be dropped instead of breaking a later valid $...$ span
+    assert r"$n \in \mathbb{Z}$" in variant.latex_statement
+    assert "odd for " in variant.latex_statement
+    assert "even for integer $n$" in core.latex_statement
+    assert "$n^2$" in variant.latex_statement
+
     # Escaped \$ must be preserved while unpaired trailing $ is removed
     balanced = sanitize_balanced_latex(r"Cost \$5 and prove $n^2$ is even$")
     assert r"\$5" in balanced
     assert "$n^2$" in balanced
     assert _count_unescaped_dollars(balanced) == 2
+
+    # Direct check: stray $ before whitespace preserves later valid math span
+    stray_fixed = sanitize_balanced_latex(r"Prove that if $n^2$ is odd then $n$ is odd$ for $n \in \mathbb{Z}$.")
+    assert stray_fixed == r"Prove that if $n^2$ is odd then $n$ is odd for $n \in \mathbb{Z}$."
 
 
 @pytest.mark.parametrize(
@@ -325,6 +335,21 @@ def test_ocr_problem_statement_extracts_statement_and_optional_solution():
     assert r"\$5" in res2["extracted_reference_proof"]
     assert _count_unescaped_dollars(res2["extracted_reference_proof"]) % 2 == 0
 
+    class _OddDomainHintOCR:
+        def complete_json(self, tier, system_prompt, user_prompt):
+            return {}
+
+        def complete_vision_json(self, image_data_url, system_prompt, user_prompt):
+            return {
+                "latex_statement": "Prove $x = y$",
+                "extracted_reference_proof": "",
+                "domain_hint": "Real Analysis$",
+            }
+
+    res3 = ocr_problem_statement("data:image/png;base64,CC==", _OddDomainHintOCR())
+    assert res3["domain_hint"] == "Real Analysis"
+    assert _count_unescaped_dollars(res3["domain_hint"]) == 0
+
 
 def test_offline_mock_handles_non_series_linear_algebra_problem_without_lct_patch():
     llm = OfflineMockLLMClient()
@@ -386,3 +411,32 @@ def test_offline_mock_handles_non_series_linear_algebra_problem_without_lct_patc
         ),
     )
     assert cloze_expected["is_correct"] is True
+
+    cloze_fail_non_series = llm.complete_json(
+        "fast",
+        "You grade a student's cloze fill-in.",
+        json.dumps(
+            {
+                "domain": "Linear Algebra",
+                "expected_concept": "subspace closure",
+                "student_fill": "不清楚",
+            },
+            ensure_ascii=False,
+        ),
+    )
+    assert cloze_fail_non_series["is_correct"] is False
+    assert "关键策略与前提" in cloze_fail_non_series["feedback"]
+
+    cloze_fail_series = llm.complete_json(
+        "fast",
+        "You grade a student's cloze fill-in.",
+        json.dumps(
+            {
+                "expected_concept": "limit comparison",
+                "student_fill": "不清楚",
+            },
+            ensure_ascii=False,
+        ),
+    )
+    assert cloze_fail_series["is_correct"] is False
+    assert "关键判别法与前提" in cloze_fail_series["feedback"]
