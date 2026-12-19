@@ -162,7 +162,7 @@
         "card_id": "thm_ivt_rolle",
         "title": "Intermediate Value Theorem & Rolle's Theorem",
         "kind": "theorem",
-        "statement_latex": "IVT guarantees a root on $(u,v)$ when $g$ is continuous on $[u,v]$ with $g(u)g(v) < 0$; Rolle guarantees $\\exists \\xi \\in (a,b)$ with $g'(\\xi) = 0$ if $g(a) = g(b)$.",
+        "statement_latex": "IVT guarantees a root on $(u,v)$ when $g$ is continuous on $[u,v]$ with $g(u)g(v) < 0$; Rolle guarantees $\\exists \\xi \\in (a,b)$ with $g'(\\xi) = 0$ if $g$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $g(a) = g(b)$.",
         "when_to_use": "To separate existence and uniqueness proofs for transcendental equations.",
         "mandatory_hypotheses": ["Explicit continuity and differentiability statements", "Exact trigonometric bounds rather than calculator guesses"],
         "common_trap": "Omitting the uniqueness argument or forgetting the lower bound cos(x) >= -1."
