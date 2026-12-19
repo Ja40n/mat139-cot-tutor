@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from mat139_tutor.schemas import (
     AlignmentRating,
     AuditDecision,
+    ProofProblem,
     RawTrace,
     ReadinessAttempt,
     StudentBundleManifest,
@@ -22,6 +23,13 @@ from mat139_tutor.schemas import (
 
 _STUDENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 MAX_ZIP_ENTRY_BYTES = 10 * 1024 * 1024  # 10 MB per extracted member
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
 
 
 class BundleValidationError(ValueError):
@@ -87,13 +95,44 @@ class StudentStorage:
             return None
         return StudentProfile.model_validate_json(target.read_text(encoding="utf-8"))
 
-    def export_student_bundle(self, student_id: str, out_zip: Path) -> Path:
+    def _readiness_filename(self, unit_id: str) -> str:
+        if unit_id == "mat139_series":
+            return "readiness.json"
+        if not isinstance(unit_id, str) or not _STUDENT_ID_RE.fullmatch(unit_id):
+            raise ValueError(f"Invalid unit_id: {unit_id!r}")
+        return f"readiness_{unit_id}.json"
+
+    def export_student_bundle(
+        self,
+        student_id: str,
+        out_zip: Path,
+        *,
+        problems_snapshot: list[ProofProblem] | None = None,
+        unit_id: str | None = None,
+    ) -> Path:
         traces = self.list_traces(student_id)
+        if unit_id is not None:
+            # Validate unit_id before reading readiness or filtering traces
+            self._readiness_filename(unit_id)
+            if problems_snapshot is not None:
+                allowed_ids = {p.problem_id for p in problems_snapshot if p.unit_id == unit_id}
+                traces = [t for t in traces if t.problem_id in allowed_ids]
+
         profile = self.load_profile(student_id) or StudentProfile(
             student_id=student_id,
             sample_count=len(traces),
         )
-        manifest = StudentBundleManifest(student_id=student_id, trace_count=len(traces))
+        included_problem_ids = (
+            [p.problem_id for p in problems_snapshot] if problems_snapshot is not None else []
+        )
+        manifest = StudentBundleManifest(
+            student_id=student_id,
+            trace_count=len(traces),
+            included_problem_ids=included_problem_ids,
+        )
+
+        readiness_unit = unit_id or "mat139_series"
+        readiness = self.load_readiness_attempt(student_id, unit_id=readiness_unit)
 
         out_path = Path(out_zip)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,9 +143,17 @@ class StudentStorage:
                 json.dumps([t.model_dump() for t in traces], ensure_ascii=False, indent=2),
             )
             zf.writestr("student_profile.json", profile.model_dump_json(indent=2))
-            readiness = self.load_readiness_attempt(student_id)
             if readiness is not None:
                 zf.writestr("readiness.json", readiness.model_dump_json(indent=2))
+            if problems_snapshot is not None:
+                zf.writestr(
+                    "problems_snapshot.json",
+                    json.dumps(
+                        [p.model_dump() for p in problems_snapshot],
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                )
         return out_path
 
     def _safe_read_zip_member(self, zf: zipfile.ZipFile, name: str) -> bytes:
@@ -118,7 +165,13 @@ class StudentStorage:
             raise BundleValidationError(f"ZIP entry {name!r} decompressed size exceeds limit")
         return data
 
-    def import_teaching_bundle(self, student_id: str, bundle_zip: Path) -> list[TeachingItem]:
+    def import_teaching_bundle(
+        self,
+        student_id: str,
+        bundle_zip: Path,
+        *,
+        replace_all: bool = False,
+    ) -> list[TeachingItem]:
         self._validate_student_id(student_id)
         zip_path = Path(bundle_zip)
         if not zip_path.exists() or not zipfile.is_zipfile(zip_path):
@@ -160,21 +213,48 @@ class StudentStorage:
         except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, ValidationError) as exc:
             raise BundleValidationError(f"Failed to validate teaching bundle: {exc}") from exc
 
-        # Atomic replacement only after full validation succeeds; clear stale audit decisions
+        # Atomic persistence only after full validation succeeds
         student_dir = self._student_dir(student_id, create=True)
-        items_tmp = student_dir / "teaching_items.json.tmp"
-        manifest_tmp = student_dir / "teaching_manifest.json.tmp"
-        items_tmp.write_text(
-            json.dumps([item.model_dump() for item in items], ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        manifest_tmp.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
-        items_tmp.replace(student_dir / "teaching_items.json")
-        manifest_tmp.replace(student_dir / "teaching_manifest.json")
-
         audit_file = student_dir / "audit_decisions.json"
-        if audit_file.exists():
-            audit_file.unlink()
+        if replace_all:
+            persisted_items = items
+        else:
+            incoming_by_id = {item.item_id: item for item in items}
+            merged: list[TeachingItem] = []
+            replaced_ids: set[str] = set()
+            for existing in self.list_teaching_items(student_id):
+                if existing.item_id in incoming_by_id:
+                    merged.append(incoming_by_id[existing.item_id])
+                    replaced_ids.add(existing.item_id)
+                else:
+                    merged.append(existing)
+            for item in items:
+                if item.item_id not in replaced_ids:
+                    merged.append(item)
+            persisted_items = merged
+
+        _atomic_write_text(
+            student_dir / "teaching_items.json",
+            json.dumps([item.model_dump() for item in persisted_items], ensure_ascii=False, indent=2),
+        )
+        _atomic_write_text(student_dir / "teaching_manifest.json", manifest.model_dump_json(indent=2))
+
+        if replace_all:
+            if audit_file.exists():
+                audit_file.unlink()
+        elif audit_file.exists():
+            decisions = self.get_audit_decisions(student_id)
+            overwritten_ids = {item.item_id for item in items}
+            remaining = {k: v for k, v in decisions.items() if k not in overwritten_ids}
+            if len(remaining) != len(decisions):
+                _atomic_write_text(
+                    audit_file,
+                    json.dumps(
+                        {k: v.model_dump() for k, v in remaining.items()},
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                )
         return items
 
     def list_teaching_items(self, student_id: str) -> list[TeachingItem]:
@@ -291,17 +371,32 @@ class StudentStorage:
             )
         return items
 
-    def save_readiness_attempt(self, student_id: str, attempt: ReadinessAttempt) -> Path:
+    def save_readiness_attempt(
+        self,
+        student_id: str,
+        attempt: ReadinessAttempt,
+        *,
+        unit_id: str | None = None,
+    ) -> Path:
         if attempt.student_id != student_id:
             raise ValueError(
                 f"ReadinessAttempt student_id {attempt.student_id!r} does not match {student_id!r}"
             )
-        target = self._student_dir(student_id, create=True) / "readiness.json"
-        target.write_text(attempt.model_dump_json(indent=2), encoding="utf-8")
+        resolved_unit = unit_id or attempt.unit_id or "mat139_series"
+        filename = self._readiness_filename(resolved_unit)
+        payload = attempt if attempt.unit_id == resolved_unit else attempt.model_copy(update={"unit_id": resolved_unit})
+        target = self._student_dir(student_id, create=True) / filename
+        _atomic_write_text(target, payload.model_dump_json(indent=2))
         return target
 
-    def load_readiness_attempt(self, student_id: str) -> ReadinessAttempt | None:
-        target = self._student_dir(student_id, create=False) / "readiness.json"
+    def load_readiness_attempt(
+        self,
+        student_id: str,
+        *,
+        unit_id: str = "mat139_series",
+    ) -> ReadinessAttempt | None:
+        filename = self._readiness_filename(unit_id)
+        target = self._student_dir(student_id, create=False) / filename
         if not target.exists():
             return None
         return ReadinessAttempt.model_validate_json(target.read_text(encoding="utf-8"))

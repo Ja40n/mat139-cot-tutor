@@ -10,17 +10,71 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+META_SKILL_CATEGORIES: dict[str, str] = {
+    "quantifier_and_order": "量词顺序与构造依赖",
+    "hypothesis_verification": "定理硬前提显式核验",
+    "inequality_and_bounds": "放缩构造与不等号方向",
+    "induction_and_recursion": "数学归纳与递推边界",
+    "contradiction_and_contrapositive": "反证法与逆否转换",
+    "structure_and_definitions": "定义展开与代数结构",
+    "existence_and_uniqueness": "存在性构造与唯一性拆分",
+    "general_proof_strategy": "通用证明策略与直觉",
+}
+
+
+class PrerequisiteCard(BaseModel):
+    card_id: str
+    title: str
+    kind: Literal["definition", "theorem", "technique", "benchmark"] = "theorem"
+    statement_latex: str
+    when_to_use: str = ""
+    mandatory_hypotheses: list[str] = Field(default_factory=list)
+    common_trap: str = ""
+
+
+class UnitPackMeta(BaseModel):
+    unit_id: str
+    title: str
+    domain: str = "General Mathematics"
+    description: str = ""
+    default_checks: list[str] = Field(default_factory=list)
+    is_builtin: bool = False
+
+
 class ProofProblem(BaseModel):
     problem_id: str
     title: str
     role: Literal["core", "variant"]
     paired_core_id: str | None = None
     latex_statement: str
-    answer_type: Literal["converges", "diverges", "conditional", "absolute"]
+    answer_type: str = "proof"
     valid_strategies: list[str] = Field(min_length=1)
     reference_proof: str
     common_misconceptions: list[str] = Field(default_factory=list)
     patch_family: str = ""
+    unit_id: str = "mat139_series"
+    domain: str = "Calculus / Infinite Series"
+    proof_methods: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    goal: str = ""
+    mandatory_checks: list[str] = Field(default_factory=list)
+    prerequisite_cards: list[PrerequisiteCard] = Field(default_factory=list)
+    reference_status: Literal[
+        "curated",
+        "user_provided",
+        "ai_generated_unverified",
+        "ai_verified_by_human",
+    ] = "curated"
+    critic_warnings: list[str] = Field(default_factory=list)
+    skill_category: str = ""
+    source: Literal["builtin", "custom_intake", "imported_pack"] = "builtin"
+    created_by_student_id: str | None = None
+
+
+class UnitPack(BaseModel):
+    meta: UnitPackMeta
+    primer: dict = Field(default_factory=dict)
+    problems: list[ProofProblem] = Field(default_factory=list)
 
 
 class TraceEvent(BaseModel):
@@ -32,6 +86,7 @@ class TraceEvent(BaseModel):
 
 class ReadinessAttempt(BaseModel):
     student_id: str
+    unit_id: str = "mat139_series"
     answers: dict[str, int] = Field(default_factory=dict)
     score: int = Field(ge=0)
     total: int = Field(ge=0)
@@ -106,6 +161,8 @@ class IfThenPatch(BaseModel):
     trigger_when: str
     avoid_habit: str
     do_instead: str
+    skill_category: str = "general_proof_strategy"
+    unit_id: str = ""
 
 
 class TeachingItem(BaseModel):
@@ -122,6 +179,9 @@ class TeachingItem(BaseModel):
     cloze_prompt: str
     cloze_expected_concept: str
     kl_score: float | None = None
+    unit_id: str = ""
+    domain: str = ""
+    reference_status: str = "curated"
 
 
 class AuditDecision(BaseModel):
@@ -135,6 +195,7 @@ class StudentBundleManifest(BaseModel):
     bundle_version: str = "1.0"
     student_id: str
     trace_count: int = Field(ge=0)
+    included_problem_ids: list[str] = Field(default_factory=list)
     created_at: str = Field(default_factory=_utc_now_iso)
 
 
