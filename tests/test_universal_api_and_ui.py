@@ -606,3 +606,85 @@ def test_multi_unit_dry_run_preserves_prior_unit_items_and_filters_patchbook_and
 
     md_uni = client.get("/api/analytics/export.md?unit_id=universal_showcase").text
     assert "universal_showcase" in md_uni
+
+
+def test_frontend_universal_ui_contracts(tmp_path: Path):
+    app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+
+    # Core universal DOM IDs
+    for required_id in (
+        'id="unitSelect"',
+        'id="openIntakeBtn"',
+        'id="importUnitLabel"',
+        'id="importUnitInput"',
+        'id="intakeModal"',
+        'id="intakeStatement"',
+        'id="intakePreview"',
+        'id="intakeByoJson"',
+        'id="patchSkillFilter"',
+        'id="patchUnitFilter"',
+        'id="analyticsUnitFilter"',
+        'id="customMiniPrimerCard"',
+        'id="problemMetaDetails"',
+        'id="auditUnitFilter"',
+    ):
+        assert required_id in html, f"Missing required DOM element: {required_id}"
+
+    # Required universal API endpoints
+    for required_api in (
+        "/api/units",
+        "/api/units/import",
+        "/api/problems/intake",
+        "/api/problems/ocr-statement",
+        "/api/problems/intake/byo-prompt",
+        "/api/problems/intake/byo-import",
+        "/verify-reference",
+    ):
+        assert required_api in html, f"Missing required API endpoint reference: {required_api}"
+
+    # Required behaviors: live reference verification, soft warnings, student_view lock
+    assert "verifyReferenceProof" in html
+    assert "ai_generated_unverified" in html
+    assert "URL_PARAMS.get(\"unit\")" in html or "URL_PARAMS.get('unit')" in html
+    assert "unit=" in html
+    assert 'getElementById("unitSelect").disabled = true' in html
+    assert 'getElementById("openIntakeBtn").style.display = "none"' in html
+    assert 'getElementById("importUnitLabel").style.display = "none"' in html
+    assert 'getElementById("importUnitInput").style.display = "none"' in html
+
+    # Dual-schema primer key compatibility
+    for key in (
+        "rule_of_thumb",
+        "statement_latex",
+        "when_to_use",
+        "core_statement_latex",
+        "common_trap",
+        "d.summary",
+        "d.latex",
+        "d.example",
+    ):
+        assert key in html, f"Missing primer schema compatibility key: {key}"
+
+    # Existing security & regression anchors
+    assert "function escapeHtml" in html
+    assert "renderMath" in html
+    assert '${oi === 0 ? "checked" : ""}' not in html
+    assert '${oi===0?"checked":""}' not in html
+    assert "document.write(" not in html
+    assert "eval(" not in html
+    assert "resetAndLoadReadinessUI" in html
+    assert "showToast" in html
+    assert "scratchpad_image_b64" in html
+    assert "cot-box" in html
+    assert "student_view" in html
+    assert "undoCanvas" in html
+    assert 'addEventListener("paste"' in html
+    assert "draftPreview" in html
+    assert "/api/analytics/metrics" in html
+    assert "/byo/teaching-prompt" in html
+

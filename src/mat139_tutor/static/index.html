@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UTM MAT139H5 · 数学证明思维蒸馏实验台</title>
+  <title>通用数学证明思维蒸馏实验台 · UTM MAT139H5</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -22,6 +22,8 @@
       --edit-bg: #fffbeb;
       --alert-ink: #b91c1c;
       --alert-bg: #fef2f2;
+      --accent-blue-bg: #eff6ff;
+      --accent-blue-ink: #1d4ed8;
     }
     * { box-sizing: border-box; }
     body {
@@ -39,16 +41,16 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 16px;
     }
-    .brand-group { display: flex; flex-direction: column; gap: 2px; }
+    .brand-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .brand-title { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
     .brand-sub { font-size: 12px; color: #cbd5e1; }
     .badge {
       display: inline-block;
       padding: 2px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       margin-left: 8px;
@@ -61,6 +63,9 @@
       background: #ecfdf5;
       color: #065f46;
       border-bottom: 1px solid #a7f3d0;
+      position: sticky;
+      top: 0;
+      z-index: 900;
     }
     .toast-bar.error {
       background: #fef2f2;
@@ -68,6 +73,7 @@
       border-bottom-color: #fecaca;
     }
     .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     input[type="text"], select, textarea {
       border: 1px solid var(--rule);
       border-radius: 6px;
@@ -81,29 +87,45 @@
       outline: 2px solid #93c5fd;
       border-color: var(--utm-blue-hover);
     }
-    header input[type="text"] {
-      background: rgba(255, 255, 255, 0.95);
+    header input[type="text"], header select {
+      background: rgba(255, 255, 255, 0.96);
       border-color: transparent;
+      padding: 6px 8px;
+      font-size: 13px;
     }
-    button {
+    header select { max-width: 240px; }
+    header select:disabled, header input:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+    button, .header-file-btn {
       background: var(--utm-blue);
       color: #ffffff;
       border: none;
       border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 13.5px;
+      padding: 8px 13px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1.25;
+      white-space: nowrap;
     }
-    button:hover:not(:disabled) { background: var(--utm-blue-hover); }
+    button:hover:not(:disabled), .header-file-btn:hover { background: var(--utm-blue-hover); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.secondary { background: #e5e9f0; color: var(--ink); }
     button.secondary:hover:not(:disabled) { background: #d8dee9; }
-    button.header-ghost { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-    button.header-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
+    button.header-ghost, .header-file-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    button.header-ghost:hover:not(:disabled), .header-file-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    button.intake-cta { background: #d97706; color: #ffffff; font-weight: 600; }
+    button.intake-cta:hover:not(:disabled) { background: #b45309; }
     button.good { background: var(--keep-ink); }
     button.good:hover:not(:disabled) { background: #065f46; }
     button.warn { background: var(--edit-ink); }
+    button.warn:hover:not(:disabled) { background: #92400e; }
     button.danger { background: var(--alert-ink); }
     nav.tabs {
       display: flex;
@@ -146,19 +168,27 @@
     @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 860px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
-      header { padding: 10px 14px; gap: 8px; }
-      .brand-title { font-size: 15.5px; }
+      header { padding: 10px 12px; gap: 6px; }
+      .brand-title { font-size: 15px; }
+      .badge { margin-left: 4px; font-size: 10.5px; padding: 1px 7px; }
       .brand-sub { display: none; }
-      nav.tabs { padding: 0 10px; }
-      nav.tabs button { padding: 10px 10px; font-size: 13px; }
-      main { padding: 0 12px 56px; margin-top: 12px; }
-      .card { padding: 14px; }
+      header .toolbar { gap: 6px; width: 100%; }
+      header select { max-width: 100%; flex: 1 1 160px; font-size: 12.5px; padding: 6px 8px; }
+      header input[type="text"] { width: 92px !important; font-size: 12.5px; padding: 6px 8px; }
+      header button, header .header-file-btn { padding: 6px 9px; font-size: 12px; }
+      .header-label { font-size: 12px !important; }
+      nav.tabs { padding: 0 8px; }
+      nav.tabs button { padding: 9px 10px; font-size: 12.5px; }
+      main { padding: 0 10px 56px; margin-top: 12px; }
+      .card { padding: 13px; }
+      .filter-bar select { max-width: 100%; }
+      .modal-card { padding: 14px !important; max-height: 94vh !important; }
     }
     .math-hero {
       background: #f4f6fa;
       border-left: 4px solid var(--utm-blue);
       padding: 14px 16px;
-      font-size: 16.5px;
+      font-size: 16px;
       margin: 10px 0 0;
       border-radius: 0 6px 6px 0;
       overflow-x: auto;
@@ -172,6 +202,7 @@
       min-height: 46px;
       font-size: 14.5px;
       white-space: pre-wrap;
+      overflow-x: auto;
     }
     .cot-box {
       white-space: pre-wrap;
@@ -182,6 +213,7 @@
       line-height: 1.7;
       border: 1px solid #e2e8f0;
       margin-bottom: 12px;
+      overflow-x: auto;
     }
     canvas#scratchpad {
       width: 100%;
@@ -217,9 +249,10 @@
       color: #78350f;
       border-radius: 6px;
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 13.5px;
     }
+    .notice-banner ul { margin: 6px 0 0 18px; padding: 0; }
     .metric-tile {
       border: 1px solid var(--rule);
       border-radius: 6px;
@@ -243,8 +276,11 @@
       background: #e5e9f0;
       color: var(--ink);
     }
+    .pill.good { background: var(--keep-bg); color: var(--keep-ink); border: 1px solid #a7f3d0; }
     .pill.warn { background: var(--edit-bg); color: var(--edit-ink); border: 1px solid #fcd34d; }
     .pill.danger { background: var(--alert-bg); color: var(--alert-ink); border: 1px solid #fecaca; }
+    .pill.domain { background: var(--accent-blue-bg); color: var(--accent-blue-ink); border: 1px solid #bfdbfe; }
+    .pill.skill { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
     .primer-box {
       border: 1px solid var(--rule);
       border-radius: 8px;
@@ -259,6 +295,30 @@
       border-left: 3px solid var(--edit-ink);
       font-size: 13px;
     }
+    .meta-details {
+      margin-top: 10px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #f9fafc;
+      font-size: 13.5px;
+    }
+    .meta-details > summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--utm-blue);
+      list-style-position: inside;
+    }
+    .meta-details ul { margin: 6px 0 6px 18px; padding: 0; }
+    .checklist-box {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      border-radius: 6px;
+      font-size: 13.5px;
+    }
+    .checklist-box ul { margin: 4px 0 0 18px; padding: 0; }
     .toolbox-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .toolbox-chip {
       background: #eef2f7;
@@ -273,6 +333,16 @@
       background: var(--utm-blue);
       color: #ffffff;
       border-color: var(--utm-blue);
+    }
+    .toolbox-chip.prereq {
+      background: var(--accent-blue-bg);
+      color: #1e3a8a;
+      border-color: #60a5fa;
+    }
+    .toolbox-chip.prereq:hover, .toolbox-chip.prereq.open {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
     }
     .toolbox-detail {
       margin-top: 10px;
@@ -289,13 +359,56 @@
       color: var(--ink);
       border-radius: 6px;
       padding: 8px 14px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       text-decoration: none;
+      white-space: nowrap;
     }
     a.btn-link.good { background: var(--keep-ink); color: #ffffff; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--rule);
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .modal-tabs button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      padding: 8px 12px;
+    }
+    .modal-tabs button.active {
+      color: var(--utm-blue);
+      border-bottom-color: var(--utm-blue);
+      font-weight: 600;
+    }
+    .mini-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .mini-field label { font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print {
-      header, nav.tabs, .no-print, .toast-bar { display: none !important; }
+      header, nav.tabs, .no-print, .toast-bar, .modal-backdrop { display: none !important; }
       body { background: #ffffff; }
       .card { border: 1px solid #cccccc; break-inside: avoid; }
     }
@@ -305,14 +418,19 @@
   <header>
     <div class="brand-group">
       <div>
-        <span class="brand-title">UTM MAT139H5 · 数学证明思维蒸馏实验台</span>
+        <span class="brand-title">数学证明思维蒸馏实验台</span>
         <span id="apiModeBadge" class="badge">连接中...</span>
       </div>
-      <div class="brand-sub">无穷级数收敛/发散证明 · 极小样本思维捕获 · 最小修改补丁教学</div>
+      <div class="brand-sub">支持任意数学证明题 · 多单元题库 + 自由拍题/贴题 + 最小修改思维补丁</div>
     </div>
     <div class="toolbar">
-      <label style="font-size:13px;color:#dbeafe;">学生 ID</label>
-      <input type="text" id="studentId" value="friend_01" style="width:124px" onchange="onStudentChanged()" />
+      <label class="header-label" for="unitSelect" style="font-size:12.5px;color:#dbeafe;">单元</label>
+      <select id="unitSelect" onchange="onUnitChanged()"></select>
+      <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()">＋ 自由录题 / 拍题</button>
+      <label id="importUnitLabel" class="header-file-btn" for="importUnitInput">导入单元包</label>
+      <input type="file" id="importUnitInput" accept=".json,.zip" style="display:none;" onchange="importUnitPack(event)" />
+      <label class="header-label" for="studentId" style="font-size:12.5px;color:#dbeafe;">学生 ID</label>
+      <input type="text" id="studentId" value="friend_01" style="width:110px" onchange="onStudentChanged()" />
       <button id="exportBundleBtn" class="header-ghost" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
       <button id="dryDemoBtn" class="good" onclick="runLocalDryDemo()">本地模拟生成教学包</button>
     </div>
@@ -320,7 +438,7 @@
   <div id="globalToast" class="toast-bar"></div>
 
   <nav class="tabs">
-    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">0. 零基础起跑线（定义 / 6 工具卡 / 1 分钟热身）</button>
+    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">0. 零基础起跑线（定义 / 工具卡 / 热身）</button>
     <button id="tabBtn-capture" onclick="switchTab('capture', this)">1. 学生采集（草稿 / 画板 / 拍照）</button>
     <button id="tabBtn-audit" onclick="switchTab('audit', this)">2. 主导者抽检 &amp; BYO-Chat 桥接</button>
     <button id="tabBtn-teach" onclick="switchTab('teach', this)">3. 补丁教学 &amp; 变体迁移测验</button>
@@ -333,7 +451,7 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div>
-            <h3 id="primerTitle" style="margin-bottom:4px;">UTM MAT139H5 零基础起跑线</h3>
+            <h3 id="primerTitle" style="margin-bottom:4px;">零基础起跑线</h3>
             <div id="primerSubtitle" class="muted">加载中...</div>
           </div>
           <div class="toolbar">
@@ -343,23 +461,23 @@
         </div>
       </div>
 
-      <div class="card">
-        <h3>第一步：3 个底层核心定义</h3>
+      <div id="primerDefsCard" class="card">
+        <h3 id="primerDefsTitle">第一步：核心定义与底层概念</h3>
         <div id="primerDefs" class="grid-3"></div>
       </div>
 
-      <div class="card">
-        <h3>第二步：2 把最常用的“标准尺子”</h3>
+      <div id="primerBenchmarksCard" class="card">
+        <h3 id="primerBenchmarksTitle">第二步：常用基准尺子与检验原则</h3>
         <div id="primerBenchmarks" class="grid-2"></div>
       </div>
 
-      <div class="card">
-        <h3>第三步：认识你的 6 件判别法工具零件（只给前提与结论，不塞死板套路）</h3>
+      <div id="primerToolCardsCard" class="card">
+        <h3 id="primerToolCardsTitle">第三步：认识当前单元的证明工具零件（只给前提与结论，不塞死板套路）</h3>
         <p class="muted" style="margin-top:-6px;">你不需要死背它们——到了 Tab 1 做题时，随时可以点开“开卷定理小抄”瞄一眼。</p>
         <div id="primerToolCards" class="grid-2"></div>
       </div>
 
-      <div class="card">
+      <div id="primerQuizCard" class="card">
         <h3>第四步：1 分钟起跑线热身小测（全选后再提交，答错的盲区会帮助系统贴合你）</h3>
         <div id="primerQuiz"></div>
         <div class="toolbar" style="margin-top:14px;">
@@ -368,6 +486,15 @@
         </div>
         <div id="readinessResult" class="status-line"></div>
       </div>
+
+      <div id="customMiniPrimerCard" class="card" style="display:none;">
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
+          <h3 style="margin:0;">当前自由录题专属迷你起跑线浏览区</h3>
+          <button class="secondary" onclick="goToCaptureTab()">进入 Tab 1 开始做题采集</button>
+        </div>
+        <p class="muted" style="margin-top:0;">自由录题库无需统一热身小测。以下汇总每道自录题自动配套的前置概念卡片（<code>prerequisite_cards</code>），供零基础预习：</p>
+        <div id="customMiniPrimerList"></div>
+      </div>
     </section>
 
     <!-- TAB 1: CAPTURE -->
@@ -375,15 +502,20 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <label><strong>核心证明题：</strong></label>
-            <select id="problemSelect" onchange="handleProblemSelectChange()"></select>
-            <span id="progressPill" class="pill">已完成 0 / 12 题</span>
+            <label for="problemSelect"><strong>核心证明题：</strong></label>
+            <select id="problemSelect" onchange="handleProblemSelectChange()" style="max-width:460px;"></select>
+            <span id="problemDomainPill" class="pill domain" style="display:none;"></span>
+            <span id="progressPill" class="pill">已完成 0 / 0 题</span>
           </div>
           <span id="traceEventCounter" class="muted">已记录过程事件：0 条</span>
         </div>
         <div id="problemStatement" class="math-hero"></div>
+        <details id="problemMetaDetails" class="meta-details" style="display:none;">
+          <summary>已知前提（Assumptions）与待证目标（Goal）</summary>
+          <div id="problemMetaBody" style="margin-top:6px;"></div>
+        </details>
         <div style="margin-top:12px;">
-          <span class="muted"><strong>开卷定理小抄（忘了前提随时点开看，无需死背）：</strong></span>
+          <span class="muted"><strong>开卷定理小抄（本题专属前置卡置顶 + 当前单元工具卡，忘了前提随时点开看）：</strong></span>
           <div id="openBookToolbox" class="toolbox-bar"></div>
           <div id="openBookDetail" class="toolbox-detail"></div>
         </div>
@@ -409,7 +541,7 @@
               <option value="5.5">粗笔</option>
             </select>
             <button class="secondary" onclick="clearCanvas(true)">清空</button>
-            <button onclick="ocrCanvas()">识别画板</button>
+            <button id="ocrCanvasBtn" onclick="ocrCanvas()">识别画板</button>
           </div>
           <div class="toolbar" style="margin-top:8px;">
             <label class="muted">拍照上传真草稿纸（或在当前页按 Ctrl+V 粘贴截图）：</label>
@@ -436,7 +568,7 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <label><strong>为当前学生分配实验分组（持久化保存）：</strong></label>
+            <label for="studentGroupAssign"><strong>为当前学生分配实验分组（持久化保存）：</strong></label>
             <select id="studentGroupAssign" onchange="saveStudentGroupConfig()">
               <option value="treatment">实验组 (Treatment · 思维 Diff + 补丁)</option>
               <option value="control">对照组 (Control · 仅标准证明)</option>
@@ -453,6 +585,10 @@
           <div class="toolbar">
             <input type="file" id="bundleUpload" accept=".zip" />
             <button onclick="uploadTeachingBundle()">导入并校验</button>
+            <select id="auditUnitFilter" onchange="loadAuditList()" aria-label="抽检单元筛选">
+              <option value="current">仅当前单元</option>
+              <option value="all">全部单元</option>
+            </select>
             <button class="secondary" onclick="loadAuditList()">刷新列表</button>
           </div>
           <div id="auditStatus" class="status-line"></div>
@@ -461,7 +597,7 @@
         <div class="card">
           <h3>BYO-Chat 零 API 手动桥接（借用 ChatGPT / Gemini 网页版）</h3>
           <div class="toolbar" style="margin-bottom:8px;">
-            <select id="byoProblemSelect"></select>
+            <select id="byoProblemSelect" style="max-width:260px;"></select>
             <button class="secondary" onclick="copyByoProfilePrompt()">复制画像 Prompt</button>
             <button onclick="copyByoTeachingPrompt()">复制单题教学 Prompt</button>
           </div>
@@ -483,11 +619,16 @@
       </div>
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
-          <div class="toolbar">
-            <label><strong>教学题项：</strong></label>
-            <select id="teachItemSelect" onchange="loadTeachingView()"></select>
+          <div class="filter-bar">
+            <label for="teachUnitFilter"><strong>范围：</strong></label>
+            <select id="teachUnitFilter" onchange="loadTeachingItems()">
+              <option value="all">全部单元</option>
+              <option value="current">仅当前单元</option>
+            </select>
+            <label for="teachItemSelect"><strong>教学题项：</strong></label>
+            <select id="teachItemSelect" onchange="loadTeachingView()" style="max-width:420px;"></select>
             <span id="groupModeWrap" class="toolbar">
-              <label><strong>实验分组：</strong></label>
+              <label for="groupModeSelect"><strong>实验分组：</strong></label>
               <select id="groupModeSelect" onchange="onGroupDropdownChange()">
                 <option value="treatment">实验组（思维 Diff + 补丁 + 双栏对照）</option>
                 <option value="control">对照组（仅标准参考证明 + 变体测验）</option>
@@ -503,9 +644,15 @@
     <!-- TAB 4: PATCHBOOK & EXPERIMENT ANALYTICS -->
     <section id="tab-report" class="panel">
       <div class="card">
-        <div class="toolbar" style="justify-content:space-between;">
-          <h3 style="margin:0;">个人 MAT139 思维补丁本（考前 1 页速查卡）</h3>
-          <div class="toolbar no-print">
+        <div class="toolbar" style="justify-content:space-between;gap:10px;">
+          <h3 style="margin:0;">个人跨学科思维补丁本（考前 1 页速查卡）</h3>
+          <div class="filter-bar no-print">
+            <select id="patchUnitFilter" onchange="loadPatchbookSection()" aria-label="补丁单元筛选">
+              <option value="all">全部单元</option>
+            </select>
+            <select id="patchSkillFilter" onchange="loadPatchbookSection()" aria-label="补丁元技能筛选">
+              <option value="all">全部元技能</option>
+            </select>
             <button class="secondary" onclick="loadPatchbookAndAnalytics()">刷新数据</button>
             <button onclick="window.print()">打印补丁卡</button>
           </div>
@@ -514,11 +661,14 @@
       </div>
 
       <div id="analyticsCard" class="card no-print">
-        <div class="toolbar" style="justify-content:space-between;">
+        <div class="toolbar" style="justify-content:space-between;gap:10px;">
           <h3 style="margin:0;">A/B 受控实验数据总览（实验组 vs 对照组）</h3>
-          <div class="toolbar">
-            <a class="btn-link" href="/api/analytics/export.csv">导出 CSV 原始数据</a>
-            <a class="btn-link good" href="/api/analytics/export.md">导出 Markdown 实验报告</a>
+          <div class="filter-bar">
+            <select id="analyticsUnitFilter" onchange="loadAnalyticsSection()" aria-label="报表单元筛选">
+              <option value="all">全部单元汇总</option>
+            </select>
+            <a id="exportCsvLink" class="btn-link" href="/api/analytics/export.csv">导出 CSV 原始数据</a>
+            <a id="exportMdLink" class="btn-link good" href="/api/analytics/export.md">导出 Markdown 实验报告</a>
           </div>
         </div>
         <div id="analyticsContainer" style="margin-top:14px;"></div>
@@ -526,15 +676,95 @@
     </section>
   </main>
 
+  <!-- FREE PROBLEM INTAKE MODAL -->
+  <div id="intakeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="intakeModalTitle" onclick="onIntakeBackdropClick(event)">
+    <div class="modal-card">
+      <div class="toolbar" style="justify-content:space-between;">
+        <h3 id="intakeModalTitle" style="margin:0;">＋ 自由录题 / 拍题（任意数学证明题）</h3>
+        <button type="button" class="secondary" onclick="closeIntakeModal()" aria-label="关闭弹窗">关闭 ×</button>
+      </div>
+      <p class="muted" style="margin:6px 0 12px;">支持任意数学分支（微积分、线性代数、离散数学、数论、实分析、抽象代数等）。录入后自动生成结构化前置卡片、逻辑核验清单与配对同构变体题，并存入 <code>custom_intake</code> 单元。</p>
+
+      <div class="mini-field">
+        <label for="intakeStatement">题干内容（支持 LaTeX <code>$...$</code> 实时预览）*</label>
+        <textarea id="intakeStatement" rows="4" style="width:100%;" placeholder="例如：Prove that for every integer $n$, if $n^2$ is even then $n$ is even." oninput="updateIntakePreview()"></textarea>
+        <div id="intakePreview" class="preview-box muted">输入含 $...$ 的题干后自动渲染公式</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-field">
+          <label for="intakeDomain">学科提示（选填）</label>
+          <input type="text" id="intakeDomain" placeholder="如：Linear Algebra / Number Theory / Real Analysis" />
+        </div>
+        <div class="mini-field">
+          <label for="intakeTitle">简短标题（选填）</label>
+          <input type="text" id="intakeTitle" placeholder="留空则自动命名" />
+        </div>
+      </div>
+
+      <div class="mini-field">
+        <label for="intakeReference">参考解答 / 证明（选填）</label>
+        <textarea id="intakeReference" rows="3" style="width:100%;" placeholder="可粘贴标准解答；留空时 AI 将双路挑刺生成参考证明并标为“待抽检”"></textarea>
+        <div class="muted" style="font-size:12px;">说明：留空时 AI 将执行双路挑刺（生成 + 独立反驳审查），参考证明标为“待抽检”，Tab 3 学习时显示软警告但不阻断学习。</div>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button id="intakeModeAiBtn" type="button" class="active" onclick="switchIntakeMode('ai')">1. AI 一键解析 / 拍题 OCR</button>
+        <button id="intakeModeByoBtn" type="button" onclick="switchIntakeMode('byo')">2. BYO-Chat 零 API 建题</button>
+      </div>
+
+      <div id="intakePanelAi">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <label class="secondary" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13px;background:#e5e9f0;color:var(--ink);">
+            上传/拍摄题目图片识别 OCR
+            <input type="file" id="intakePhotoInput" accept="image/*" style="display:none;" onchange="ocrIntakePhoto(event)" />
+          </label>
+          <span class="muted" style="font-size:12.5px;">（弹窗打开时也可直接按 Ctrl+V 粘贴题目截图）</span>
+        </div>
+        <div id="intakeOcrStatus" class="status-line" style="margin-bottom:10px;"></div>
+        <div class="toolbar">
+          <button id="intakeSubmitBtn" type="button" class="good" onclick="submitIntakeProblem()">AI 一键解析并生成配对变体题</button>
+          <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
+        </div>
+        <div id="intakeStatus" class="status-line"></div>
+      </div>
+
+      <div id="intakePanelByo" style="display:none;">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <button id="intakeByoPromptBtn" type="button" onclick="generateByoIntakePrompt()">生成建题提示词并复制</button>
+          <button type="button" class="secondary" onclick="copyByoIntakePromptAgain()">再次复制提示词</button>
+        </div>
+        <textarea id="intakeByoPrompt" rows="4" style="width:100%;margin-bottom:10px;" readonly placeholder="点击上方“生成建题提示词并复制”，粘贴到 ChatGPT / Gemini 网页版..."></textarea>
+        <div class="mini-field">
+          <label for="intakeByoJson">粘贴 ChatGPT / Gemini 返回的建题 JSON</label>
+          <textarea id="intakeByoJson" rows="5" style="width:100%;" placeholder='{"title": "...", "domain": "...", "prerequisite_cards": [...], "ai_reference_proof": "...", "variant": {...}}'></textarea>
+        </div>
+        <div class="toolbar">
+          <button id="intakeByoImportBtn" type="button" class="good" onclick="importByoIntakeJson()">导入 BYO 建题 JSON</button>
+          <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
+        </div>
+        <div id="intakeByoStatus" class="status-line"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const IS_STUDENT_VIEW = URL_PARAMS.get("student_view") === "1";
 
+    const DEFAULT_UNIT_ID = "mat139_series";
+    let allUnits = [];
+    let currentUnitId = DEFAULT_UNIT_ID;
+    let metaSkillCategories = {};
     let allProblems = [];
     let primerData = null;
-    let activeToolboxCardId = null;
+    let openBookCards = [];
+    let activeToolboxCardKey = null;
     let currentApiMode = "offline_mock";
     let currentAssignedGroup = "treatment";
+    let intakeMode = "ai";
+    let intakeSubmitting = false;
+
     let traceEvents = [];
     let problemOpenedAt = Date.now();
     let lastInputTime = Date.now();
@@ -616,6 +846,36 @@
       return document.getElementById("studentId").value.trim() || "friend_01";
     }
 
+    function getUnitLabel(unitId) {
+      const found = allUnits.find(u => u.unit_id === unitId);
+      return found ? (found.title || found.unit_id) : unitId;
+    }
+
+    function getSkillLabel(skillCategory) {
+      if (!skillCategory) return "";
+      return metaSkillCategories[skillCategory] || skillCategory;
+    }
+
+    function getReferenceStatusBadge(status) {
+      if (status === "ai_generated_unverified") {
+        return `<span class="pill warn">AI 生成·待核验</span>`;
+      }
+      if (status === "ai_verified_by_human") {
+        return `<span class="pill good">人工已核验</span>`;
+      }
+      if (status === "user_provided") {
+        return `<span class="pill good">用户自带参考证明</span>`;
+      }
+      return `<span class="pill good">精选核定</span>`;
+    }
+
+    function getCardKindLabel(kind) {
+      if (kind === "definition") return "定义";
+      if (kind === "benchmark") return "标尺";
+      if (kind === "technique") return "技法";
+      return "定理";
+    }
+
     function renderMath(el) {
       if (window.renderMathInElement && el) {
         renderMathInElement(el, {
@@ -633,6 +893,10 @@
     function applyStudentViewRestrictions() {
       if (!IS_STUDENT_VIEW) return;
       document.getElementById("studentId").disabled = true;
+      document.getElementById("unitSelect").disabled = true;
+      document.getElementById("openIntakeBtn").style.display = "none";
+      document.getElementById("importUnitLabel").style.display = "none";
+      document.getElementById("importUnitInput").style.display = "none";
       document.getElementById("exportBundleBtn").style.display = "none";
       document.getElementById("dryDemoBtn").style.display = "none";
       document.getElementById("tabBtn-audit").style.display = "none";
@@ -651,7 +915,7 @@
       document.getElementById("tab-" + name).classList.add("active");
       if (btn) btn.classList.add("active");
       if (name === "audit") loadAuditList();
-      if (name === "teach") refreshTeachingItems();
+      if (name === "teach") loadTeachingItems();
       if (name === "report") loadPatchbookAndAnalytics();
     }
 
@@ -659,6 +923,357 @@
       switchTab("capture", document.getElementById("tabBtn-capture"));
     }
 
+    function populateUnitSelectors() {
+      const unitSelect = document.getElementById("unitSelect");
+      const patchUnitFilter = document.getElementById("patchUnitFilter");
+      const analyticsUnitFilter = document.getElementById("analyticsUnitFilter");
+
+      const prevPatchUnit = patchUnitFilter.value || "all";
+      const prevAnalyticsUnit = analyticsUnitFilter.value || "all";
+
+      unitSelect.innerHTML = allUnits.map(u => {
+        const label = u.title || u.unit_id;
+        return `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(label)}</option>`;
+      }).join("");
+      if (allUnits.some(u => u.unit_id === currentUnitId)) {
+        unitSelect.value = currentUnitId;
+      }
+
+      const filterOpts = allUnits.map(u =>
+        `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.title || u.unit_id)}</option>`
+      ).join("");
+
+      patchUnitFilter.innerHTML = `<option value="all">全部单元</option>${filterOpts}`;
+      patchUnitFilter.value = (prevPatchUnit === "all" || allUnits.some(u => u.unit_id === prevPatchUnit))
+        ? prevPatchUnit : "all";
+
+      analyticsUnitFilter.innerHTML = `<option value="all">全部单元汇总</option>${filterOpts}`;
+      analyticsUnitFilter.value = (prevAnalyticsUnit === "all" || allUnits.some(u => u.unit_id === prevAnalyticsUnit))
+        ? prevAnalyticsUnit : "all";
+    }
+
+    function populateSkillFilter() {
+      const sel = document.getElementById("patchSkillFilter");
+      const prev = sel.value || "all";
+      const entries = Object.entries(metaSkillCategories || {});
+      sel.innerHTML = `<option value="all">全部元技能</option>` + entries.map(([key, label]) =>
+        `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`
+      ).join("");
+      sel.value = (prev === "all" || Object.prototype.hasOwnProperty.call(metaSkillCategories, prev)) ? prev : "all";
+    }
+
+    function populateProblemSelects(preferredCoreId = null) {
+      const coreProblems = allProblems.filter(p => p.role === "core");
+      const probSel = document.getElementById("problemSelect");
+      const byoSel = document.getElementById("byoProblemSelect");
+
+      if (!coreProblems.length) {
+        probSel.innerHTML = `<option value="">暂无题目</option>`;
+        byoSel.innerHTML = `<option value="">暂无题目</option>`;
+        return;
+      }
+      const optionsHtml = coreProblems.map(p => {
+        const domainTag = (currentUnitId !== DEFAULT_UNIT_ID && p.domain) ? ` [${p.domain}]` : "";
+        return `<option value="${escapeHtml(p.problem_id)}">${escapeHtml(p.problem_id)} · ${escapeHtml(p.title)}${escapeHtml(domainTag)}</option>`;
+      }).join("");
+      probSel.innerHTML = optionsHtml;
+      byoSel.innerHTML = optionsHtml;
+
+      if (preferredCoreId && coreProblems.some(p => p.problem_id === preferredCoreId)) {
+        probSel.value = preferredCoreId;
+        byoSel.value = preferredCoreId;
+      }
+    }
+
+    async function fetchUnitPrimer(unitId) {
+      try {
+        return await fetchJsonChecked(`/api/units/${encodeURIComponent(unitId)}/primer`);
+      } catch (err) {
+        return await fetchJsonChecked(`/api/primer?unit_id=${encodeURIComponent(unitId)}`);
+      }
+    }
+
+    async function loadUnitData(unitId, preferredCoreId = null) {
+      currentUnitId = unitId;
+      document.getElementById("unitSelect").value = currentUnitId;
+      const [loadedPrimer, loadedProblems] = await Promise.all([
+        fetchUnitPrimer(currentUnitId),
+        fetchJsonChecked(`/api/units/${encodeURIComponent(currentUnitId)}/problems`),
+      ]);
+      primerData = loadedPrimer;
+      allProblems = loadedProblems;
+      populateProblemSelects(preferredCoreId);
+      renderPrimerSection();
+      renderCustomMiniPrimer();
+      renderSelectedProblem();
+      await resetAndLoadReadinessUI();
+      await refreshProgressPill();
+    }
+
+    async function onUnitChanged() {
+      const nextUid = document.getElementById("unitSelect").value;
+      if (nextUid === currentUnitId) return;
+      if (hasUnsavedCaptureWork()) {
+        if (!window.confirm("当前题目有尚未提交的草稿或手写内容，切换单元将会清空，确认切换吗？")) {
+          document.getElementById("unitSelect").value = currentUnitId;
+          return;
+        }
+      }
+      try {
+        await loadUnitData(nextUid);
+        const active = document.querySelector(".panel.active").id;
+        if (active === "tab-audit") await loadAuditList();
+        if (active === "tab-teach") await loadTeachingItems();
+        if (active === "tab-report") await loadPatchbookAndAnalytics();
+        showToast(`已切换至单元：${getUnitLabel(nextUid)}`);
+      } catch (err) {
+        document.getElementById("unitSelect").value = currentUnitId;
+        showToast(`切换单元失败：${err.message}`, true);
+      }
+    }
+
+    async function importUnitPack(event) {
+      if (IS_STUDENT_VIEW) return;
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const res = await fetchJsonChecked("/api/units/import", {
+          method: "POST",
+          body: fd,
+        });
+        const importedUnitId = res.unit && res.unit.unit_id ? res.unit.unit_id : currentUnitId;
+        allUnits = await fetchJsonChecked("/api/units");
+        currentUnitId = importedUnitId;
+        populateUnitSelectors();
+        await loadUnitData(importedUnitId);
+        const active = document.querySelector(".panel.active").id;
+        if (active === "tab-audit") await loadAuditList();
+        if (active === "tab-teach") await loadTeachingItems();
+        if (active === "tab-report") await loadPatchbookAndAnalytics();
+        showToast(`单元包导入成功：${(res.unit && res.unit.title) || importedUnitId}！`);
+      } catch (err) {
+        showToast(`导入单元包失败：${err.message}`, true);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    // --- Free Problem Intake Modal ---
+    function openIntakeModal() {
+      if (IS_STUDENT_VIEW) return;
+      document.getElementById("intakeModal").classList.add("open");
+      updateIntakePreview();
+    }
+
+    function closeIntakeModal() {
+      if (intakeSubmitting) return;
+      document.getElementById("intakeModal").classList.remove("open");
+    }
+
+    function onIntakeBackdropClick(event) {
+      if (event.target && event.target.id === "intakeModal") {
+        closeIntakeModal();
+      }
+    }
+
+    function switchIntakeMode(mode) {
+      intakeMode = mode === "byo" ? "byo" : "ai";
+      document.getElementById("intakeModeAiBtn").classList.toggle("active", intakeMode === "ai");
+      document.getElementById("intakeModeByoBtn").classList.toggle("active", intakeMode === "byo");
+      document.getElementById("intakePanelAi").style.display = intakeMode === "ai" ? "block" : "none";
+      document.getElementById("intakePanelByo").style.display = intakeMode === "byo" ? "block" : "none";
+    }
+
+    function updateIntakePreview() {
+      const val = document.getElementById("intakeStatement").value;
+      const preview = document.getElementById("intakePreview");
+      preview.textContent = val.trim() ? val : "输入含 $...$ 的题干后自动渲染公式";
+      renderMath(preview);
+    }
+
+    function resetIntakeForm() {
+      document.getElementById("intakeStatement").value = "";
+      document.getElementById("intakeDomain").value = "";
+      document.getElementById("intakeTitle").value = "";
+      document.getElementById("intakeReference").value = "";
+      document.getElementById("intakePhotoInput").value = "";
+      document.getElementById("intakeByoPrompt").value = "";
+      document.getElementById("intakeByoJson").value = "";
+      setStatus("intakeOcrStatus", "");
+      setStatus("intakeStatus", "");
+      setStatus("intakeByoStatus", "");
+      updateIntakePreview();
+    }
+
+    async function ocrIntakeStatementImage(imageDataUrl) {
+      setStatus("intakeOcrStatus", "正在识别题目图片中的题干与参考解答...");
+      try {
+        const data = await fetchJsonChecked("/api/problems/ocr-statement", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image_data_url: imageDataUrl }),
+        });
+        if (data.latex_statement) {
+          document.getElementById("intakeStatement").value = data.latex_statement;
+          updateIntakePreview();
+        }
+        if (data.domain_hint) {
+          document.getElementById("intakeDomain").value = data.domain_hint;
+        }
+        if (data.extracted_reference_proof) {
+          document.getElementById("intakeReference").value = data.extracted_reference_proof;
+        }
+        setStatus("intakeOcrStatus", "题干识别完成，请核对上方公式预览后点击解析生成。");
+      } catch (err) {
+        setStatus("intakeOcrStatus", `题目识图失败：${err.message}`, true);
+      }
+    }
+
+    function ocrIntakePhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => ocrIntakeStatementImage(reader.result);
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    async function finishIntakeSuccess(coreProb) {
+      const coreId = coreProb.problem_id;
+      const statusNote = coreProb.reference_status === "ai_generated_unverified"
+        ? "（AI 双路复核参考证明已标为“待抽检”，Tab 3 将显示软警告）"
+        : "";
+      intakeSubmitting = false;
+      resetIntakeForm();
+      closeIntakeModal();
+      allUnits = await fetchJsonChecked("/api/units");
+      currentUnitId = "custom_intake";
+      populateUnitSelectors();
+      await loadUnitData("custom_intake", coreId);
+      goToCaptureTab();
+      showToast(`录题成功：${coreProb.title} ${statusNote}，已置顶本题专属前置卡片（Tab 0 可查看全部迷你起跑线）。`);
+    }
+
+    async function submitIntakeProblem() {
+      const statement = document.getElementById("intakeStatement").value.trim();
+      if (!statement) {
+        setStatus("intakeStatus", "请先输入或拍照识别数学证明题题干。", true);
+        return;
+      }
+      const btn = document.getElementById("intakeSubmitBtn");
+      btn.disabled = true;
+      intakeSubmitting = true;
+      const origText = btn.textContent;
+      btn.textContent = "解析与双路复核中...";
+      setStatus("intakeStatus", "正在结构化解析题干、生成前置卡片与配对变体题...");
+      try {
+        const refRaw = document.getElementById("intakeReference").value.trim();
+        const res = await fetchJsonChecked("/api/problems/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            latex_statement: statement,
+            domain_hint: document.getElementById("intakeDomain").value.trim(),
+            title_hint: document.getElementById("intakeTitle").value.trim(),
+            reference_proof: refRaw || null,
+            created_by_student_id: getStudentId(),
+          }),
+        });
+        await finishIntakeSuccess(res.core);
+      } catch (err) {
+        intakeSubmitting = false;
+        setStatus("intakeStatus", `自由录题失败：${err.message}`, true);
+        showToast(`自由录题失败：${err.message}`, true);
+      } finally {
+        intakeSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function generateByoIntakePrompt() {
+      const statement = document.getElementById("intakeStatement").value.trim();
+      if (!statement) {
+        setStatus("intakeByoStatus", "请先在上方填写题干内容。", true);
+        return;
+      }
+      const btn = document.getElementById("intakeByoPromptBtn");
+      btn.disabled = true;
+      try {
+        const refRaw = document.getElementById("intakeReference").value.trim();
+        const res = await fetchJsonChecked("/api/problems/intake/byo-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            latex_statement: statement,
+            domain_hint: document.getElementById("intakeDomain").value.trim(),
+            reference_proof: refRaw || null,
+          }),
+        });
+        document.getElementById("intakeByoPrompt").value = res.prompt || "";
+        await copyTextWithFallback(res.prompt || "");
+        setStatus("intakeByoStatus", "已生成并复制建题提示词！请粘贴至 ChatGPT / Gemini 网页版后，将返回的 JSON 贴回下方。");
+      } catch (err) {
+        setStatus("intakeByoStatus", `生成建题提示词失败：${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyByoIntakePromptAgain() {
+      const prompt = document.getElementById("intakeByoPrompt").value;
+      if (!prompt) {
+        setStatus("intakeByoStatus", "请先点击“生成建题提示词并复制”。", true);
+        return;
+      }
+      try {
+        await copyTextWithFallback(prompt);
+        setStatus("intakeByoStatus", "已再次复制建题提示词。");
+      } catch (err) {
+        setStatus("intakeByoStatus", `复制失败：${err.message}`, true);
+      }
+    }
+
+    async function importByoIntakeJson() {
+      const statement = document.getElementById("intakeStatement").value.trim();
+      const rawJson = document.getElementById("intakeByoJson").value.trim();
+      if (!statement) {
+        setStatus("intakeByoStatus", "请先在上方填写题干内容。", true);
+        return;
+      }
+      if (!rawJson) {
+        setStatus("intakeByoStatus", "请先粘贴 ChatGPT / Gemini 返回的 JSON。", true);
+        return;
+      }
+      const btn = document.getElementById("intakeByoImportBtn");
+      btn.disabled = true;
+      intakeSubmitting = true;
+      try {
+        const refRaw = document.getElementById("intakeReference").value.trim();
+        const res = await fetchJsonChecked("/api/problems/intake/byo-import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            latex_statement: statement,
+            raw_json: rawJson,
+            reference_proof: refRaw || null,
+            created_by_student_id: getStudentId(),
+          }),
+        });
+        await finishIntakeSuccess(res.core);
+      } catch (err) {
+        intakeSubmitting = false;
+        setStatus("intakeByoStatus", `BYO 建题导入失败：${err.message}`, true);
+      } finally {
+        intakeSubmitting = false;
+        btn.disabled = false;
+      }
+    }
+
+    // --- Student Config & Blinded Link ---
     async function loadStudentConfig() {
       try {
         const cfg = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/config`);
@@ -703,7 +1318,8 @@
 
     async function copyBlindedStudentLink() {
       const sid = encodeURIComponent(getStudentId());
-      const url = `${window.location.origin}/?student=${sid}&student_view=1`;
+      const unitParam = encodeURIComponent(currentUnitId);
+      const url = `${window.location.origin}/?student=${sid}&unit=${unitParam}&student_view=1`;
       try {
         await copyTextWithFallback(url);
         setStatus("groupConfigStatus", `已复制盲法学生链接：${url}`);
@@ -712,13 +1328,19 @@
       }
     }
 
-    async function loadPrimerAndReadiness() {
-      if (!primerData) {
-        primerData = await fetchJsonChecked("/api/primer");
-        renderPrimerSection();
-        renderOpenBookToolbox();
+    // --- Tab 0: Universal Primer & Readiness Quiz ---
+    function findRadioByQuestion(qid, targetVal) {
+      const radios = document.querySelectorAll('#primerQuiz input[type="radio"]');
+      const expectedName = `rq_${qid}`;
+      for (const r of radios) {
+        if (r.name !== expectedName) continue;
+        if (targetVal === undefined) {
+          if (r.checked) return r;
+        } else if (r.value === String(targetVal)) {
+          return r;
+        }
       }
-      await resetAndLoadReadinessUI();
+      return null;
     }
 
     async function resetAndLoadReadinessUI() {
@@ -731,12 +1353,19 @@
       document.getElementById("readinessResult").textContent = "";
 
       const badge = document.getElementById("readinessBadge");
+      const quiz = (primerData && primerData.readiness_quiz) || [];
+      if (!quiz.length) {
+        badge.textContent = "热身小测：自录题免测";
+        return;
+      }
       try {
-        const saved = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness`);
+        const saved = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/readiness?unit_id=${encodeURIComponent(currentUnitId)}`
+        );
         if (saved && saved.total) {
           badge.textContent = `热身小测：${saved.score} / ${saved.total}`;
           for (const [qid, idx] of Object.entries(saved.answers || {})) {
-            const radio = document.querySelector(`input[name="rq_${qid}"][value="${idx}"]`);
+            const radio = findRadioByQuestion(qid, idx);
             if (radio) radio.checked = true;
           }
         } else {
@@ -749,71 +1378,163 @@
 
     function renderPrimerSection() {
       if (!primerData) return;
-      document.getElementById("primerTitle").textContent = primerData.title || "UTM MAT139H5 零基础起跑线";
+      document.getElementById("primerTitle").textContent = primerData.title || `${getUnitLabel(currentUnitId)} 零基础起跑线`;
       document.getElementById("primerSubtitle").textContent = primerData.subtitle || "";
 
-      const defsEl = document.getElementById("primerDefs");
-      defsEl.innerHTML = (primerData.definitions || []).map(d => `
-        <div class="primer-box">
-          <h4>${escapeHtml(d.title)}</h4>
-          <div><strong>大白话直觉：</strong>${formatProofHtml(d.intuition)}</div>
-          <div style="margin-top:6px;"><strong>严格定义：</strong>${formatProofHtml(d.formal_latex)}</div>
-          <div class="muted" style="margin-top:6px;">例子：${formatProofHtml(d.example_latex)}</div>
-          <div class="primer-trap"><strong>避坑：</strong>${formatProofHtml(d.common_trap)}</div>
-        </div>
-      `).join("");
-      renderMath(defsEl);
+      const defs = primerData.definitions || [];
+      const defsCard = document.getElementById("primerDefsCard");
+      defsCard.style.display = defs.length ? "block" : "none";
+      if (defs.length) {
+        document.getElementById("primerDefsTitle").textContent = `第一步：${defs.length} 个底层核心定义`;
+        const defsEl = document.getElementById("primerDefs");
+        defsEl.innerHTML = defs.map(d => {
+          const intuition = d.intuition || d.summary || "";
+          const formal = d.formal_latex || d.latex || "";
+          const example = d.example_latex || d.example || "";
+          const trapHtml = d.common_trap
+            ? `<div class="primer-trap"><strong>避坑：</strong>${formatProofHtml(d.common_trap)}</div>`
+            : "";
+          return `
+            <div class="primer-box">
+              <h4>${escapeHtml(d.title || "")}</h4>
+              ${intuition ? `<div><strong>大白话直觉：</strong>${formatProofHtml(intuition)}</div>` : ""}
+              ${formal ? `<div style="margin-top:6px;"><strong>严格定义：</strong>${formatProofHtml(formal)}</div>` : ""}
+              ${example ? `<div class="muted" style="margin-top:6px;">例子：${formatProofHtml(example)}</div>` : ""}
+              ${trapHtml}
+            </div>
+          `;
+        }).join("");
+        renderMath(defsEl);
+      }
 
-      const benchEl = document.getElementById("primerBenchmarks");
-      benchEl.innerHTML = (primerData.benchmarks || []).map(b => `
-        <div class="primer-box">
-          <h4>${escapeHtml(b.title)}</h4>
-          <div class="math-hero" style="margin:6px 0;">${formatProofHtml(b.formula_latex)}</div>
-          <div><strong>收敛：</strong>${formatProofHtml(b.converges_when)}</div>
-          <div><strong>发散：</strong>${formatProofHtml(b.diverges_when)}</div>
-          <div class="muted" style="margin-top:6px;">${formatProofHtml(b.memory_hook)}</div>
-        </div>
-      `).join("");
-      renderMath(benchEl);
+      const benchmarks = primerData.benchmarks || [];
+      const benchCard = document.getElementById("primerBenchmarksCard");
+      benchCard.style.display = benchmarks.length ? "block" : "none";
+      if (benchmarks.length) {
+        document.getElementById("primerBenchmarksTitle").textContent = `第二步：${benchmarks.length} 把常用的“标准尺子 / 检验标尺”`;
+        const benchEl = document.getElementById("primerBenchmarks");
+        benchEl.innerHTML = benchmarks.map(b => {
+          const stmt = b.formula_latex || b.statement_latex || b.latex || "";
+          const rule = b.rule_of_thumb || b.how_to_use || b.rule || "";
+          return `
+            <div class="primer-box">
+              <h4>${escapeHtml(b.title || "")}</h4>
+              ${stmt ? `<div class="math-hero" style="margin:6px 0;">${formatProofHtml(stmt)}</div>` : ""}
+              ${b.converges_when ? `<div><strong>收敛：</strong>${formatProofHtml(b.converges_when)}</div>` : ""}
+              ${b.diverges_when ? `<div><strong>发散：</strong>${formatProofHtml(b.diverges_when)}</div>` : ""}
+              ${rule ? `<div style="margin-top:6px;"><strong>使用口诀：</strong>${formatProofHtml(rule)}</div>` : ""}
+              ${b.memory_hook ? `<div class="muted" style="margin-top:6px;">${formatProofHtml(b.memory_hook)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+        renderMath(benchEl);
+      }
 
-      const cardsEl = document.getElementById("primerToolCards");
-      cardsEl.innerHTML = (primerData.tool_cards || []).map(c => `
-        <div class="primer-box">
-          <h4>${escapeHtml(c.name)}</h4>
-          <div><strong>什么时候看它：</strong>${formatProofHtml(c.when_to_look_at_it)}</div>
-          <div style="margin-top:6px;"><strong>必写前提：</strong><ul>${(c.mandatory_hypotheses || []).map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>
-          <div><strong>结论：</strong>${formatProofHtml(c.conclusion_latex)}</div>
-          <div class="primer-trap"><strong>注意：</strong>${formatProofHtml(c.watch_out)}</div>
-        </div>
-      `).join("");
-      renderMath(cardsEl);
+      const toolCards = primerData.tool_cards || [];
+      const cardsCard = document.getElementById("primerToolCardsCard");
+      cardsCard.style.display = toolCards.length ? "block" : "none";
+      if (toolCards.length) {
+        document.getElementById("primerToolCardsTitle").textContent = `第三步：认识 ${toolCards.length} 件证明工具零件（只给前提与结论，不塞死板套路）`;
+        const cardsEl = document.getElementById("primerToolCards");
+        cardsEl.innerHTML = toolCards.map(c => {
+          const cardName = c.name || c.title || "";
+          const whenToUse = c.when_to_use || c.when_to_look_at_it || c.trigger || "";
+          const formula = c.formula_latex || c.core_statement_latex || c.statement_latex || "";
+          const conclusion = c.conclusion_latex || "";
+          const trap = c.common_trap || c.watch_out || "";
+          const hyps = c.mandatory_hypotheses || [];
+          return `
+            <div class="primer-box">
+              <h4>${escapeHtml(cardName)}</h4>
+              ${whenToUse ? `<div><strong>什么时候看它：</strong>${formatProofHtml(whenToUse)}</div>` : ""}
+              ${formula ? `<div style="margin-top:6px;"><strong>核心陈述：</strong>${formatProofHtml(formula)}</div>` : ""}
+              ${hyps.length ? `<div style="margin-top:6px;"><strong>必写前提：</strong><ul>${hyps.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
+              ${conclusion ? `<div><strong>结论：</strong>${formatProofHtml(conclusion)}</div>` : ""}
+              ${trap ? `<div class="primer-trap"><strong>注意：</strong>${formatProofHtml(trap)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+        renderMath(cardsEl);
+      }
 
-      const quizEl = document.getElementById("primerQuiz");
-      quizEl.innerHTML = (primerData.readiness_quiz || []).map((q, qi) => `
-        <div class="primer-box" style="margin-bottom:10px;">
-          <div><strong>Q${qi + 1}.</strong> ${formatProofHtml(q.prompt_latex)}</div>
-          <div style="margin-top:6px;">
-            ${(q.options || []).map((opt, oi) => `
-              <label style="display:block;margin:4px 0;">
-                <input type="radio" name="rq_${escapeHtml(q.question_id)}" value="${oi}" />
-                ${formatProofHtml(opt)}
-              </label>
-            `).join("")}
+      const quiz = primerData.readiness_quiz || [];
+      const quizCard = document.getElementById("primerQuizCard");
+      const miniCard = document.getElementById("customMiniPrimerCard");
+      if (!quiz.length) {
+        quizCard.style.display = "none";
+        miniCard.style.display = "block";
+        document.getElementById("primerQuiz").innerHTML = "";
+      } else {
+        quizCard.style.display = "block";
+        miniCard.style.display = "none";
+        const quizEl = document.getElementById("primerQuiz");
+        quizEl.innerHTML = quiz.map((q, qi) => `
+          <div class="primer-box" style="margin-bottom:10px;">
+            <div><strong>Q${qi + 1}.</strong> ${formatProofHtml(q.prompt_latex)}</div>
+            <div style="margin-top:6px;">
+              ${(q.options || []).map((opt, oi) => `
+                <label style="display:block;margin:4px 0;">
+                  <input type="radio" name="rq_${escapeHtml(q.question_id)}" value="${oi}" />
+                  ${formatProofHtml(opt)}
+                </label>
+              `).join("")}
+            </div>
+            <div id="rq_fb_${escapeHtml(q.question_id)}" class="muted" style="margin-top:6px;"></div>
           </div>
-          <div id="rq_fb_${escapeHtml(q.question_id)}" class="muted" style="margin-top:6px;"></div>
-        </div>
-      `).join("");
-      renderMath(quizEl);
+        `).join("");
+        renderMath(quizEl);
+      }
+    }
+
+    function renderCustomMiniPrimer() {
+      const box = document.getElementById("customMiniPrimerList");
+      const coreProblems = allProblems.filter(p => p.role === "core");
+      if (!coreProblems.length) {
+        box.innerHTML = `<div class="primer-box muted">暂无自录题，点击顶部『＋ 自由录题 / 拍题』即可添加任意数学证明题。系统会自动为每道题生成专属前置卡片并展示在此处。</div>`;
+        return;
+      }
+      box.innerHTML = coreProblems.map(p => {
+        const prereqs = p.prerequisite_cards || [];
+        const prereqHtml = prereqs.length
+          ? `<div class="grid-2" style="margin-top:10px;">${prereqs.map(c => `
+              <div class="primer-box" style="background:#ffffff;">
+                <div class="toolbar" style="justify-content:space-between;margin-bottom:4px;">
+                  <strong>${escapeHtml(c.title || "")}</strong>
+                  <span class="pill domain">${escapeHtml(getCardKindLabel(c.kind))}</span>
+                </div>
+                <div>${formatProofHtml(c.statement_latex || "")}</div>
+                ${c.when_to_use ? `<div class="muted" style="margin-top:4px;"><strong>何时使用：</strong>${formatProofHtml(c.when_to_use)}</div>` : ""}
+                ${(c.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>必写前提：</strong><ul>${c.mandatory_hypotheses.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
+                ${c.common_trap ? `<div class="primer-trap"><strong>注意：</strong>${formatProofHtml(c.common_trap)}</div>` : ""}
+              </div>
+            `).join("")}</div>`
+          : `<div class="muted" style="margin-top:6px;">该题暂无前置概念卡片。</div>`;
+        return `
+          <div class="card" style="margin-bottom:12px;">
+            <div class="toolbar" style="justify-content:space-between;">
+              <h4 style="margin:0;">${escapeHtml(p.title)}</h4>
+              <div class="toolbar">
+                ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
+                ${getReferenceStatusBadge(p.reference_status)}
+              </div>
+            </div>
+            <div class="math-hero">${formatProofHtml(p.latex_statement)}</div>
+            ${prereqHtml}
+          </div>
+        `;
+      }).join("");
+      renderMath(box);
     }
 
     async function submitReadinessQuiz() {
       if (!primerData) return;
       const quiz = primerData.readiness_quiz || [];
+      if (!quiz.length) return;
       const answers = {};
       const missing = [];
       for (let i = 0; i < quiz.length; i++) {
         const q = quiz[i];
-        const chosen = document.querySelector(`input[name="rq_${q.question_id}"]:checked`);
+        const chosen = findRadioByQuestion(q.question_id);
         if (!chosen) {
           missing.push(`Q${i + 1}`);
         } else {
@@ -828,11 +1549,14 @@
       const btn = document.getElementById("readinessSubmitBtn");
       btn.disabled = true;
       try {
-        const res = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/readiness-check`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ answers })
-        });
+        const res = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/readiness-check?unit_id=${encodeURIComponent(currentUnitId)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers })
+          }
+        );
         for (const fb of (res.per_question_feedback || [])) {
           const el = document.getElementById(`rq_fb_${fb.question_id}`);
           if (el) {
@@ -856,36 +1580,88 @@
       }
     }
 
-    function renderOpenBookToolbox() {
-      if (!primerData) return;
+    // --- Tab 1: Capture & Merged Open-Book Toolbox ---
+    function renderOpenBookToolbox(prob = null) {
       const bar = document.getElementById("openBookToolbox");
-      bar.innerHTML = (primerData.tool_cards || []).map(c => `
-        <button type="button" class="toolbox-chip" data-card-id="${escapeHtml(c.card_id)}" onclick="toggleToolboxCard(this)">
-          ${escapeHtml(c.name.split("(")[0].trim())}
-        </button>
-      `).join("");
+      const detail = document.getElementById("openBookDetail");
+      openBookCards = [];
+      activeToolboxCardKey = null;
+      if (detail) detail.style.display = "none";
+
+      const prereqs = (prob && prob.prerequisite_cards) || [];
+      prereqs.forEach((c, idx) => {
+        openBookCards.push({
+          _key: `prereq:${idx}:${c.card_id || idx}`,
+          _source: "prereq",
+          card_id: c.card_id || `prereq_${idx}`,
+          name: c.title || c.name || "本题前置概念",
+          kind: c.kind || "theorem",
+          when_to_use: c.when_to_use || "",
+          formula_latex: c.statement_latex || "",
+          conclusion_latex: "",
+          mandatory_hypotheses: c.mandatory_hypotheses || [],
+          common_trap: c.common_trap || "",
+        });
+      });
+
+      const unitCards = (primerData && primerData.tool_cards) || [];
+      unitCards.forEach((c, idx) => {
+        openBookCards.push({
+          _key: `unit:${idx}:${c.card_id || idx}`,
+          _source: "unit",
+          card_id: c.card_id || `unit_card_${idx}`,
+          name: c.name || c.title || "工具卡",
+          kind: "technique",
+          when_to_use: c.when_to_use || c.when_to_look_at_it || c.trigger || "",
+          formula_latex: c.formula_latex || c.core_statement_latex || c.statement_latex || "",
+          conclusion_latex: c.conclusion_latex || "",
+          mandatory_hypotheses: c.mandatory_hypotheses || [],
+          common_trap: c.common_trap || c.watch_out || "",
+        });
+      });
+
+      if (!openBookCards.length) {
+        bar.innerHTML = `<span class="muted">当前单元暂无通用工具卡；选中含前置卡片的题目后将在此置顶显示。</span>`;
+        return;
+      }
+
+      bar.innerHTML = openBookCards.map(c => {
+        const shortName = String(c.name || "").split("(")[0].trim() || c.name;
+        const badgeText = c._source === "prereq" ? "本题专属 · " : "";
+        const extraCls = c._source === "prereq" ? " prereq" : "";
+        return `
+          <button type="button" class="toolbox-chip${extraCls}" data-card-key="${escapeHtml(c._key)}" onclick="toggleToolboxCard(this)">
+            ${escapeHtml(badgeText)}${escapeHtml(shortName)}
+          </button>
+        `;
+      }).join("");
+      renderMath(bar);
     }
 
     function toggleToolboxCard(btn) {
-      if (!primerData) return;
-      const cardId = btn.dataset.cardId;
+      const cardKey = btn.dataset.cardKey;
       const detail = document.getElementById("openBookDetail");
       document.querySelectorAll(".toolbox-chip").forEach(el => el.classList.remove("open"));
-      if (activeToolboxCardId === cardId && detail.style.display === "block") {
-        activeToolboxCardId = null;
+      if (activeToolboxCardKey === cardKey && detail.style.display === "block") {
+        activeToolboxCardKey = null;
         detail.style.display = "none";
         return;
       }
-      activeToolboxCardId = cardId;
+      activeToolboxCardKey = cardKey;
       btn.classList.add("open");
-      const card = (primerData.tool_cards || []).find(c => c.card_id === cardId);
+      const card = openBookCards.find(c => c._key === cardKey);
       if (!card) return;
-      pushEvent("theorem_peek", cardId);
+      pushEvent("theorem_peek", card.card_id);
+      const sourceBadge = card._source === "prereq"
+        ? `<span class="pill domain" style="margin-left:6px;">本题专属 · ${escapeHtml(getCardKindLabel(card.kind))}</span>`
+        : `<span class="pill" style="margin-left:6px;">单元工具卡</span>`;
       detail.innerHTML = `
-        <strong>${escapeHtml(card.name)}</strong>
-        <div><strong>必写前提：</strong>${(card.mandatory_hypotheses || []).map(h => formatProofHtml(h)).join("；")}</div>
-        <div><strong>结论：</strong>${formatProofHtml(card.conclusion_latex)}</div>
-        <div class="muted"><strong>注意：</strong>${formatProofHtml(card.watch_out)}</div>
+        <div><strong>${escapeHtml(card.name)}</strong>${sourceBadge}</div>
+        ${card.when_to_use ? `<div style="margin-top:4px;"><strong>何时看它：</strong>${formatProofHtml(card.when_to_use)}</div>` : ""}
+        ${card.formula_latex ? `<div style="margin-top:4px;"><strong>核心陈述：</strong>${formatProofHtml(card.formula_latex)}</div>` : ""}
+        ${(card.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>必写前提：</strong>${card.mandatory_hypotheses.map(h => formatProofHtml(h)).join("；")}</div>` : ""}
+        ${card.conclusion_latex ? `<div style="margin-top:4px;"><strong>结论：</strong>${formatProofHtml(card.conclusion_latex)}</div>` : ""}
+        ${card.common_trap ? `<div class="muted" style="margin-top:4px;"><strong>注意：</strong>${formatProofHtml(card.common_trap)}</div>` : ""}
       `;
       detail.style.display = "block";
       renderMath(detail);
@@ -923,16 +1699,23 @@
       await resetAndLoadReadinessUI();
       const active = document.querySelector(".panel.active").id;
       if (active === "tab-audit") loadAuditList();
-      if (active === "tab-teach") refreshTeachingItems();
+      if (active === "tab-teach") loadTeachingItems();
       if (active === "tab-report") loadPatchbookAndAnalytics();
     }
 
     async function refreshProgressPill() {
       try {
         const sum = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/traces/summary`);
-        const coreTotal = allProblems.filter(p => p.role === "core").length || 12;
-        document.getElementById("progressPill").textContent =
-          `已完成 ${sum.completed_problem_ids.length} / ${coreTotal} 题（共 ${sum.trace_count} 条记录）`;
+        const unitCoreIds = new Set(allProblems.filter(p => p.role === "core").map(p => p.problem_id));
+        const coreTotal = unitCoreIds.size;
+        const completedSet = new Set(sum.completed_problem_ids || []);
+        let unitDone = 0;
+        for (const pid of unitCoreIds) {
+          if (completedSet.has(pid)) unitDone += 1;
+        }
+        document.getElementById("progressPill").textContent = coreTotal > 0
+          ? `本单元已完成 ${unitDone} / ${coreTotal} 题（总记录 ${sum.trace_count} 条）`
+          : `当前单元暂无题目（总记录 ${sum.trace_count} 条）`;
       } catch (_) {}
     }
 
@@ -943,28 +1726,41 @@
           document.getElementById("studentId").value = urlStudent;
           lastStudentId = urlStudent;
         }
+
         const status = await fetchJsonChecked("/api/status");
         currentApiMode = status.api_mode;
+        metaSkillCategories = status.meta_skill_categories || {};
         document.getElementById("apiModeBadge").textContent =
           status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
         document.getElementById("offlineModeNotice").style.display =
           status.api_mode === "live" ? "none" : "block";
 
-        allProblems = await fetchJsonChecked("/api/problems");
-        const coreOptions = allProblems
-          .filter(p => p.role === "core")
-          .map(p => `<option value="${escapeHtml(p.problem_id)}">${escapeHtml(p.problem_id)} · ${escapeHtml(p.title)}</option>`)
-          .join("");
-        document.getElementById("problemSelect").innerHTML = coreOptions;
-        document.getElementById("byoProblemSelect").innerHTML = coreOptions;
+        allUnits = await fetchJsonChecked("/api/units");
+        const urlUnit = URL_PARAMS.get("unit");
+        if (urlUnit && allUnits.some(u => u.unit_id === urlUnit)) {
+          currentUnitId = urlUnit;
+        } else if (IS_STUDENT_VIEW) {
+          currentUnitId = DEFAULT_UNIT_ID;
+        } else if (allUnits.some(u => u.unit_id === status.default_unit_id)) {
+          currentUnitId = status.default_unit_id;
+        } else if (allUnits.length) {
+          currentUnitId = allUnits[0].unit_id;
+        }
+
+        populateUnitSelectors();
+        populateSkillFilter();
 
         setupDraftTracker();
         setupCanvas();
         setupClipboardPaste();
+        window.addEventListener("keydown", e => {
+          if (e.key === "Escape" && document.getElementById("intakeModal").classList.contains("open")) {
+            closeIntakeModal();
+          }
+        });
+
         await loadStudentConfig();
-        await loadPrimerAndReadiness();
-        renderSelectedProblem();
-        await refreshProgressPill();
+        await loadUnitData(currentUnitId);
         applyStudentViewRestrictions();
       } catch (err) {
         showToast(`初始化失败：${err.message}`, true);
@@ -974,10 +1770,53 @@
     function renderSelectedProblem() {
       const pid = document.getElementById("problemSelect").value;
       currentProblemId = pid;
-      const prob = allProblems.find(p => p.problem_id === pid);
+      const prob = allProblems.find(p => p.problem_id === pid) || null;
       const box = document.getElementById("problemStatement");
-      box.innerHTML = prob ? formatProofHtml(prob.latex_statement) : "";
-      renderMath(box);
+      const domainPill = document.getElementById("problemDomainPill");
+      const metaDetails = document.getElementById("problemMetaDetails");
+      const metaBody = document.getElementById("problemMetaBody");
+      const submitBtn = document.getElementById("submitTraceBtn");
+      const ocrBtn = document.getElementById("ocrCanvasBtn");
+
+      if (!prob) {
+        box.innerHTML = currentUnitId === "custom_intake"
+          ? "暂无自录题，点击顶部『＋ 自由录题 / 拍题』即可添加任意数学证明题"
+          : "当前单元暂无核心证明题。";
+        domainPill.style.display = "none";
+        metaDetails.style.display = "none";
+        submitBtn.disabled = true;
+        ocrBtn.disabled = true;
+      } else {
+        box.innerHTML = formatProofHtml(prob.latex_statement);
+        renderMath(box);
+        if (prob.domain) {
+          domainPill.textContent = prob.domain;
+          domainPill.style.display = "inline-block";
+        } else {
+          domainPill.style.display = "none";
+        }
+        const assumptions = prob.assumptions || [];
+        const goal = prob.goal || "";
+        if (assumptions.length || goal) {
+          let metaHtml = "";
+          if (assumptions.length) {
+            metaHtml += `<div><strong>已知前提（Assumptions）：</strong><ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul></div>`;
+          }
+          if (goal) {
+            metaHtml += `<div><strong>待证目标（Goal）：</strong>${formatProofHtml(goal)}</div>`;
+          }
+          metaBody.innerHTML = metaHtml;
+          renderMath(metaBody);
+          metaDetails.style.display = "block";
+        } else {
+          metaDetails.style.display = "none";
+          metaBody.innerHTML = "";
+        }
+        submitBtn.disabled = false;
+        ocrBtn.disabled = false;
+      }
+
+      renderOpenBookToolbox(prob);
 
       traceEvents = [];
       problemOpenedAt = Date.now();
@@ -1001,10 +1840,6 @@
       document.getElementById("captureStatus").textContent = "";
       document.getElementById("traceEventCounter").textContent = "已记录过程事件：0 条";
       document.getElementById("followupCard").style.display = "none";
-      activeToolboxCardId = null;
-      const tbDetail = document.getElementById("openBookDetail");
-      if (tbDetail) tbDetail.style.display = "none";
-      document.querySelectorAll(".toolbox-chip").forEach(el => el.classList.remove("open"));
       clearCanvas(false);
     }
 
@@ -1148,13 +1983,21 @@
 
     function setupClipboardPaste() {
       window.addEventListener("paste", event => {
-        // Only intercept screenshot paste when Tab 1 (Capture) is active
-        if (!document.getElementById("tab-capture").classList.contains("active")) return;
+        const modalOpen = document.getElementById("intakeModal").classList.contains("open");
         const items = (event.clipboardData && event.clipboardData.items) || [];
         for (const item of items) {
           if (item.type && item.type.startsWith("image/")) {
             const file = item.getAsFile();
             if (!file) continue;
+            if (modalOpen) {
+              if (intakeMode !== "ai") return;
+              const reader = new FileReader();
+              reader.onload = () => ocrIntakeStatementImage(reader.result);
+              reader.readAsDataURL(file);
+              return;
+            }
+            // Only intercept scratchpad paste when Tab 1 (Capture) is active
+            if (!document.getElementById("tab-capture").classList.contains("active")) return;
             const reader = new FileReader();
             reader.onload = () => runOcr(reader.result);
             reader.readAsDataURL(file);
@@ -1182,6 +2025,10 @@
 
     async function runOcr(imageDataUrl) {
       const pid = document.getElementById("problemSelect").value;
+      if (!pid) {
+        setStatus("ocrResult", "请先选择或录入一道题目。", true);
+        return;
+      }
       setStatus("ocrResult", "正在识别手写草稿与涂改痕迹...");
       try {
         const data = await fetchJsonChecked("/api/ocr-scratchpad", {
@@ -1212,12 +2059,16 @@
     }
 
     async function submitTrace() {
+      const pid = document.getElementById("problemSelect").value;
+      if (!pid) {
+        setStatus("captureStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        return;
+      }
       if (pendingDeletedBuf.trim()) {
         pushEvent("delete", pendingDeletedBuf.slice(0, 120));
         pendingDeletedBuf = "";
       }
       const studentId = getStudentId();
-      const pid = document.getElementById("problemSelect").value;
       currentTraceId = `${pid}_${Date.now()}`;
       const canvas = document.getElementById("scratchpad");
       const scratchpad_image_b64 = canvasHistory.length > 1 ? canvas.toDataURL("image/jpeg", 0.75) : null;
@@ -1309,9 +2160,12 @@
       const studentId = getStudentId();
       const btn = document.getElementById("exportBundleBtn");
       btn.disabled = true;
-      showToast(`正在打包导出 ${studentId} 的 student_bundle.zip...`);
+      showToast(`正在打包导出 ${studentId}（${currentUnitId}）的 student_bundle.zip...`);
       try {
-        const resp = await fetch(`/api/students/${encodeURIComponent(studentId)}/export-bundle`, { method: "POST" });
+        const resp = await fetch(
+          `/api/students/${encodeURIComponent(studentId)}/export-bundle?unit_id=${encodeURIComponent(currentUnitId)}`,
+          { method: "POST" }
+        );
         if (!resp.ok) {
           const errData = await resp.json().catch(() => ({}));
           throw new Error(errData.detail || `导出失败 (HTTP ${resp.status})`);
@@ -1320,10 +2174,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${studentId}_student_bundle.zip`;
+        a.download = `${studentId}_${currentUnitId}_student_bundle.zip`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`已下载 ${studentId}_student_bundle.zip！`);
+        showToast(`已下载 ${studentId}_${currentUnitId}_student_bundle.zip！`);
       } catch (err) {
         showToast(`导出失败：${err.message}`, true);
       } finally {
@@ -1337,16 +2191,16 @@
       btn.disabled = true;
       const origText = btn.textContent;
       btn.textContent = "生成中...";
-      showToast(`正在为 ${studentId} 模拟生成教学包...`);
+      showToast(`正在为 ${studentId}（${getUnitLabel(currentUnitId)}）模拟生成教学包...`);
       try {
         const data = await fetchJsonChecked(
-          `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?max_problems=4`,
+          `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?unit_id=${encodeURIComponent(currentUnitId)}&max_problems=4`,
           { method: "POST" }
         );
         showToast(`已为 ${studentId} 生成并导入 ${data.imported_count} 条教学项！可前往 Tab 2 抽检或 Tab 3 学习。`);
         const active = document.querySelector(".panel.active").id;
         if (active === "tab-audit") loadAuditList();
-        if (active === "tab-teach") refreshTeachingItems();
+        if (active === "tab-teach") loadTeachingItems();
         if (active === "tab-report") loadPatchbookAndAnalytics();
       } catch (err) {
         showToast(`模拟生成失败：${err.message}`, true);
@@ -1359,9 +2213,12 @@
     // --- BYO-Chat Bridge ---
     async function copyByoProfilePrompt() {
       try {
-        const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/profile-prompt`, { method: "POST" });
+        const data = await fetchJsonChecked(
+          `/api/students/${encodeURIComponent(getStudentId())}/byo/profile-prompt?unit_id=${encodeURIComponent(currentUnitId)}`,
+          { method: "POST" }
+        );
         await copyTextWithFallback(data.prompt);
-        setStatus("byoStatus", `已复制学生画像 Prompt（含 ${data.trace_count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。`);
+        setStatus("byoStatus", `已复制当前单元画像 Prompt（含 ${data.trace_count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。`);
       } catch (err) {
         setStatus("byoStatus", `复制失败：${err.message}`, true);
       }
@@ -1369,6 +2226,10 @@
 
     async function copyByoTeachingPrompt() {
       const pid = document.getElementById("byoProblemSelect").value;
+      if (!pid) {
+        setStatus("byoStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        return;
+      }
       try {
         const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/teaching-prompt`, {
           method: "POST",
@@ -1398,6 +2259,10 @@
 
     async function importByoTeaching() {
       const pid = document.getElementById("byoProblemSelect").value;
+      if (!pid) {
+        setStatus("byoStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        return;
+      }
       const raw_json = document.getElementById("byoJsonInput").value;
       try {
         const data = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/byo/import-teaching`, {
@@ -1412,7 +2277,7 @@
       }
     }
 
-    // --- Audit ---
+    // --- Tab 2: Audit & Live Reference Verification ---
     async function uploadTeachingBundle() {
       const file = document.getElementById("bundleUpload").files[0];
       if (!file) return;
@@ -1430,28 +2295,151 @@
       }
     }
 
+    async function verifyReferenceProof(problemId, refInputId = null, checksInputId = null, btn = null) {
+      if (!problemId) return;
+      const payload = { reference_status: "ai_verified_by_human" };
+      if (refInputId) {
+        const refEl = document.getElementById(refInputId);
+        if (refEl && refEl.value.trim()) {
+          payload.reference_proof = refEl.value.trim();
+        }
+      }
+      if (checksInputId) {
+        const chkEl = document.getElementById(checksInputId);
+        if (chkEl) {
+          const lines = chkEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          if (lines.length) payload.mandatory_checks = lines;
+        }
+      }
+      if (btn) btn.disabled = true;
+      try {
+        await fetchJsonChecked(`/api/problems/${encodeURIComponent(problemId)}/verify-reference`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        setStatus("auditStatus", `题目 ${problemId} 的参考证明已确认并更新为“人工已核验”，Tab 2/3 将实时生效！`);
+        showToast(`已核验参考证明：${problemId}`);
+        allProblems = await fetchJsonChecked(`/api/units/${encodeURIComponent(currentUnitId)}/problems`);
+        renderCustomMiniPrimer();
+        await loadAuditList();
+      } catch (err) {
+        setStatus("auditStatus", `核验参考证明失败：${err.message}`, true);
+        showToast(`核验参考证明失败：${err.message}`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function handleVerifyReferenceClick(btn) {
+      verifyReferenceProof(
+        btn.dataset.problemId,
+        btn.dataset.refInputId || null,
+        btn.dataset.checksInputId || null,
+        btn
+      );
+    }
+
+    function renderVerifyEditorHtml(prob, prefix, idx, openByDefault = false) {
+      const canEdit = prob && (prob.source === "custom_intake" || prob.reference_status === "ai_generated_unverified");
+      if (!canEdit) return "";
+      const refId = `ref_${prefix}_${idx}`;
+      const chkId = `checks_${prefix}_${idx}`;
+      const label = prefix === "var" ? "展开编辑并核验变体题参考证明" : "展开编辑并核验核心题参考证明";
+      return `
+        <details class="meta-details" ${openByDefault ? "open" : ""}>
+          <summary>${escapeHtml(label)}</summary>
+          <div class="mini-field" style="margin-top:8px;">
+            <label for="${escapeHtml(refId)}">参考证明（LaTeX，确认前可直接修订）</label>
+            <textarea id="${escapeHtml(refId)}" rows="3" style="width:100%;">${escapeHtml(prob.reference_proof || "")}</textarea>
+          </div>
+          <div class="mini-field">
+            <label for="${escapeHtml(chkId)}">逻辑核验清单（每行一条）</label>
+            <textarea id="${escapeHtml(chkId)}" rows="2" style="width:100%;">${escapeHtml((prob.mandatory_checks || []).join("\n"))}</textarea>
+          </div>
+          <button type="button" class="good"
+            data-problem-id="${escapeHtml(prob.problem_id)}"
+            data-ref-input-id="${escapeHtml(refId)}"
+            data-checks-input-id="${escapeHtml(chkId)}"
+            onclick="handleVerifyReferenceClick(this)">确认无误并标为人工已核验</button>
+        </details>
+      `;
+    }
+
     async function loadAuditList() {
       const container = document.getElementById("auditList");
+      const filterMode = document.getElementById("auditUnitFilter").value;
+      const query = filterMode === "all" ? "" : `?unit_id=${encodeURIComponent(currentUnitId)}`;
       try {
-        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/audit`);
+        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/audit${query}`);
         if (!rows.length) {
           container.innerHTML = "<div class='card muted'>暂无待抽检项。可上传 Colab 的 teaching_bundle.zip、使用右侧 BYO-Chat 导入，或点顶部“本地模拟生成教学包”。</div>";
           return;
         }
-        container.innerHTML = rows.map((row, idx) => `
-          <div class="card">
-            <h4>${escapeHtml(row.item.item_id)} · 状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
-            <div class="math-hero">${row.problem ? formatProofHtml(row.problem.latex_statement) : escapeHtml(row.item.problem_id)}</div>
-            <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
-            <div class="cot-box">${formatProofHtml(row.item.master_cot)}</div>
-            <div class="toolbar">
-              <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1" />
-              <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
-              <button class="danger" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_fallacy" onclick="handleAuditClick(this)">驳回（存在伪证）</button>
-              <button class="warn" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_off_style" onclick="handleAuditClick(this)">驳回（教材化偏离）</button>
+        container.innerHTML = rows.map((row, idx) => {
+          const prob = row.problem;
+          const vprob = row.variant_problem;
+          const coreUnverified = prob && prob.reference_status === "ai_generated_unverified";
+          const varUnverified = vprob && vprob.reference_status === "ai_generated_unverified";
+          const warnings = [];
+          for (const w of [...((prob && prob.critic_warnings) || []), ...((vprob && vprob.critic_warnings) || [])]) {
+            if (w && !warnings.includes(w)) warnings.push(w);
+          }
+
+          const warnBanner = (coreUnverified || varUnverified) ? `
+            <div class="notice-banner">
+              <strong>⚠️ 参考证明待人工核验（${coreUnverified && varUnverified ? "核心题与变体题" : coreUnverified ? "核心题" : "变体题"}为 AI 双路复核自动生成）</strong>
+              ${warnings.length ? `<ul>${warnings.map(w => `<li>${formatProofHtml(w)}</li>`).join("")}</ul>` : `<div style="margin-top:4px;">请展开下方核验框检查推导严谨性后一键确认。</div>`}
             </div>
-          </div>
-        `).join("");
+          ` : "";
+
+          const checks = (prob && prob.mandatory_checks) || [];
+          const checksHtml = checks.length ? `
+            <div class="checklist-box">
+              <strong>逻辑核验清单（mandatory_checks）：</strong>
+              <ul>${checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul>
+            </div>
+          ` : "";
+
+          const coreVerifyHtml = renderVerifyEditorHtml(prob, "core", idx, coreUnverified);
+
+          const variantHtml = vprob ? `
+            <details class="meta-details" ${varUnverified ? "open" : ""}>
+              <summary>配对变体题预览：${escapeHtml(vprob.problem_id)} · ${escapeHtml(vprob.title)} ${getReferenceStatusBadge(vprob.reference_status)}</summary>
+              <div class="math-hero" style="margin-top:8px;">${formatProofHtml(vprob.latex_statement)}</div>
+              ${(vprob.mandatory_checks || []).length ? `<div class="checklist-box"><strong>变体核验清单：</strong><ul>${vprob.mandatory_checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>` : ""}
+              <div style="margin-top:8px;"><strong>变体参考证明：</strong></div>
+              <div class="cot-box">${formatProofHtml(vprob.reference_proof)}</div>
+              ${renderVerifyEditorHtml(vprob, "var", idx, varUnverified)}
+            </details>
+          ` : "";
+
+          const domainBadge = prob && prob.domain ? `<span class="pill domain">${escapeHtml(prob.domain)}</span>` : "";
+          const unitBadge = prob && prob.unit_id ? `<span class="pill">${escapeHtml(prob.unit_id)}</span>` : "";
+          const refBadge = prob ? getReferenceStatusBadge(prob.reference_status) : "";
+
+          return `
+            <div class="card">
+              ${warnBanner}
+              <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
+                <h4 style="margin:0;">${escapeHtml(row.item.item_id)} · 抽检状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
+                <div class="toolbar">${unitBadge}${domainBadge}${refBadge}</div>
+              </div>
+              <div class="math-hero">${prob ? formatProofHtml(prob.latex_statement) : escapeHtml(row.item.problem_id)}</div>
+              ${checksHtml}
+              ${coreVerifyHtml}
+              ${variantHtml}
+              <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
+              <div class="cot-box">${formatProofHtml(row.item.master_cot)}</div>
+              <div class="toolbar">
+                <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1;min-width:180px;" />
+                <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
+                <button class="danger" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_fallacy" onclick="handleAuditClick(this)">驳回（存在伪证）</button>
+                <button class="warn" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_off_style" onclick="handleAuditClick(this)">驳回（教材化偏离）</button>
+              </div>
+            </div>
+          `;
+        }).join("");
         renderMath(container);
       } catch (err) {
         setStatus("auditStatus", `加载抽检列表失败：${err.message}`, true);
@@ -1477,12 +2465,14 @@
       }
     }
 
-    // --- Teach & Variant Transfer ---
-    async function refreshTeachingItems() {
+    // --- Tab 3: Teach & Variant Transfer (with Soft Warning) ---
+    async function loadTeachingItems() {
       const sel = document.getElementById("teachItemSelect");
       const box = document.getElementById("teachContent");
+      const filterMode = document.getElementById("teachUnitFilter").value;
+      const query = filterMode === "current" ? `?unit_id=${encodeURIComponent(currentUnitId)}` : "";
       try {
-        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/teaching-items`);
+        const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/teaching-items${query}`);
         if (!rows.length) {
           sel.innerHTML = "";
           box.innerHTML = "<div class='card muted'>尚无教学项，请先完成采集与导入教学包。</div>";
@@ -1490,14 +2480,20 @@
         }
         sel.innerHTML = rows
           .map(r => {
-            const tag = r.audit_status === "approved" ? " [已审通过]" : r.audit_status === "rejected_fallacy" ? " [已拦截伪证]" : " [待抽检]";
-            return `<option value="${escapeHtml(r.item_id)}">${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}${tag}</option>`;
+            const scope = `[${r.unit_id || DEFAULT_UNIT_ID}${r.domain ? ` / ${r.domain}` : ""}]`;
+            const auditTag = r.audit_status === "approved" ? " [已审通过]" : r.audit_status === "rejected_fallacy" ? " [已拦截伪证]" : " [待抽检]";
+            const unvTag = r.reference_status === "ai_generated_unverified" ? " [参考待核验]" : "";
+            return `<option value="${escapeHtml(r.item_id)}">${escapeHtml(scope)} ${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}${auditTag}${unvTag}</option>`;
           })
           .join("");
         loadTeachingView();
       } catch (err) {
         box.innerHTML = `<div class='card error-line'>加载教学列表失败：${escapeHtml(err.message)}</div>`;
       }
+    }
+
+    function refreshTeachingItems() {
+      return loadTeachingItems();
     }
 
     async function loadTeachingView() {
@@ -1512,15 +2508,44 @@
           `/api/students/${encodeURIComponent(getStudentId())}/teaching/${encodeURIComponent(itemId)}?mode=${encodeURIComponent(mode)}`
         );
 
+        const isUnverifiedRef = data.reference_status === "ai_generated_unverified"
+          || data.variant_reference_status === "ai_generated_unverified";
+        const warnings = data.critic_warnings || [];
+        const softWarningBanner = isUnverifiedRef ? `
+          <div class="notice-banner" id="unverifiedRefBanner">
+            <strong>⚠️ 本题参考证明由 AI 双路复核自动生成，尚未经人工核验，学习时请仔细核对每一步推导</strong>
+            ${warnings.length ? `<ul>${warnings.map(w => `<li>${formatProofHtml(w)}</li>`).join("")}</ul>` : ""}
+          </div>
+        ` : "";
+
         const auditBanner = data.audit_status === "pending"
           ? `<div class="notice-banner">提示：本题项尚未完成主导者人工抽检（当前状态：待抽检）。正式实验前建议先在 Tab 2 核查零伪证。</div>`
           : "";
-        const probHtml = data.problem ? `<div class="math-hero">${formatProofHtml(data.problem.latex_statement)}</div>` : "";
+
+        const probBadges = `
+          <div class="toolbar" style="margin-bottom:8px;">
+            ${data.unit_id ? `<span class="pill">${escapeHtml(data.unit_id)}</span>` : ""}
+            ${data.domain ? `<span class="pill domain">${escapeHtml(data.domain)}</span>` : ""}
+            ${getReferenceStatusBadge(data.reference_status)}
+          </div>
+        `;
+        const probHtml = data.problem ? `${probBadges}<div class="math-hero">${formatProofHtml(data.problem.latex_statement)}</div>` : probBadges;
+
+        const assumptions = (data.problem && data.problem.assumptions) || [];
+        const goal = (data.problem && data.problem.goal) || "";
+        const metaBlock = (assumptions.length || goal) ? `
+          <details class="meta-details">
+            <summary>已知前提与待证目标</summary>
+            ${assumptions.length ? `<ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul>` : ""}
+            ${goal ? `<div><strong>待证目标：</strong>${formatProofHtml(goal)}</div>` : ""}
+          </details>
+        ` : "";
+
         const variantCard = data.variant_problem ? `
           <div class="card">
             <h3>同补丁变体迁移测验（${escapeHtml(data.variant_problem.problem_id)}）</h3>
             <div class="math-hero">${formatProofHtml(data.variant_problem.latex_statement)}</div>
-            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得写明判别法前提条件）..."></textarea>
+            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得显式写明所用定理的前提条件）..."></textarea>
             <div class="toolbar" style="margin-top:10px;">
               <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
               <span class="muted">系统分别记录“首次独立通过率”与“最终通过率”，防止重试扭曲指标。</span>
@@ -1534,7 +2559,7 @@
               <select id="rateFeels"><option value="5">5 - 非常贴合</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1 - 完全陌生</option></select>
               <label>清晰易懂（1–5）：</label>
               <select id="rateClarity"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
-              <input type="text" id="rateComment" placeholder="一句真实感受（选填）" style="flex:1" />
+              <input type="text" id="rateComment" placeholder="一句真实感受（选填）" style="flex:1;min-width:160px;" />
               <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">保存评分</button>
             </div>
             <div id="ratingFeedback" class="status-line"></div>
@@ -1543,10 +2568,12 @@
 
         if (data.mode === "control") {
           box.innerHTML = `
+            ${softWarningBanner}
             ${auditBanner}
             <div class="card">
               <h3>对照组视图（标准参考证明）</h3>
               ${probHtml}
+              ${metaBlock}
               <p style="margin-top:14px;">${formatProofHtml(data.reference_proof)}</p>
             </div>
             ${variantCard}
@@ -1565,14 +2592,20 @@
         `).join("");
 
         const p = data.if_then_patch;
+        const skillLabel = p.skill_category ? getSkillLabel(p.skill_category) : "";
         box.innerHTML = `
+          ${softWarningBanner}
           ${auditBanner}
           <div class="card">
             <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
             ${probHtml}
+            ${metaBlock}
             <div style="margin-top:14px;">${diffHtml}</div>
             <div class="patch-card">
-              <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
+              <div class="toolbar" style="justify-content:space-between;margin-bottom:4px;">
+                <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
+                ${skillLabel ? `<span class="pill skill">${escapeHtml(skillLabel)}</span>` : ""}
+              </div>
               <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
               <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
               <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
@@ -1592,7 +2625,7 @@
             <h3>防假懂遮罩回填</h3>
             <p>${formatProofHtml(data.cloze_prompt)}</p>
             <div class="toolbar">
-              <input type="text" id="clozeFill" style="flex:1" placeholder="用你自己的话补全刚才那一步关键转折..." />
+              <input type="text" id="clozeFill" style="flex:1;min-width:180px;" placeholder="用你自己的话补全刚才那一步关键转折..." />
               <button data-item-id="${escapeHtml(itemId)}" onclick="checkCloze(this)">提交检查</button>
             </div>
             <div id="clozeFeedback" class="status-line"></div>
@@ -1697,38 +2730,63 @@
       }
     }
 
-    // --- Tab 4: Patchbook & Analytics ---
+    // --- Tab 4: Cross-Domain Meta-Skill Patchbook & Analytics ---
     function fmtPct(v) { return v == null ? "N/A" : `${(v * 100).toFixed(1)}%`; }
     function fmtNum(v) { return v == null ? "N/A" : Number(v).toFixed(2); }
 
-    async function loadPatchbookAndAnalytics() {
+    async function loadPatchbookSection() {
       const pbBox = document.getElementById("patchbookContainer");
-      const anBox = document.getElementById("analyticsContainer");
+      const unitFilter = document.getElementById("patchUnitFilter").value || "all";
+      const skillFilter = document.getElementById("patchSkillFilter").value || "all";
+      const params = new URLSearchParams();
+      if (unitFilter && unitFilter !== "all") params.set("unit_id", unitFilter);
+      if (skillFilter && skillFilter !== "all") params.set("skill_category", skillFilter);
+      const qs = params.toString() ? `?${params.toString()}` : "";
       try {
-        const patches = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/patchbook`);
+        const patches = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/patchbook${qs}`);
         if (!patches.length) {
-          pbBox.innerHTML = "<p class='muted'>当前学生尚无沉淀的思维补丁。</p>";
-        } else {
-          pbBox.innerHTML = patches.map(p => `
+          pbBox.innerHTML = "<p class='muted'>当前筛选条件下尚无沉淀的思维补丁。</p>";
+          return;
+        }
+        pbBox.innerHTML = patches.map(p => {
+          const skillBadge = p.skill_label || getSkillLabel(p.skill_category) || "通用证明策略与直觉";
+          const unitIds = (p.unit_ids || []).join(", ");
+          const probIds = (p.problem_ids || []).join(", ");
+          return `
             <div class="patch-card">
-              <div class="toolbar" style="justify-content:space-between;">
-                <strong>${escapeHtml(p.patch_id)}</strong>
-                <span class="pill">触发 ${escapeHtml(p.count)} 次 · 关联题：${escapeHtml(p.problem_ids.join(", "))}</span>
+              <div class="toolbar" style="justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <div class="toolbar" style="gap:6px;">
+                  <strong>${escapeHtml(p.patch_id)}</strong>
+                  <span class="pill skill">${escapeHtml(skillBadge)}</span>
+                </div>
+                <span class="pill">触发 ${escapeHtml(p.count)} 次${unitIds ? ` · 单元：${escapeHtml(unitIds)}` : ""} · 关联题：${escapeHtml(probIds)}</span>
               </div>
               <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
               <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
               <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
             </div>
-          `).join("");
-          renderMath(pbBox);
-        }
+          `;
+        }).join("");
+        renderMath(pbBox);
+      } catch (err) {
+        pbBox.innerHTML = `<div class="error-line">加载补丁本失败：${escapeHtml(err.message)}</div>`;
+      }
+    }
 
-        if (IS_STUDENT_VIEW) return;
-
-        const m = await fetchJsonChecked("/api/analytics/metrics");
+    async function loadAnalyticsSection() {
+      if (IS_STUDENT_VIEW) return;
+      const anBox = document.getElementById("analyticsContainer");
+      const unitFilter = document.getElementById("analyticsUnitFilter").value || "all";
+      const qs = unitFilter !== "all" ? `?unit_id=${encodeURIComponent(unitFilter)}` : "";
+      document.getElementById("exportCsvLink").href = `/api/analytics/export.csv${qs}`;
+      document.getElementById("exportMdLink").href = `/api/analytics/export.md${qs}`;
+      try {
+        const m = await fetchJsonChecked(`/api/analytics/metrics${qs}`);
         const t = m.transfer.treatment;
         const c = m.transfer.control;
+        const scopeLabel = unitFilter === "all" ? "全部单元汇总" : getUnitLabel(unitFilter);
         anBox.innerHTML = `
+          <div class="muted" style="margin-bottom:10px;">统计范围：<strong>${escapeHtml(scopeLabel)}</strong></div>
           <div class="grid-4">
             <div class="metric-tile">
               <div class="metric-label">实验组变体通过率（首交 / 最终）</div>
@@ -1774,6 +2832,10 @@
       } catch (err) {
         anBox.innerHTML = `<div class="error-line">加载实验报表失败：${escapeHtml(err.message)}</div>`;
       }
+    }
+
+    async function loadPatchbookAndAnalytics() {
+      await Promise.all([loadPatchbookSection(), loadAnalyticsSection()]);
     }
 
     window.addEventListener("DOMContentLoaded", init);
