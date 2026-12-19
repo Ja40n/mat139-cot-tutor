@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 import uuid
 from pathlib import Path
@@ -32,7 +33,15 @@ from mat139_tutor.capture_service import (
 )
 from mat139_tutor.colab_pipeline import run_colab_pipeline_dry_run
 from mat139_tutor.llm_client import LLMClient, OfflineMockLLMClient, OpenAICompatLLMClient
+from mat139_tutor.problem_intake import (
+    InvalidProblemInputError,
+    build_byo_intake_prompt,
+    import_byo_intake_json,
+    ocr_problem_statement,
+    synthesize_custom_problem,
+)
 from mat139_tutor.schemas import (
+    META_SKILL_CATEGORIES,
     AlignmentRating,
     AuditDecision,
     CuedRecallQA,
@@ -53,6 +62,12 @@ from mat139_tutor.teaching_service import (
     evaluate_variant_submission,
     render_teaching_view,
 )
+from mat139_tutor.unit_registry import (
+    BUILTIN_SERIES_UNIT_ID,
+    CUSTOM_INTAKE_UNIT_ID,
+    UnitRegistry,
+    UnitValidationError,
+)
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = DEFAULT_ROOT / "data"
@@ -60,6 +75,7 @@ DEFAULT_BANK_PATH = DEFAULT_DATA_DIR / "mat139_series_bank.json"
 DEFAULT_PRIMER_PATH = DEFAULT_DATA_DIR / "mat139_primer.json"
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
 MAX_UPLOAD_ZIP_BYTES = 20 * 1024 * 1024  # 20 MB
+_UNIT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 class ReadinessCheckRequest(BaseModel):
@@ -126,6 +142,39 @@ class ByoImportTeachingRequest(BaseModel):
     raw_json: str
 
 
+class OCRStatementRequest(BaseModel):
+    image_data_url: str
+
+
+class ProblemIntakeRequest(BaseModel):
+    latex_statement: str
+    reference_proof: str | None = None
+    domain_hint: str = ""
+    title_hint: str = ""
+    created_by_student_id: str | None = None
+
+
+class ByoIntakePromptRequest(BaseModel):
+    latex_statement: str
+    reference_proof: str | None = None
+    domain_hint: str = ""
+
+
+class ByoIntakeImportRequest(BaseModel):
+    latex_statement: str
+    raw_json: str
+    reference_proof: str | None = None
+    created_by_student_id: str | None = None
+
+
+class VerifyReferenceRequest(BaseModel):
+    reference_proof: str | None = None
+    mandatory_checks: list[str] | None = None
+    reference_status: Literal[
+        "ai_verified_by_human", "user_provided", "curated"
+    ] = "ai_verified_by_human"
+
+
 def create_app(
     data_dir: Path | None = None,
     bank_path: Path | None = None,
@@ -138,15 +187,12 @@ def create_app(
     resolved_primer_path = Path(primer_path) if primer_path is not None else DEFAULT_PRIMER_PATH
 
     store = StudentStorage(resolved_data_dir)
-    bank = [
-        ProofProblem.model_validate(item)
-        for item in json.loads(resolved_bank_path.read_text(encoding="utf-8"))
-    ]
-    primer_raw = json.loads(resolved_primer_path.read_text(encoding="utf-8"))
-    bank_by_id = {p.problem_id: p for p in bank}
-    variant_by_core = {
-        p.paired_core_id: p for p in bank if p.role == "variant" and p.paired_core_id
-    }
+    registry = UnitRegistry(
+        resolved_data_dir,
+        default_bank_path=resolved_bank_path,
+        default_primer_path=resolved_primer_path,
+        builtin_units_dir=DEFAULT_DATA_DIR / "units",
+    )
 
     if llm is not None:
         active_llm: LLMClient = llm
@@ -160,28 +206,22 @@ def create_app(
             active_llm = OfflineMockLLMClient()
             api_mode = "offline_mock"
 
-    app = FastAPI(title="UTM MAT139H5 个性化思维蒸馏实验平台")
+    def _normalize_unit_filter(unit_id: str | None) -> str | None:
+        if isinstance(unit_id, str):
+            cleaned = unit_id.strip()
+            if cleaned and cleaned != "all":
+                return cleaned
+        return None
 
-    @app.get("/", response_class=HTMLResponse)
-    def index() -> HTMLResponse:
-        return HTMLResponse(STATIC_INDEX.read_text(encoding="utf-8"))
+    def _validate_existing_unit(unit_id: str) -> str:
+        cleaned = (unit_id or "").strip()
+        if not _UNIT_ID_RE.fullmatch(cleaned):
+            raise HTTPException(status_code=400, detail=f"Invalid unit_id: {unit_id!r}")
+        if registry.get_unit_meta(cleaned) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown unit_id: {cleaned}")
+        return cleaned
 
-    @app.get("/api/status")
-    def get_status() -> dict:
-        return {
-            "api_mode": api_mode,
-            "problem_count": len(bank),
-            "core_count": sum(1 for p in bank if p.role == "core"),
-            "unit": "UTM MAT139H5 Infinite Series Convergence & Divergence Proofs",
-        }
-
-    @app.get("/api/problems")
-    def list_problems() -> list[dict]:
-        return [p.model_dump() for p in bank]
-
-    @app.get("/api/primer")
-    def get_primer() -> dict:
-        """Return zero-background primer & open-book tool cards without leaking quiz answers."""
+    def _sanitize_primer(primer_raw: dict, unit_id: str) -> dict:
         sanitized_quiz = [
             {
                 "question_id": q["question_id"],
@@ -191,6 +231,7 @@ def create_app(
             for q in primer_raw.get("readiness_quiz", [])
         ]
         return {
+            "unit_id": primer_raw.get("unit_id") or unit_id,
             "title": primer_raw.get("title", ""),
             "subtitle": primer_raw.get("subtitle", ""),
             "definitions": primer_raw.get("definitions", []),
@@ -198,6 +239,218 @@ def create_app(
             "tool_cards": primer_raw.get("tool_cards", []),
             "readiness_quiz": sanitized_quiz,
         }
+
+    def _resolve_problem_unit(problem_id: str, fallback_unit: str = "") -> str:
+        prob = registry.get_problem(problem_id)
+        if prob is not None and prob.unit_id:
+            return prob.unit_id
+        return fallback_unit or BUILTIN_SERIES_UNIT_ID
+
+    def _problem_meta_map() -> dict[str, ProofProblem]:
+        return {p.problem_id: p for p in registry.list_problems("all")}
+
+    def _problem_unit_map() -> dict[str, str]:
+        return {p.problem_id: p.unit_id for p in registry.list_problems("all")}
+
+    def _collect_problems_with_variants(problem_ids: list[str]) -> list[ProofProblem]:
+        collected: list[ProofProblem] = []
+        seen: set[str] = set()
+
+        def _add(prob: ProofProblem | None) -> None:
+            if prob is not None and prob.problem_id not in seen:
+                seen.add(prob.problem_id)
+                collected.append(prob)
+
+        for pid in problem_ids:
+            prob = registry.get_problem(pid)
+            if prob is None:
+                continue
+            _add(prob)
+            if prob.role == "core":
+                _add(registry.get_variant_for_core(prob.problem_id))
+            elif prob.role == "variant" and prob.paired_core_id:
+                _add(registry.get_problem(prob.paired_core_id))
+        return collected
+
+    app = FastAPI(title="UTM MAT139H5 通用数学证明思维蒸馏实验平台")
+
+    @app.get("/", response_class=HTMLResponse)
+    def index() -> HTMLResponse:
+        return HTMLResponse(STATIC_INDEX.read_text(encoding="utf-8"))
+
+    @app.get("/api/status")
+    def get_status() -> dict:
+        series_probs = registry.list_problems(BUILTIN_SERIES_UNIT_ID)
+        all_probs = registry.list_problems("all")
+        custom_probs = registry.list_problems(CUSTOM_INTAKE_UNIT_ID)
+        return {
+            "api_mode": api_mode,
+            "problem_count": len(series_probs),
+            "core_count": sum(1 for p in series_probs if p.role == "core"),
+            "total_problem_count": len(all_probs),
+            "unit_count": len(registry.list_units()),
+            "custom_problem_count": len(custom_probs),
+            "default_unit_id": BUILTIN_SERIES_UNIT_ID,
+            "meta_skill_categories": META_SKILL_CATEGORIES,
+            "unit": "UTM MAT139H5 Infinite Series Convergence & Divergence Proofs",
+        }
+
+    # --- Universal Unit Registry Endpoints ---
+    @app.get("/api/units")
+    def list_units() -> list[dict]:
+        return registry.list_units()
+
+    @app.get("/api/units/{unit_id}/primer")
+    def get_unit_primer(unit_id: str) -> dict:
+        resolved_unit = _validate_existing_unit(unit_id)
+        try:
+            primer_raw = registry.get_primer(resolved_unit)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown unit_id: {resolved_unit}") from exc
+        return _sanitize_primer(primer_raw, resolved_unit)
+
+    @app.get("/api/units/{unit_id}/problems")
+    def get_unit_problems(unit_id: str) -> list[dict]:
+        resolved_unit = _validate_existing_unit(unit_id)
+        return [p.model_dump() for p in registry.list_problems(resolved_unit)]
+
+    @app.post("/api/units/import")
+    async def import_unit_pack(file: UploadFile = File(...)) -> dict:
+        content = await file.read(MAX_UPLOAD_ZIP_BYTES + 1)
+        if len(content) > MAX_UPLOAD_ZIP_BYTES:
+            raise HTTPException(status_code=413, detail="上传的单元包超过 20 MB 限制")
+        filename = (file.filename or "").lower()
+        is_zip = filename.endswith(".zip") or content[:4] == b"PK\x03\x04"
+        try:
+            if is_zip:
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_zip = Path(tmp) / "unit_pack.zip"
+                    tmp_zip.write_bytes(content)
+                    meta = registry.import_unit_pack_zip(tmp_zip)
+            else:
+                raw_payload = json.loads(content.decode("utf-8"))
+                meta = registry.import_unit_pack_json(raw_payload)
+        except (UnitValidationError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=f"单元包校验失败：{exc}") from exc
+        return {"imported": True, "unit": meta.model_dump()}
+
+    @app.get("/api/units/{unit_id}/export")
+    def export_unit_pack(unit_id: str) -> Response:
+        resolved_unit = _validate_existing_unit(unit_id)
+        try:
+            payload = registry.export_unit_pack_json(resolved_unit)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown unit_id: {resolved_unit}") from exc
+        return Response(
+            content=json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"),
+            media_type="application/json; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{resolved_unit}_unit_pack.json"'
+            },
+        )
+
+    # --- Universal Custom Problem Intake & Reference Verification ---
+    @app.post("/api/problems/ocr-statement")
+    def ocr_statement(req: OCRStatementRequest) -> dict:
+        try:
+            return ocr_problem_statement(req.image_data_url, active_llm)
+        except InvalidProblemInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"上游题目识图服务暂时不可用，请稍后重试或检查 .env 配置：{exc}",
+            ) from exc
+
+    @app.post("/api/problems/intake")
+    def intake_custom_problem(req: ProblemIntakeRequest) -> dict:
+        try:
+            core, variant = synthesize_custom_problem(
+                req.latex_statement,
+                active_llm,
+                reference_proof=req.reference_proof,
+                domain_hint=req.domain_hint,
+                title_hint=req.title_hint,
+                created_by_student_id=req.created_by_student_id,
+            )
+        except InvalidProblemInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"上游自由录题合成服务暂时不可用，请稍后重试或使用 BYO-Chat：{exc}",
+            ) from exc
+        try:
+            saved_core, saved_variant = registry.add_custom_problem_pair(core, variant)
+        except UnitValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"core": saved_core.model_dump(), "variant": saved_variant.model_dump()}
+
+    @app.post("/api/problems/intake/byo-prompt")
+    def byo_intake_prompt(req: ByoIntakePromptRequest) -> dict:
+        try:
+            prompt = build_byo_intake_prompt(
+                req.latex_statement,
+                reference_proof=req.reference_proof,
+                domain_hint=req.domain_hint,
+            )
+        except InvalidProblemInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"prompt": prompt}
+
+    @app.post("/api/problems/intake/byo-import")
+    def byo_intake_import(req: ByoIntakeImportRequest) -> dict:
+        try:
+            core, variant = import_byo_intake_json(
+                req.raw_json,
+                req.latex_statement,
+                reference_proof=req.reference_proof,
+                created_by_student_id=req.created_by_student_id,
+            )
+            saved_core, saved_variant = registry.add_custom_problem_pair(core, variant)
+        except InvalidProblemInputError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (UnitValidationError, json.JSONDecodeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=f"自由录题 JSON 校验失败：{exc}") from exc
+        return {"core": saved_core.model_dump(), "variant": saved_variant.model_dump()}
+
+    @app.patch("/api/problems/{problem_id}/verify-reference")
+    def verify_reference(problem_id: str, req: VerifyReferenceRequest) -> dict:
+        try:
+            updated = registry.verify_or_update_reference(
+                problem_id,
+                reference_proof=req.reference_proof,
+                mandatory_checks=req.mandatory_checks,
+                reference_status=req.reference_status,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown problem_id: {problem_id}") from exc
+        except UnitValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return updated.model_dump()
+
+    # --- Backward-Compatible Problem & Primer Endpoints ---
+    @app.get("/api/problems")
+    def list_problems(unit_id: str | None = Query(default=None)) -> list[dict]:
+        if unit_id is None:
+            return [p.model_dump() for p in registry.list_problems(BUILTIN_SERIES_UNIT_ID)]
+        cleaned = unit_id.strip()
+        if not cleaned:
+            return [p.model_dump() for p in registry.list_problems(BUILTIN_SERIES_UNIT_ID)]
+        if cleaned == "all":
+            return [p.model_dump() for p in registry.list_problems("all")]
+        resolved_unit = _validate_existing_unit(cleaned)
+        return [p.model_dump() for p in registry.list_problems(resolved_unit)]
+
+    @app.get("/api/primer")
+    def get_primer(unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID)) -> dict:
+        """Return zero-background primer & open-book tool cards without leaking quiz answers."""
+        resolved_unit = _validate_existing_unit(unit_id)
+        try:
+            primer_raw = registry.get_primer(resolved_unit)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown unit_id: {resolved_unit}") from exc
+        return _sanitize_primer(primer_raw, resolved_unit)
 
     # --- Student Config (Experiment Group Assignment) ---
     @app.get("/api/students/{student_id}/config")
@@ -221,15 +474,25 @@ def create_app(
 
     # --- Readiness Quiz ---
     @app.get("/api/students/{student_id}/readiness")
-    def get_readiness(student_id: str) -> dict | None:
+    def get_readiness(
+        student_id: str,
+        unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID),
+    ) -> dict | None:
+        resolved_unit = _validate_existing_unit(unit_id)
         try:
-            saved = store.load_readiness_attempt(student_id)
+            saved = store.load_readiness_attempt(student_id, unit_id=resolved_unit)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return saved.model_dump() if saved is not None else None
 
     @app.post("/api/students/{student_id}/readiness-check")
-    def check_readiness(student_id: str, req: ReadinessCheckRequest) -> dict:
+    def check_readiness(
+        student_id: str,
+        req: ReadinessCheckRequest,
+        unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID),
+    ) -> dict:
+        resolved_unit = _validate_existing_unit(unit_id)
+        primer_raw = registry.get_primer(resolved_unit)
         quiz = primer_raw.get("readiness_quiz", [])
         # Strict validation: every quiz question must be answered with an in-range integer index
         for q in quiz:
@@ -263,24 +526,26 @@ def create_app(
             )
         attempt = ReadinessAttempt(
             student_id=student_id,
+            unit_id=resolved_unit,
             answers=req.answers,
             score=score,
             total=len(quiz),
             detected_blindspots=blindspots,
         )
         try:
-            store.save_readiness_attempt(student_id, attempt)
+            store.save_readiness_attempt(student_id, attempt, unit_id=resolved_unit)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        ready = True if not quiz else score >= max(1, len(quiz) - 1)
         return {
             **attempt.model_dump(),
-            "ready_for_capture": score >= max(1, len(quiz) - 1),
+            "ready_for_capture": ready,
             "per_question_feedback": feedback,
         }
 
     @app.post("/api/ocr-scratchpad")
     def ocr_scratchpad(req: OCRScratchpadRequest) -> dict:
-        problem = bank_by_id.get(req.problem_id)
+        problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
         try:
@@ -306,7 +571,7 @@ def create_app(
 
     @app.post("/api/students/{student_id}/traces")
     def submit_trace(student_id: str, req: SubmitTraceRequest) -> dict:
-        problem = bank_by_id.get(req.problem_id)
+        problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
 
@@ -329,10 +594,16 @@ def create_app(
             part for part in [req.draft_text.strip(), (req.ocr_transcription or "").strip()] if part
         )
         hotspots = extract_hotspots(req.events)
-        recall_qs = generate_cued_recall_questions(
-            problem, combined_draft, req.events, active_llm, req.crossed_out_notes
-        )
-        micro_probes = generate_micro_probes(problem, combined_draft, active_llm)
+        try:
+            recall_qs = generate_cued_recall_questions(
+                problem, combined_draft, req.events, active_llm, req.crossed_out_notes
+            )
+            micro_probes = generate_micro_probes(problem, combined_draft, active_llm)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"上游追问与探针生成服务暂时不可用，草稿已安全保存：{exc}",
+            ) from exc
         return {
             "trace_id": trace.trace_id,
             "hotspots": hotspots,
@@ -357,28 +628,61 @@ def create_app(
         return {"saved": True, "trace_id": trace_id}
 
     @app.post("/api/students/{student_id}/export-bundle")
-    def export_bundle(student_id: str) -> Response:
+    def export_bundle(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+    ) -> Response:
         try:
             traces = store.list_traces(student_id)
-            readiness = store.load_readiness_attempt(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        scoped_unit = _normalize_unit_filter(unit_id)
+        if scoped_unit is not None:
+            scoped_unit = _validate_existing_unit(scoped_unit)
+            scoped_traces = [
+                t for t in traces if _resolve_problem_unit(t.problem_id) == scoped_unit
+            ]
+            snapshot: list[ProofProblem] | None = (
+                _collect_problems_with_variants([t.problem_id for t in scoped_traces])
+                if scoped_traces
+                else registry.list_problems(scoped_unit)
+            )
+            readiness_unit = scoped_unit
+        else:
+            scoped_traces = traces
+            base_ids = [p.problem_id for p in registry.list_problems(BUILTIN_SERIES_UNIT_ID)]
+            trace_ids = [t.problem_id for t in traces]
+            snapshot = _collect_problems_with_variants([*base_ids, *trace_ids]) or None
+            readiness_unit = BUILTIN_SERIES_UNIT_ID
+
+        try:
+            readiness = store.load_readiness_attempt(student_id, unit_id=readiness_unit)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         # Graceful degradation: never lose student drafts if upstream LLM is down
         try:
-            profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
+            profile = distill_student_profile(
+                student_id, scoped_traces, active_llm, readiness=readiness
+            )
         except Exception:  # noqa: BLE001
             profile = store.load_profile(student_id) or StudentProfile(
                 student_id=student_id,
                 common_blindspots=list(readiness.detected_blindspots) if readiness else [],
                 summary="(上游模型暂不可用，已导出原始采集数据与热身盲区基线)",
-                sample_count=len(traces),
+                sample_count=len(scoped_traces),
             )
         store.save_profile(student_id, profile)
 
         with tempfile.TemporaryDirectory() as tmp:
             out_zip = Path(tmp) / f"{student_id}_student_bundle.zip"
-            store.export_student_bundle(student_id, out_zip)
+            store.export_student_bundle(
+                student_id,
+                out_zip,
+                problems_snapshot=snapshot,
+                unit_id=scoped_unit,
+            )
             zip_bytes = out_zip.read_bytes()
 
         return Response(
@@ -390,25 +694,60 @@ def create_app(
         )
 
     @app.post("/api/students/{student_id}/dry-run-generate")
-    def dry_run_generate(student_id: str, max_problems: int = Query(default=4, ge=1, le=12)) -> dict:
+    def dry_run_generate(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+        max_problems: int = Query(default=4, ge=1, le=24),
+    ) -> dict:
         """Local zero-GPU demo shortcut: simulates Colab pipeline and auto-imports teaching bundle."""
         try:
             traces = store.list_traces(student_id)
-            readiness = store.load_readiness_attempt(student_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        scoped_unit = _normalize_unit_filter(unit_id)
+        if scoped_unit is not None:
+            scoped_unit = _validate_existing_unit(scoped_unit)
+            snapshot = registry.list_problems(scoped_unit)
+            if not snapshot:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"单元 {scoped_unit} 暂无题目，请先录入或导入题目。",
+                )
+            scoped_traces = [
+                t for t in traces if _resolve_problem_unit(t.problem_id) == scoped_unit
+            ]
+            readiness_unit = scoped_unit
+        else:
+            base_ids = [p.problem_id for p in registry.list_problems(BUILTIN_SERIES_UNIT_ID)]
+            trace_ids = [t.problem_id for t in traces]
+            snapshot = _collect_problems_with_variants([*base_ids, *trace_ids])
+            scoped_traces = traces
+            readiness_unit = BUILTIN_SERIES_UNIT_ID
+
+        try:
+            readiness = store.load_readiness_attempt(student_id, unit_id=readiness_unit)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         try:
-            profile = distill_student_profile(student_id, traces, active_llm, readiness=readiness)
+            profile = distill_student_profile(
+                student_id, scoped_traces, active_llm, readiness=readiness
+            )
             store.save_profile(student_id, profile)
 
             with tempfile.TemporaryDirectory() as tmp:
                 s_zip = Path(tmp) / "student_bundle.zip"
                 t_zip = Path(tmp) / "teaching_bundle.zip"
-                store.export_student_bundle(student_id, s_zip)
+                store.export_student_bundle(
+                    student_id,
+                    s_zip,
+                    problems_snapshot=snapshot,
+                    unit_id=scoped_unit,
+                )
                 run_colab_pipeline_dry_run(
                     student_bundle_zip=s_zip,
-                    bank_path=resolved_bank_path,
+                    bank_path=None,
                     out_teaching_zip=t_zip,
                     llm=active_llm,
                     max_problems=max_problems,
@@ -438,14 +777,41 @@ def create_app(
 
     # --- BYO-Chat Zero-API Bridge Endpoints ---
     @app.post("/api/students/{student_id}/byo/profile-prompt")
-    def byo_profile_prompt(student_id: str) -> dict:
+    def byo_profile_prompt(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+    ) -> dict:
         try:
             traces = store.list_traces(student_id)
-            readiness = store.load_readiness_attempt(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        scoped_unit = _normalize_unit_filter(unit_id)
+        if scoped_unit is not None:
+            scoped_unit = _validate_existing_unit(scoped_unit)
+            traces = [t for t in traces if _resolve_problem_unit(t.problem_id) == scoped_unit]
+            readiness_unit = scoped_unit
+        else:
+            readiness_unit = BUILTIN_SERIES_UNIT_ID
+
+        try:
+            readiness = store.load_readiness_attempt(student_id, unit_id=readiness_unit)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        domains: list[str] = []
+        for t in traces:
+            prob = registry.get_problem(t.problem_id)
+            if prob is not None and prob.domain and prob.domain not in domains:
+                domains.append(prob.domain)
+
         return {
-            "prompt": build_byo_profile_prompt(student_id, traces, readiness=readiness),
+            "prompt": build_byo_profile_prompt(
+                student_id,
+                traces,
+                readiness=readiness,
+                domains=domains or None,
+            ),
             "trace_count": len(traces),
         }
 
@@ -461,10 +827,10 @@ def create_app(
 
     @app.post("/api/students/{student_id}/byo/teaching-prompt")
     def byo_teaching_prompt(student_id: str, req: ByoTeachingPromptRequest) -> dict:
-        problem = bank_by_id.get(req.problem_id)
+        problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
-        variant = variant_by_core.get(problem.problem_id, problem)
+        variant = registry.get_variant_for_core(problem.problem_id) or problem
         try:
             traces = store.list_traces(student_id)
             profile = store.load_profile(student_id) or StudentProfile(
@@ -489,10 +855,10 @@ def create_app(
 
     @app.post("/api/students/{student_id}/byo/import-teaching")
     def byo_import_teaching(student_id: str, req: ByoImportTeachingRequest) -> dict:
-        problem = bank_by_id.get(req.problem_id)
+        problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
-        variant = variant_by_core.get(problem.problem_id, problem)
+        variant = registry.get_variant_for_core(problem.problem_id) or problem
         try:
             traces = store.list_traces(student_id)
             matching_trace = next(
@@ -518,24 +884,34 @@ def create_app(
 
     # --- Audit Endpoints ---
     @app.get("/api/students/{student_id}/audit")
-    def list_audit_items(student_id: str) -> list[dict]:
+    def list_audit_items(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+    ) -> list[dict]:
         try:
             items = store.list_teaching_items(student_id)
             decisions = store.get_audit_decisions(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return [
-            {
-                "item": item.model_dump(),
-                "problem": bank_by_id[item.problem_id].model_dump()
-                if item.problem_id in bank_by_id
-                else None,
-                "decision": decisions.get(
-                    item.item_id, AuditDecision(item_id=item.item_id)
-                ).model_dump(),
-            }
-            for item in items
-        ]
+        target_unit = _normalize_unit_filter(unit_id)
+        rows: list[dict] = []
+        for item in items:
+            prob = registry.get_problem(item.problem_id)
+            var_prob = registry.get_problem(item.variant_problem_id)
+            item_unit = prob.unit_id if prob is not None else (item.unit_id or BUILTIN_SERIES_UNIT_ID)
+            if target_unit is not None and item_unit != target_unit:
+                continue
+            rows.append(
+                {
+                    "item": item.model_dump(),
+                    "problem": prob.model_dump() if prob is not None else None,
+                    "variant_problem": var_prob.model_dump() if var_prob is not None else None,
+                    "decision": decisions.get(
+                        item.item_id, AuditDecision(item_id=item.item_id)
+                    ).model_dump(),
+                }
+            )
+        return rows
 
     @app.post("/api/students/{student_id}/audit/{item_id}")
     def mark_audit(student_id: str, item_id: str, req: AuditMarkRequest) -> dict:
@@ -556,25 +932,36 @@ def create_app(
 
     # --- Teaching, Variant Transfer, Rating & Patchbook Endpoints ---
     @app.get("/api/students/{student_id}/teaching-items")
-    def list_teaching_item_summaries(student_id: str) -> list[dict]:
+    def list_teaching_item_summaries(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+    ) -> list[dict]:
         """Lightweight summary list for Tab 3 (includes audit_status, zero diff/patch leak)."""
         try:
             items = store.list_teaching_items(student_id)
             decisions = store.get_audit_decisions(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return [
-            {
-                "item_id": item.item_id,
-                "problem_id": item.problem_id,
-                "variant_problem_id": item.variant_problem_id,
-                "problem_title": bank_by_id[item.problem_id].title
-                if item.problem_id in bank_by_id
-                else item.problem_id,
-                "audit_status": decisions[item.item_id].status if item.item_id in decisions else "pending",
-            }
-            for item in items
-        ]
+        target_unit = _normalize_unit_filter(unit_id)
+        rows: list[dict] = []
+        for item in items:
+            prob = registry.get_problem(item.problem_id)
+            item_unit = prob.unit_id if prob is not None else (item.unit_id or BUILTIN_SERIES_UNIT_ID)
+            if target_unit is not None and item_unit != target_unit:
+                continue
+            rows.append(
+                {
+                    "item_id": item.item_id,
+                    "problem_id": item.problem_id,
+                    "variant_problem_id": item.variant_problem_id,
+                    "problem_title": prob.title if prob is not None else item.problem_id,
+                    "audit_status": decisions[item.item_id].status if item.item_id in decisions else "pending",
+                    "unit_id": item_unit,
+                    "domain": prob.domain if prob is not None else item.domain,
+                    "reference_status": prob.reference_status if prob is not None else item.reference_status,
+                }
+            )
+        return rows
 
     @app.get("/api/students/{student_id}/teaching/{item_id}")
     def get_teaching_view(
@@ -598,21 +985,48 @@ def create_app(
                 detail="该题项已被主导者抽检标记为存在伪证，已拦截不向学生展示。请重新生成或通过 BYO-Chat 修正后再审。",
             )
 
-        payload = render_teaching_view(item, mode=mode)
+        prob = registry.get_problem(item.problem_id)
+        var_prob = registry.get_problem(item.variant_problem_id)
+        effective_item = item
+        if prob is not None and (
+            prob.reference_status in ("user_provided", "ai_verified_by_human")
+            or not item.formal_proof.strip()
+        ):
+            effective_item = item.model_copy(update={"formal_proof": prob.reference_proof})
+
+        payload = render_teaching_view(effective_item, mode=mode)
+        if mode == "control":
+            payload["formal_proof"] = effective_item.formal_proof
         payload["audit_status"] = audit_status
-        if item.problem_id in bank_by_id:
-            prob = bank_by_id[item.problem_id]
+        payload["reference_status"] = prob.reference_status if prob is not None else item.reference_status
+        payload["critic_warnings"] = list(prob.critic_warnings) if prob is not None else []
+        payload["variant_reference_status"] = var_prob.reference_status if var_prob is not None else "curated"
+        payload["domain"] = prob.domain if prob is not None else item.domain
+        payload["unit_id"] = prob.unit_id if prob is not None else (item.unit_id or BUILTIN_SERIES_UNIT_ID)
+        if prob is not None:
             payload["problem"] = {
                 "problem_id": prob.problem_id,
                 "title": prob.title,
                 "latex_statement": prob.latex_statement,
+                "domain": prob.domain,
+                "unit_id": prob.unit_id,
+                "assumptions": list(prob.assumptions),
+                "goal": prob.goal,
+                "mandatory_checks": list(prob.mandatory_checks),
+                "prerequisite_cards": [card.model_dump() for card in prob.prerequisite_cards],
+                "reference_status": prob.reference_status,
+                "critic_warnings": list(prob.critic_warnings),
             }
-        if item.variant_problem_id in bank_by_id:
-            var_prob = bank_by_id[item.variant_problem_id]
+        if var_prob is not None:
             payload["variant_problem"] = {
                 "problem_id": var_prob.problem_id,
                 "title": var_prob.title,
                 "latex_statement": var_prob.latex_statement,
+                "domain": var_prob.domain,
+                "unit_id": var_prob.unit_id,
+                "assumptions": list(var_prob.assumptions),
+                "goal": var_prob.goal,
+                "reference_status": var_prob.reference_status,
             }
         return payload
 
@@ -642,7 +1056,7 @@ def create_app(
         item = next((i for i in items if i.item_id == item_id), None)
         if item is None:
             raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
-        var_prob = bank_by_id.get(item.variant_problem_id) or bank_by_id.get(item.problem_id)
+        var_prob = registry.get_problem(item.variant_problem_id) or registry.get_problem(item.problem_id)
         if var_prob is None:
             raise HTTPException(status_code=404, detail="Variant problem not found")
 
@@ -694,21 +1108,33 @@ def create_app(
         return rating.model_dump()
 
     @app.get("/api/students/{student_id}/patchbook")
-    def get_patchbook(student_id: str) -> list[dict]:
+    def get_patchbook(
+        student_id: str,
+        unit_id: str | None = Query(default=None),
+        skill_category: str | None = Query(default=None),
+    ) -> list[dict]:
         try:
             items = store.list_teaching_items(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return build_patchbook(items)
+        return build_patchbook(items, unit_id=unit_id, skill_category=skill_category)
 
     # --- Experiment Analytics & Export Endpoints ---
     @app.get("/api/analytics/metrics")
-    def get_analytics_metrics() -> dict:
-        return compute_experiment_metrics(store)
+    def get_analytics_metrics(unit_id: str | None = Query(default=None)) -> dict:
+        return compute_experiment_metrics(
+            store,
+            unit_id=unit_id,
+            problem_unit_map=_problem_unit_map(),
+        )
 
     @app.get("/api/analytics/export.csv")
-    def download_analytics_csv() -> Response:
-        csv_text = export_experiment_csv(store)
+    def download_analytics_csv(unit_id: str | None = Query(default=None)) -> Response:
+        csv_text = export_experiment_csv(
+            store,
+            unit_id=unit_id,
+            problem_meta_map=_problem_meta_map(),
+        )
         return Response(
             content=csv_text.encode("utf-8-sig"),
             media_type="text/csv; charset=utf-8",
@@ -716,8 +1142,12 @@ def create_app(
         )
 
     @app.get("/api/analytics/export.md", response_class=PlainTextResponse)
-    def download_analytics_md() -> Response:
-        md_text = export_experiment_markdown(store)
+    def download_analytics_md(unit_id: str | None = Query(default=None)) -> Response:
+        md_text = export_experiment_markdown(
+            store,
+            unit_id=unit_id,
+            problem_unit_map=_problem_unit_map(),
+        )
         return Response(
             content=md_text.encode("utf-8"),
             media_type="text/markdown; charset=utf-8",
