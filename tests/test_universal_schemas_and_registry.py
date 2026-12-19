@@ -494,3 +494,72 @@ def test_unit_registry_custom_pair_verify_and_security_validation(tmp_path: Path
     assert reg_reloaded.get_problem("grp_core_01") is not None
     assert reg_reloaded.get_problem("top_core_01") is not None
     assert not (data_dir / "students").exists()
+
+
+def test_unit_registry_rejects_problem_id_collisions_on_disk_load(tmp_path: Path):
+    # 1. Disk unit pack colliding with builtin ser_core_01
+    data_collision = tmp_path / "data_collision"
+    bad_unit_dir = data_collision / "units" / "colliding_pack"
+    bad_unit_dir.mkdir(parents=True)
+    bad_pack = _make_group_pack(
+        unit_id="colliding_pack",
+        core_id="ser_core_01",
+        variant_id="col_var_01",
+    )
+    (bad_unit_dir / "unit.json").write_text(json.dumps(bad_pack["meta"]), encoding="utf-8")
+    (bad_unit_dir / "problems.json").write_text(json.dumps(bad_pack["problems"]), encoding="utf-8")
+
+    with pytest.raises(UnitValidationError, match="ser_core_01"):
+        UnitRegistry(
+            data_collision,
+            default_bank_path=BANK_PATH,
+            default_primer_path=PRIMER_PATH,
+            builtin_units_dir=tmp_path / "no_builtin_units",
+        )
+
+    # 2. Duplicate problem_id within a single disk unit pack
+    data_dup_unit = tmp_path / "data_dup_unit"
+    dup_unit_dir = data_dup_unit / "units" / "dup_pack"
+    dup_unit_dir.mkdir(parents=True)
+    dup_pack = _make_group_pack(unit_id="dup_pack", core_id="dup_id", variant_id="dup_id")
+    (dup_unit_dir / "unit.json").write_text(json.dumps(dup_pack["meta"]), encoding="utf-8")
+    (dup_unit_dir / "problems.json").write_text(json.dumps(dup_pack["problems"]), encoding="utf-8")
+
+    with pytest.raises(UnitValidationError, match="dup_id"):
+        UnitRegistry(
+            data_dup_unit,
+            default_bank_path=BANK_PATH,
+            default_primer_path=PRIMER_PATH,
+            builtin_units_dir=tmp_path / "no_builtin_units",
+        )
+
+    # 3. custom_bank.json colliding with builtin ser_core_01
+    data_custom_col = tmp_path / "data_custom_col"
+    custom_dir = data_custom_col / "custom_problems"
+    custom_dir.mkdir(parents=True)
+    colliding_custom = _make_group_pack(core_id="ser_core_01", variant_id="cust_var_99")["problems"]
+    (custom_dir / "custom_bank.json").write_text(json.dumps(colliding_custom), encoding="utf-8")
+
+    with pytest.raises(UnitValidationError, match="ser_core_01"):
+        UnitRegistry(
+            data_custom_col,
+            default_bank_path=BANK_PATH,
+            default_primer_path=PRIMER_PATH,
+            builtin_units_dir=tmp_path / "no_builtin_units",
+        )
+
+    # 4. Duplicate problem_id within custom_bank.json
+    data_custom_dup = tmp_path / "data_custom_dup"
+    custom_dup_dir = data_custom_dup / "custom_problems"
+    custom_dup_dir.mkdir(parents=True)
+    dup_custom = _make_group_pack(core_id="cust_dup_01", variant_id="cust_dup_01")["problems"]
+    (custom_dup_dir / "custom_bank.json").write_text(json.dumps(dup_custom), encoding="utf-8")
+
+    with pytest.raises(UnitValidationError, match="cust_dup_01"):
+        UnitRegistry(
+            data_custom_dup,
+            default_bank_path=BANK_PATH,
+            default_primer_path=PRIMER_PATH,
+            builtin_units_dir=tmp_path / "no_builtin_units",
+        )
+

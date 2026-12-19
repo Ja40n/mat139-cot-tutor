@@ -133,6 +133,23 @@ class UnitRegistry:
         for prob in self._problems_by_unit[uid]:
             self._problem_index[prob.problem_id] = prob
 
+    def _ensure_unique_problem_id(
+        self,
+        problem_id: str,
+        seen_ids: set[str],
+        source_desc: str,
+    ) -> None:
+        if problem_id in seen_ids:
+            raise UnitValidationError(
+                f"Duplicate problem_id {problem_id!r} in {source_desc}"
+            )
+        existing = self._problem_index.get(problem_id)
+        if existing is not None:
+            raise UnitValidationError(
+                f"problem_id {problem_id!r} in {source_desc} conflicts with existing unit {existing.unit_id!r}"
+            )
+        seen_ids.add(problem_id)
+
     def _load_all(self) -> None:
         # 1. Builtin MAT139 series unit
         series_problems: list[ProofProblem] = []
@@ -153,8 +170,12 @@ class UnitRegistry:
         custom_problems: list[ProofProblem] = []
         if self.custom_bank_path.exists():
             raw_custom = json.loads(self.custom_bank_path.read_text(encoding="utf-8"))
+            seen_custom_ids: set[str] = set()
             for item in raw_custom:
                 prob = ProofProblem.model_validate(item)
+                self._ensure_unique_problem_id(
+                    prob.problem_id, seen_custom_ids, f"custom bank {self.custom_bank_path}"
+                )
                 custom_problems.append(
                     prob.model_copy(
                         update={
@@ -201,13 +222,18 @@ class UnitRegistry:
             raw_problems = json.loads(problems_file.read_text(encoding="utf-8"))
             source_label = "builtin" if is_builtin else "imported_pack"
             problems: list[ProofProblem] = []
+            seen_unit_ids: set[str] = set()
             for raw_p in raw_problems:
                 data = dict(raw_p)
                 data["unit_id"] = meta.unit_id
                 data["source"] = source_label
                 if not data.get("domain"):
                     data["domain"] = meta.domain
-                problems.append(ProofProblem.model_validate(data))
+                prob = ProofProblem.model_validate(data)
+                self._ensure_unique_problem_id(
+                    prob.problem_id, seen_unit_ids, f"unit {meta.unit_id!r}"
+                )
+                problems.append(prob)
 
             self._register_unit(meta, primer, problems)
             loaded_dirs.add(resolved)
