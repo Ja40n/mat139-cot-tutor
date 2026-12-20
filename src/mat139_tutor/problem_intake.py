@@ -5,7 +5,7 @@ import re
 import uuid
 
 from mat139_tutor.llm_client import LLMClient, parse_bool_strict, parse_json_payload
-from mat139_tutor.schemas import META_SKILL_CATEGORIES, PrerequisiteCard, ProofProblem
+from mat139_tutor.schemas import META_SKILL_CATEGORIES, PrerequisiteCard, ProofProblem, WorkedExample
 
 _VALID_CARD_KINDS = {"definition", "theorem", "technique", "benchmark"}
 _ALPHA_OR_CJK_RE = re.compile(r"[A-Za-z\u4e00-\u9fff]")
@@ -184,6 +184,70 @@ def _slugify_id_part(value: str, fallback: str) -> str:
     return slug[:48] or fallback
 
 
+def _normalize_worked_examples(
+    raw_examples: object,
+    domain: str,
+    title: str,
+    proof_methods: list[str],
+    mandatory_checks: list[str],
+) -> list[WorkedExample]:
+    examples: list[WorkedExample] = []
+    iterable = raw_examples if isinstance(raw_examples, list) else []
+    for idx, entry in enumerate(iterable, start=1):
+        if not isinstance(entry, dict):
+            continue
+        ex_title = _coerce_clean_str(entry.get("title"), f"例题 {idx}")
+        ex_stmt = _coerce_latex_str(entry.get("statement_latex"))
+        ex_idea = _coerce_latex_str(entry.get("key_idea"))
+        ex_proof = _coerce_latex_str(entry.get("short_proof"))
+        if not ex_stmt or not ex_proof:
+            continue
+        examples.append(
+            WorkedExample(
+                title=ex_title,
+                statement_latex=ex_stmt,
+                key_idea=ex_idea or f"先明确前提，再用 {', '.join(proof_methods[:2])} 展开推导。",
+                short_proof=ex_proof,
+            )
+        )
+        if len(examples) >= 3:
+            break
+
+    primary_method = proof_methods[0] if proof_methods else "direct_proof"
+    primary_check = mandatory_checks[0] if mandatory_checks else "先显式写出并验证题设前提"
+    fallbacks = [
+        WorkedExample(
+            title=f"{domain} 入门例题 1（核心结构）",
+            statement_latex=sanitize_balanced_latex(
+                f"简化情形（对应《{title}》）：在基础参数下，按 `{primary_method}` 证明核心命题成立。"
+            ),
+            key_idea=sanitize_balanced_latex(f"先展开定义与题设，重点核验：{primary_check}。"),
+            short_proof=sanitize_balanced_latex(
+                f"第一步：列出题设条件并核验 {primary_check}。"
+                f"第二步：运用 `{primary_method}` 逐步展开代数/逻辑关系。"
+                "第三步：收束到待证目标，完成基础情形证明。"
+            ),
+        ),
+        WorkedExample(
+            title=f"{domain} 进阶例题 2（边界与反例防坑）",
+            statement_latex=sanitize_balanced_latex(
+                f"带边界条件的同类命题（对应《{title}》）：证明在显式补全作用域与边界情形后结论仍严格成立。"
+            ),
+            key_idea="把容易遗漏的边界情形（如等号、零元或起始下标）单独检查，避免跳步。",
+            short_proof=sanitize_balanced_latex(
+                "第一步：先检查变量定义域与边界值是否满足定理前提。"
+                f"第二步：在一般情形下按 `{primary_method}` 完成主干推导。"
+                "第三步：合并边界与一般情形，严谨得出结论。"
+            ),
+        ),
+    ]
+    for fb in fallbacks:
+        if len(examples) >= 2:
+            break
+        examples.append(fb)
+    return examples
+
+
 def _assemble_core_and_variant(
     raw: dict,
     statement: str,
@@ -213,6 +277,9 @@ def _assemble_core_and_variant(
     skill_category = _normalize_skill_category(raw.get("skill_category"))
     patch_family = _coerce_clean_str(raw.get("patch_family")) or _slugify_id_part(skill_category, "custom_proof")
     prereq_cards = _normalize_prereq_cards(raw.get("prerequisite_cards"), domain, title, assumptions, goal)
+    worked_examples = _normalize_worked_examples(
+        raw.get("worked_examples"), domain, title, proof_methods, mandatory_checks
+    )
     core_ref = sanitize_balanced_latex(final_reference_proof)
     if not core_ref:
         core_ref = sanitize_balanced_latex(f"待核验参考证明：结合已知条件与 {', '.join(proof_methods)} 完成推导。")
@@ -253,6 +320,7 @@ def _assemble_core_and_variant(
         goal=goal,
         mandatory_checks=mandatory_checks,
         prerequisite_cards=prereq_cards,
+        worked_examples=worked_examples,
         reference_status=reference_status,  # type: ignore[arg-type]
         critic_warnings=list(safe_warnings),
         skill_category=skill_category,
@@ -330,6 +398,7 @@ def synthesize_custom_problem(
         '"common_misconceptions": [str], "skill_category": str, "patch_family": str, '
         '"prerequisite_cards": [{"card_id": str, "title": str, "kind": "definition"|"theorem"|"technique"|"benchmark", '
         '"statement_latex": str, "when_to_use": str, "mandatory_hypotheses": [str], "common_trap": str}], '
+        '"worked_examples": [{"title": str, "statement_latex": str, "key_idea": str, "short_proof": str}], '
         '"ai_reference_proof": str, '
         '"variant": {"title": str, "latex_statement": str, "assumptions": [str], "goal": str, '
         '"reference_proof": str, "mandatory_checks": [str]}}.'
@@ -521,3 +590,72 @@ def import_byo_intake_json(
         unit_id=unit_id,
         created_by_student_id=created_by_student_id,
     )
+
+
+def generate_similar_problem(
+    problem: ProofProblem,
+    llm: LLMClient,
+    *,
+    existing_statements: list[str] | None = None,
+    unit_id: str = "custom_intake",
+    created_by_student_id: str | None = None,
+) -> tuple[ProofProblem, ProofProblem]:
+    """Generate a fresh isomorphic transfer problem (core + paired variant) from any existing proof problem."""
+    system_prompt = (
+        "You are a universal math proof educator generating a fresh 'similar problem' (举一反三) "
+        "that preserves the exact core proof idea and mandatory logical checks of the source problem, "
+        "while changing constants, functions, sets, or surface structure so it is genuinely new. "
+        "Keep all LaTeX delimiters $...$ strictly balanced. "
+        'Return JSON: {"title": str, "domain": str, "latex_statement": str, "assumptions": [str], "goal": str, '
+        '"proof_methods": [str], "valid_strategies": [str], "mandatory_checks": [str], '
+        '"common_misconceptions": [str], "skill_category": str, "ai_reference_proof": str, '
+        '"worked_examples": [{"title": str, "statement_latex": str, "key_idea": str, "short_proof": str}], '
+        '"variant": {"title": str, "latex_statement": str, "assumptions": [str], "goal": str, '
+        '"reference_proof": str, "mandatory_checks": [str]}}.'
+    )
+    user_prompt = json.dumps(
+        {
+            "source_problem_id": problem.problem_id,
+            "title": problem.title,
+            "domain": problem.domain,
+            "latex_statement": problem.latex_statement,
+            "assumptions": problem.assumptions,
+            "goal": problem.goal,
+            "proof_methods": problem.proof_methods or problem.valid_strategies,
+            "valid_strategies": problem.valid_strategies,
+            "mandatory_checks": problem.mandatory_checks,
+            "common_misconceptions": problem.common_misconceptions,
+            "skill_category": problem.skill_category or "general_proof_strategy",
+            "existing_statements": (existing_statements or [])[:8],
+        },
+        ensure_ascii=False,
+    )
+    raw = llm.complete_json("strong", system_prompt, user_prompt)
+    new_stmt = _coerce_latex_str(raw.get("latex_statement"))
+    if not new_stmt or new_stmt.strip() == problem.latex_statement.strip():
+        new_stmt = sanitize_balanced_latex(
+            f"[举一反三] 仿照《{problem.title}》的核心证明思路，在变换参数后的同类情形下证明：{problem.latex_statement}"
+        )
+    merged_raw = dict(raw)
+    merged_raw.setdefault("domain", problem.domain)
+    merged_raw.setdefault("proof_methods", problem.proof_methods or problem.valid_strategies)
+    merged_raw.setdefault("valid_strategies", problem.valid_strategies)
+    merged_raw.setdefault("mandatory_checks", problem.mandatory_checks)
+    merged_raw.setdefault("common_misconceptions", problem.common_misconceptions)
+    merged_raw.setdefault("skill_category", problem.skill_category or "general_proof_strategy")
+    if not merged_raw.get("prerequisite_cards") and problem.prerequisite_cards:
+        merged_raw["prerequisite_cards"] = [c.model_dump() for c in problem.prerequisite_cards]
+
+    final_ref = _coerce_latex_str(raw.get("ai_reference_proof") or raw.get("reference_proof"))
+    return _assemble_core_and_variant(
+        merged_raw,
+        new_stmt,
+        final_reference_proof=final_ref,
+        reference_status="ai_generated_unverified",
+        critic_warnings=[],
+        domain_hint=problem.domain,
+        title_hint=_coerce_clean_str(raw.get("title"), f"举一反三：{problem.title}"),
+        unit_id=unit_id,
+        created_by_student_id=created_by_student_id,
+    )
+

@@ -36,6 +36,7 @@ from mat139_tutor.llm_client import LLMClient, OfflineMockLLMClient, OpenAICompa
 from mat139_tutor.problem_intake import (
     InvalidProblemInputError,
     build_byo_intake_prompt,
+    generate_similar_problem,
     import_byo_intake_json,
     ocr_problem_statement,
     synthesize_custom_problem,
@@ -278,6 +279,19 @@ def create_app(
     def index() -> HTMLResponse:
         return HTMLResponse(STATIC_INDEX.read_text(encoding="utf-8"))
 
+    _ALLOWED_ASSETS = {
+        "nailong-study.png": ("image/png", DEFAULT_ROOT / "assets" / "nailong-study.png"),
+        "nailong-study.ico": ("image/x-icon", DEFAULT_ROOT / "assets" / "nailong-study.ico"),
+    }
+
+    @app.get("/assets/{asset_name}")
+    def get_brand_asset(asset_name: str) -> Response:
+        entry = _ALLOWED_ASSETS.get(asset_name)
+        if entry is None or not entry[1].exists():
+            raise HTTPException(status_code=404, detail="Asset not found")
+        media_type, path = entry
+        return Response(content=path.read_bytes(), media_type=media_type)
+
     @app.get("/api/status")
     def get_status() -> dict:
         series_probs = registry.list_problems(BUILTIN_SERIES_UNIT_ID)
@@ -428,6 +442,34 @@ def create_app(
         except UnitValidationError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return updated.model_dump()
+
+    @app.post("/api/problems/{problem_id}/similar")
+    def create_similar_problem(problem_id: str) -> dict:
+        source = registry.get_problem(problem_id)
+        if source is None:
+            raise HTTPException(status_code=404, detail=f"Unknown problem_id: {problem_id}")
+        existing_statements = [p.latex_statement for p in registry.list_problems(CUSTOM_INTAKE_UNIT_ID)]
+        try:
+            sim_core, sim_variant = generate_similar_problem(
+                source,
+                active_llm,
+                existing_statements=existing_statements,
+                unit_id=CUSTOM_INTAKE_UNIT_ID,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"举一反三出题服务暂不可用，请稍后重试：{exc}",
+            ) from exc
+        try:
+            saved_core, saved_variant = registry.add_custom_problem_pair(sim_core, sim_variant)
+        except UnitValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "source_problem_id": problem_id,
+            "core": saved_core.model_dump(),
+            "variant": saved_variant.model_dump(),
+        }
 
     # --- Backward-Compatible Problem & Primer Endpoints ---
     @app.get("/api/problems")

@@ -456,6 +456,60 @@ def _build_mock_intake_payload(user_prompt: str) -> dict:
                 "Justify each step cleanly without circular reasoning",
             ],
         },
+        "worked_examples": [
+            {
+                "title": f"{domain} 例题 1：最小原型示范",
+                "statement_latex": f"先看基础原型（{domain}）：在简单参数下证明核心结论成立。",
+                "key_idea": "第一步先写清定义与前提，避免直接跳结论。",
+                "short_proof": f"设题设条件成立。按 {domain} 核心定义展开并核验边界条件，逐步推导出目标结论，证毕。",
+            },
+            {
+                "title": f"{domain} 例题 2：常见陷阱对照",
+                "statement_latex": f"再看进阶示例（{domain}）：当条件带有额外约束时证明命题成立。",
+                "key_idea": "注意量词顺序或前提约束不可省略。",
+                "short_proof": "先显式验证全部前提条件与变量作用域，再复用同一主干策略完成推导，证毕。",
+            },
+        ],
+    }
+
+
+def _build_mock_similar_payload(user_prompt: str) -> dict:
+    payload = _parse_json_dict_safe(user_prompt) or {}
+    title = str(payload.get("title") or "数学证明").strip()
+    domain = str(payload.get("domain") or "General Mathematics").strip()
+    stmt = str(payload.get("latex_statement") or "").strip()
+    existing_count = len(payload.get("existing_statements") or [])
+    idx = existing_count + 1
+    strategies = _mock_str_list(payload.get("valid_strategies")) or ["direct_proof"]
+    checks = _mock_str_list(payload.get("mandatory_checks")) or [
+        "显式核验所有题设前提与变量定义域",
+        "每步推导均给出明确数学依据",
+    ]
+    skill = str(payload.get("skill_category") or "general_proof_strategy")
+    return {
+        "title": f"举一反三 #{idx}：{title}",
+        "domain": domain,
+        "latex_statement": f"（举一反三 #{idx} · {domain}）调整参数后证明同类命题：设系数放大为 $k = {idx + 1}$，结合原题结构完成严谨证明（参考原题干：{stmt}）。",
+        "assumptions": _mock_str_list(payload.get("assumptions")) or [f"参数 $k = {idx + 1} > 0$ 且满足原题设前提"],
+        "goal": str(payload.get("goal") or "严谨证明变体结论成立"),
+        "proof_methods": strategies,
+        "valid_strategies": strategies,
+        "mandatory_checks": checks,
+        "common_misconceptions": _mock_str_list(payload.get("common_misconceptions")) or ["忽略参数变化后的前提条件"],
+        "skill_category": skill,
+        "ai_reference_proof": (
+            f"第一步：写出全部已知前提并检查 $k = {idx + 1}$ 时的边界与正性/作用域条件。"
+            f"第二步：沿用 `{strategies[0]}` 展开核心推导。"
+            "第三步：完整收束至待证目标，证毕。"
+        ),
+        "variant": {
+            "title": f"举一反三 #{idx} · 进阶迁移",
+            "latex_statement": f"（进阶迁移 #{idx} · {domain}）将常数替换为一般正整数 $m \\ge 2$，用同一证明框架完成证明。",
+            "assumptions": ["$m \\ge 2$ 为整数且满足题设"],
+            "goal": "证明一般参数 $m$ 下结论依然成立",
+            "reference_proof": f"先验证 $m \\ge 2$ 满足全部硬前提，再按 `{strategies[0]}` 逐步推导得证。",
+            "mandatory_checks": checks,
+        },
     }
 
 
@@ -498,6 +552,8 @@ class OfflineMockLLMClient:
         self, tier: Literal["fast", "strong"], system_prompt: str, user_prompt: str
     ) -> dict:
         sp = system_prompt.lower()
+        if "similar problem" in sp:
+            return _build_mock_similar_payload(user_prompt)
         if "problem intake" in sp:
             return _build_mock_intake_payload(user_prompt)
         if "rewrite proof" in sp:

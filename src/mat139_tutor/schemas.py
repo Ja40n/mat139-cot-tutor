@@ -32,6 +32,13 @@ class PrerequisiteCard(BaseModel):
     common_trap: str = ""
 
 
+class WorkedExample(BaseModel):
+    title: str
+    statement_latex: str
+    key_idea: str = ""
+    short_proof: str = ""
+
+
 class UnitPackMeta(BaseModel):
     unit_id: str
     title: str
@@ -59,6 +66,7 @@ class ProofProblem(BaseModel):
     goal: str = ""
     mandatory_checks: list[str] = Field(default_factory=list)
     prerequisite_cards: list[PrerequisiteCard] = Field(default_factory=list)
+    worked_examples: list[WorkedExample] = Field(default_factory=list)
     reference_status: Literal[
         "curated",
         "user_provided",

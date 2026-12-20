@@ -3,109 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>通用数学证明思维蒸馏实验台 · UTM MAT139H5</title>
+  <title>Proof Studio · 数学证明思维工作台</title>
+  <meta name="description" content="Proof Studio · 通用数学证明思维工作台（含 MAT139 及跨分支证明题）" />
+  <link rel="icon" href="/assets/nailong-study.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
-      --paper: #f8f9fb;
+      --paper: #f6f7f9;
       --surface: #ffffff;
-      --ink: #111827;
-      --muted: #4b5563;
-      --rule: #d8dee9;
-      --utm-blue: #002a5c;
-      --utm-blue-hover: #1e4e8c;
-      --keep-ink: #0d7a5f;
-      --keep-bg: #ecfdf5;
+      --subtle: #f1f3f6;
+      --ink: #14181f;
+      --muted: #647082;
+      --rule: #e4e7ee;
+      --utm-blue: #1d3557;
+      --utm-blue-hover: #2b4a76;
+      --keep-ink: #0f766e;
+      --keep-bg: #f0fdfa;
       --edit-ink: #b45309;
       --edit-bg: #fffbeb;
-      --alert-ink: #b91c1c;
-      --alert-bg: #fef2f2;
+      --alert-ink: #be123c;
+      --alert-bg: #fff1f2;
       --accent-blue-bg: #eff6ff;
       --accent-blue-ink: #1d4ed8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--paper);
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
     header {
-      background: var(--utm-blue);
-      color: #ffffff;
-      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 20px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .brand-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .brand-title { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 12px; color: #cbd5e1; }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+    .brand-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .brand-title { font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; color: var(--ink); }
     .badge {
-      display: inline-block;
-      padding: 2px 10px;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 11.5px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      margin-left: 8px;
-      vertical-align: middle;
+      background: var(--subtle);
+      color: var(--muted);
+      font-weight: 500;
     }
     .toast-bar {
       display: none;
-      padding: 10px 24px;
-      font-size: 13.5px;
-      background: #ecfdf5;
-      color: #065f46;
-      border-bottom: 1px solid #a7f3d0;
+      padding: 9px 20px;
+      font-size: 13px;
+      background: var(--keep-bg);
+      color: #115e59;
+      border-bottom: 1px solid #99f6e4;
+      text-align: center;
       position: sticky;
-      top: 0;
-      z-index: 900;
+      top: 52px;
+      z-index: 35;
     }
     .toast-bar.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border-bottom-color: #fecaca;
+      background: var(--alert-bg);
+      color: var(--alert-ink);
+      border-bottom-color: #fecdd3;
     }
     .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .select-wide { max-width: 460px; }
+    .select-wide { max-width: 420px; }
     .select-mid { max-width: 260px; }
     input[type="text"], select, textarea {
       border: 1px solid var(--rule);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 14px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13.5px;
       font-family: inherit;
-      background: #ffffff;
+      background: var(--surface);
       color: var(--ink);
+      transition: border-color 0.15s ease;
     }
     input[type="text"]:focus, select:focus, textarea:focus {
-      outline: 2px solid #93c5fd;
-      border-color: var(--utm-blue-hover);
+      outline: none;
+      border-color: var(--utm-blue);
+      box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.08);
     }
-    header input[type="text"], header select {
-      background: rgba(255, 255, 255, 0.96);
-      border-color: transparent;
-      padding: 6px 8px;
-      font-size: 13px;
-    }
-    header select { max-width: 240px; }
-    header select:disabled, header input:disabled {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
-    button, .header-file-btn {
+    header select { max-width: 210px; padding: 6px 8px; font-size: 13px; }
+    header input[type="text"] { width: 96px; padding: 6px 8px; font-size: 13px; background: var(--subtle); border-color: transparent; }
+    header input[type="text"]:focus { background: var(--surface); border-color: var(--utm-blue); }
+    header select:disabled, header input:disabled { opacity: 0.65; cursor: not-allowed; }
+    button {
       background: var(--utm-blue);
       color: #ffffff;
       border: none;
-      border-radius: 6px;
-      padding: 8px 13px;
+      border-radius: 8px;
+      padding: 7px 13px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -115,253 +119,341 @@
       gap: 4px;
       line-height: 1.25;
       white-space: nowrap;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
-    button:hover:not(:disabled), .header-file-btn:hover { background: var(--utm-blue-hover); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.secondary { background: #e5e9f0; color: var(--ink); }
-    button.secondary:hover:not(:disabled) { background: #d8dee9; }
-    button.header-ghost, .header-file-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-    button.header-ghost:hover:not(:disabled), .header-file-btn:hover { background: rgba(255, 255, 255, 0.28); }
-    button.intake-cta { background: #d97706; color: #ffffff; font-weight: 600; }
-    button.intake-cta:hover:not(:disabled) { background: #b45309; }
+    button:hover:not(:disabled) { background: var(--utm-blue-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: var(--subtle); color: var(--ink); }
+    button.secondary:hover:not(:disabled) { background: #e5e8ef; }
+    button.ghost { background: transparent; color: var(--muted); padding: 6px 10px; }
+    button.ghost:hover:not(:disabled) { background: var(--subtle); color: var(--ink); }
+    button.intake-cta { background: var(--utm-blue); color: #ffffff; font-weight: 600; }
+    button.intake-cta:hover:not(:disabled) { background: var(--utm-blue-hover); }
     button.good { background: var(--keep-ink); }
-    button.good:hover:not(:disabled) { background: #065f46; }
+    button.good:hover:not(:disabled) { background: #115e59; }
     button.warn { background: var(--edit-ink); }
     button.warn:hover:not(:disabled) { background: #92400e; }
     button.danger { background: var(--alert-ink); }
+
+    /* More menu dropdown */
+    .more-menu-wrap { position: relative; }
+    .more-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 210px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+      z-index: 60;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .more-dropdown.open { display: flex; }
+    .more-dropdown .menu-item,
+    .more-dropdown label.menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .more-dropdown .menu-item:hover { background: var(--subtle); }
+    .more-dropdown .menu-sep { height: 1px; background: var(--rule); margin: 4px 6px; }
+    .more-dropdown .menu-meta { padding: 6px 10px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Primary 5-step pill navigation */
     nav.tabs {
       display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 4px;
-      padding: 0 24px;
+      padding: 8px 16px;
       background: var(--surface);
       border-bottom: 1px solid var(--rule);
       overflow-x: auto;
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
+    nav.tabs::-webkit-scrollbar { display: none; }
     nav.tabs button {
       background: transparent;
       color: var(--muted);
-      border-radius: 0;
-      border-bottom: 3px solid transparent;
-      padding: 12px 14px;
-      white-space: nowrap;
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 13.5px;
+      font-weight: 500;
     }
-    nav.tabs button:hover { color: var(--ink); background: transparent; }
+    nav.tabs button:hover { color: var(--ink); background: var(--subtle); }
     nav.tabs button.active {
-      color: var(--utm-blue);
-      border-bottom-color: var(--utm-blue);
+      background: var(--utm-blue);
+      color: #ffffff;
       font-weight: 600;
     }
-    main { max-width: 1180px; margin: 20px auto; padding: 0 20px 72px; }
+
+    main { max-width: 960px; margin: 22px auto 64px; padding: 0 18px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
       background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: 8px;
+      border-radius: 14px;
       padding: 18px 20px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
-    .card h4 { margin: 0 0 8px; font-size: 14.5px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .card h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    /* Segmented sub-tabs */
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .seg-tabs button {
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .seg-tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
     @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
-    @media (max-width: 860px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
-      header { padding: 10px 12px; gap: 6px; }
-      .brand-title { font-size: 15px; }
-      .badge { margin-left: 4px; font-size: 10.5px; padding: 1px 7px; }
-      .brand-sub { display: none; }
-      header .toolbar { gap: 6px; width: 100%; }
-      header select { max-width: 100%; flex: 1 1 160px; font-size: 12.5px; padding: 6px 8px; }
-      header input[type="text"] { width: 92px !important; font-size: 12.5px; padding: 6px 8px; }
-      header button, header .header-file-btn { padding: 6px 9px; font-size: 12px; }
-      .header-label { font-size: 12px !important; }
-      nav.tabs { padding: 0 8px; }
-      nav.tabs button { padding: 9px 10px; font-size: 12.5px; }
-      main { padding: 0 10px 56px; margin-top: 12px; }
-      .card { padding: 13px; }
+      header { padding: 10px 12px; gap: 8px; }
+      header select { max-width: 150px; font-size: 12.5px; }
+      header input[type="text"] { width: 84px; font-size: 12.5px; }
+      main { padding: 0 12px 52px; margin-top: 14px; }
+      .card { padding: 14px; border-radius: 12px; }
       .filter-bar select, .select-wide, .select-mid { max-width: 100%; width: 100%; }
-      .modal-card { padding: 14px !important; max-height: 94vh !important; }
+      .modal-card { padding: 14px !important; max-height: 92vh !important; }
     }
     .math-hero {
-      background: #f4f6fa;
-      border-left: 4px solid var(--utm-blue);
-      padding: 14px 16px;
-      font-size: 16px;
-      margin: 10px 0 0;
-      border-radius: 0 6px 6px 0;
+      font-size: 18px;
+      padding: 18px 20px;
+      background: #fafbfd;
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--utm-blue);
+      border-radius: 10px;
+      margin: 12px 0;
       overflow-x: auto;
     }
+    .example-card {
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    .example-card .example-idea {
+      font-size: 13.5px;
+      color: var(--keep-ink);
+      background: var(--keep-bg);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
     .preview-box {
-      background: #f9fafc;
       border: 1px dashed var(--rule);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 10px 12px;
+      min-height: 44px;
       margin-top: 8px;
-      min-height: 46px;
-      font-size: 14.5px;
+      background: #fafbfd;
+      font-size: 14px;
       white-space: pre-wrap;
       overflow-x: auto;
     }
     .cot-box {
       white-space: pre-wrap;
-      background: #f4f6fa;
+      background: #fafbfd;
       padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      line-height: 1.7;
-      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      border: 1px solid var(--rule);
       margin-bottom: 12px;
       overflow-x: auto;
     }
     canvas#scratchpad {
       width: 100%;
-      height: 280px;
+      height: 290px;
       border: 1px solid var(--rule);
-      border-radius: 6px;
+      border-radius: 10px;
       background: #ffffff;
       touch-action: none;
       cursor: crosshair;
       display: block;
     }
     .diff-step {
-      border-left: 4px solid var(--rule);
-      padding: 12px 15px;
-      border-radius: 0 6px 6px 0;
-      margin-bottom: 10px;
-      background: #f9fafb;
+      border-left: 3px solid var(--rule);
+      padding: 10px 13px;
+      border-radius: 9px;
+      margin-bottom: 8px;
+      background: #fafbfd;
+      font-size: 13.5px;
     }
     .diff-step.keep { background: var(--keep-bg); border-left-color: var(--keep-ink); }
     .diff-step.minimal_edit { background: var(--edit-bg); border-left-color: var(--edit-ink); }
     .patch-card {
-      background: #f0f5fb;
+      background: #f8fbff;
       border: 1px solid #bfdbfe;
-      border-left: 4px solid var(--utm-blue);
-      border-radius: 6px;
+      border-radius: 11px;
       padding: 14px 16px;
       margin: 12px 0;
+      font-size: 13.5px;
+    }
+    .two-col-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--rule);
+      font-size: 13.5px;
     }
     .notice-banner {
       background: var(--edit-bg);
-      border: 1px solid #fcd34d;
-      border-left: 4px solid var(--edit-ink);
+      border: 1px solid #fde68a;
+      border-left: 3px solid var(--edit-ink);
       color: #78350f;
-      border-radius: 6px;
-      padding: 10px 14px;
+      border-radius: 9px;
+      padding: 9px 13px;
       margin-bottom: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
-    .notice-banner ul { margin: 6px 0 0 18px; padding: 0; }
+    .notice-banner ul { margin: 5px 0 0 18px; padding: 0; }
     .metric-tile {
       border: 1px solid var(--rule);
-      border-radius: 6px;
-      padding: 14px 16px;
+      border-radius: 10px;
+      padding: 12px 14px;
       background: #fafbfd;
     }
-    .metric-label { font-size: 12.5px; color: var(--muted); }
-    .metric-value { font-size: 24px; font-weight: 700; color: var(--utm-blue); margin-top: 4px; }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-value { font-size: 22px; font-weight: 700; color: var(--utm-blue); margin-top: 2px; }
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; min-width: 580px; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid var(--rule); padding: 9px 10px; text-align: left; }
-    th { background: #f4f6fa; font-weight: 600; white-space: nowrap; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .status-line { font-size: 13.5px; color: var(--keep-ink); margin-top: 8px; }
-    .error-line { font-size: 13.5px; color: var(--alert-ink); margin-top: 8px; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border-bottom: 1px solid var(--rule); padding: 8px 10px; text-align: left; }
+    th { background: #f8f9fb; font-weight: 600; white-space: nowrap; color: var(--muted); font-size: 12.5px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .status-line { font-size: 13px; color: var(--keep-ink); margin-top: 8px; }
+    .error-line { font-size: 13px; color: var(--alert-ink); margin-top: 8px; }
     .pill {
       display: inline-block;
       padding: 2px 9px;
       border-radius: 999px;
-      font-size: 12px;
-      background: #e5e9f0;
-      color: var(--ink);
+      font-size: 11.5px;
+      background: var(--subtle);
+      color: var(--muted);
+      font-weight: 500;
     }
-    .pill.good { background: var(--keep-bg); color: var(--keep-ink); border: 1px solid #a7f3d0; }
-    .pill.warn { background: var(--edit-bg); color: var(--edit-ink); border: 1px solid #fcd34d; }
-    .pill.danger { background: var(--alert-bg); color: var(--alert-ink); border: 1px solid #fecaca; }
-    .pill.domain { background: var(--accent-blue-bg); color: var(--accent-blue-ink); border: 1px solid #bfdbfe; }
-    .pill.skill { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .pill.good { background: var(--keep-bg); color: var(--keep-ink); }
+    .pill.warn { background: var(--edit-bg); color: var(--edit-ink); }
+    .pill.danger { background: var(--alert-bg); color: var(--alert-ink); }
+    .pill.domain { background: var(--accent-blue-bg); color: var(--accent-blue-ink); }
+    .pill.skill { background: #f5f3ff; color: #6d28d9; }
     .primer-box {
       border: 1px solid var(--rule);
-      border-radius: 8px;
-      padding: 14px 16px;
+      border-radius: 10px;
+      padding: 13px 15px;
       background: #fafbfd;
+      font-size: 13.5px;
     }
     .primer-trap {
       margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 7px 10px;
+      border-radius: 7px;
       background: var(--edit-bg);
       border-left: 3px solid var(--edit-ink);
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .meta-details {
-      margin-top: 10px;
+    .meta-details, .compact-details {
       border: 1px solid var(--rule);
-      border-radius: 6px;
-      padding: 8px 12px;
-      background: #f9fafc;
-      font-size: 13.5px;
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--surface);
+      font-size: 13px;
+      margin-bottom: 12px;
     }
-    .meta-details > summary {
+    .meta-details { margin-top: 10px; margin-bottom: 0; background: #fafbfd; }
+    .meta-details > summary, .compact-details > summary {
       cursor: pointer;
       font-weight: 600;
-      color: var(--utm-blue);
+      color: var(--ink);
       list-style-position: inside;
+      user-select: none;
     }
-    .meta-details ul { margin: 6px 0 6px 18px; padding: 0; }
+    .meta-details ul { margin: 6px 0 4px 18px; padding: 0; }
     .checklist-box {
       margin: 10px 0;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border: 1px solid #dbeafe;
       background: #f8fbff;
-      border-radius: 6px;
-      font-size: 13.5px;
+      border-radius: 8px;
+      font-size: 13px;
     }
     .checklist-box ul { margin: 4px 0 0 18px; padding: 0; }
     .toolbox-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .toolbox-chip {
-      background: #eef2f7;
-      color: var(--utm-blue);
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 12.5px;
+      background: var(--subtle);
+      color: var(--ink);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
       cursor: pointer;
     }
     .toolbox-chip:hover, .toolbox-chip.open {
       background: var(--utm-blue);
       color: #ffffff;
-      border-color: var(--utm-blue);
     }
     .toolbox-chip.prereq {
       background: var(--accent-blue-bg);
-      color: #1e3a8a;
-      border-color: #60a5fa;
+      color: #1e40af;
     }
     .toolbox-chip.prereq:hover, .toolbox-chip.prereq.open {
       background: #1d4ed8;
       color: #ffffff;
-      border-color: #1d4ed8;
     }
     .toolbox-detail {
       margin-top: 10px;
       padding: 12px 14px;
-      border-radius: 6px;
-      background: #f4f6fa;
+      border-radius: 9px;
+      background: #fafbfd;
       border: 1px solid var(--rule);
-      font-size: 13.5px;
+      font-size: 13px;
       display: none;
     }
     a.btn-link {
       display: inline-block;
-      background: #e5e9f0;
+      background: var(--subtle);
       color: var(--ink);
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 13px;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 500;
       text-decoration: none;
       white-space: nowrap;
@@ -371,7 +463,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -380,188 +473,213 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: var(--surface);
-      border-radius: 10px;
+      border-radius: 16px;
       width: 100%;
-      max-width: 780px;
-      max-height: 90vh;
+      max-width: 680px;
+      max-height: 88vh;
       overflow-y: auto;
       padding: 20px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
     }
     .modal-tabs {
       display: flex;
-      gap: 6px;
-      border-bottom: 1px solid var(--rule);
+      gap: 4px;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 9px;
       margin: 12px 0;
-      flex-wrap: wrap;
+      width: fit-content;
     }
     .modal-tabs button {
       background: transparent;
       color: var(--muted);
-      border-radius: 0;
-      border-bottom: 2px solid transparent;
-      padding: 8px 12px;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12.5px;
     }
     .modal-tabs button.active {
-      color: var(--utm-blue);
-      border-bottom-color: var(--utm-blue);
+      background: var(--surface);
+      color: var(--ink);
       font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
     .mini-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .mini-field label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .mini-field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
     @media print {
       header, nav.tabs, .no-print, .toast-bar, .modal-backdrop { display: none !important; }
       body { background: #ffffff; }
-      .card { border: 1px solid #cccccc; break-inside: avoid; }
+      .card { border: 1px solid #cccccc; box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand-group">
-      <div>
-        <span class="brand-title">数学证明思维蒸馏实验台</span>
-        <span id="apiModeBadge" class="badge">连接中...</span>
-      </div>
-      <div class="brand-sub">支持任意数学证明题 · 多单元题库 + 自由拍题/贴题 + 最小修改思维补丁</div>
+      <img class="brand-logo" src="/assets/nailong-study.png" alt="Proof Studio" />
+      <span class="brand-title">Proof Studio</span>
+      <select id="unitSelect" onchange="onUnitChanged()" aria-label="证明单元"></select>
+      <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()">＋ 录题</button>
     </div>
     <div class="toolbar">
-      <label class="header-label" for="unitSelect" style="font-size:12.5px;color:#dbeafe;">单元</label>
-      <select id="unitSelect" onchange="onUnitChanged()"></select>
-      <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()">＋ 自由录题 / 拍题</button>
-      <label id="importUnitLabel" class="header-file-btn" for="importUnitInput">导入单元包</label>
-      <input type="file" id="importUnitInput" accept=".json,.zip" style="display:none;" onchange="importUnitPack(event)" />
-      <label class="header-label" for="studentId" style="font-size:12.5px;color:#dbeafe;">学生 ID</label>
-      <input type="text" id="studentId" value="friend_01" style="width:110px" onchange="onStudentChanged()" />
-      <button id="exportBundleBtn" class="header-ghost" onclick="exportStudentBundle()">导出 student_bundle.zip</button>
-      <button id="dryDemoBtn" class="good" onclick="runLocalDryDemo()">本地模拟生成教学包</button>
+      <input type="text" id="studentId" value="friend_01" aria-label="学生 ID" title="当前用户 ID" onchange="onStudentChanged()" />
+      <div class="more-menu-wrap">
+        <button id="moreMenuBtn" class="secondary" type="button" onclick="toggleMoreMenu(event)" aria-label="更多操作">⋯</button>
+        <div id="moreMenuDropdown" class="more-dropdown">
+          <div class="menu-meta">
+            <span>模式</span>
+            <span id="apiModeBadge" class="badge">连接中...</span>
+          </div>
+          <div class="menu-sep"></div>
+          <button id="dryDemoBtn" class="menu-item" type="button" onclick="closeMoreMenu(); runLocalDryDemo();">生成教学补丁</button>
+          <button id="exportBundleBtn" class="menu-item" type="button" onclick="closeMoreMenu(); exportStudentBundle();">导出数据包 (.zip)</button>
+          <label id="importUnitLabel" class="menu-item" for="importUnitInput">导入单元包</label>
+          <input type="file" id="importUnitInput" accept=".json,.zip" style="display:none;" onchange="closeMoreMenu(); importUnitPack(event)" />
+        </div>
+      </div>
     </div>
   </header>
   <div id="globalToast" class="toast-bar"></div>
 
   <nav class="tabs">
-    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">0. 零基础起跑线（定义 / 工具卡 / 热身）</button>
-    <button id="tabBtn-capture" onclick="switchTab('capture', this)">1. 学生采集（草稿 / 画板 / 拍照）</button>
-    <button id="tabBtn-audit" onclick="switchTab('audit', this)">2. 主导者抽检 &amp; BYO-Chat 桥接</button>
-    <button id="tabBtn-teach" onclick="switchTab('teach', this)">3. 补丁教学 &amp; 变体迁移测验</button>
-    <button id="tabBtn-report" onclick="switchTab('report', this)">4. 思维补丁本 &amp; A/B 实验报表</button>
+    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">例题</button>
+    <button id="tabBtn-capture" onclick="switchTab('capture', this)">做题</button>
+    <button id="tabBtn-audit" onclick="switchTab('audit', this)">抽检</button>
+    <button id="tabBtn-teach" onclick="switchTab('teach', this)">精学</button>
+    <button id="tabBtn-report" onclick="switchTab('report', this)">补丁本</button>
   </nav>
 
   <main>
-    <!-- TAB 0: ZERO-BACKGROUND PRIMER -->
+    <!-- TAB 0: WORKED EXAMPLES & PRIMER -->
     <section id="tab-primer" class="panel active">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div>
-            <h3 id="primerTitle" style="margin-bottom:4px;">零基础起跑线</h3>
-            <div id="primerSubtitle" class="muted">加载中...</div>
+            <h3 id="primerTitle" style="margin:0 0 2px;">先看几道例题</h3>
+            <div id="primerSubtitle" class="muted"></div>
           </div>
           <div class="toolbar">
-            <span id="readinessBadge" class="pill">热身小测：未完成</span>
-            <button onclick="goToCaptureTab()">已有基础，直接进入 Tab 1 做题采集</button>
+            <div class="seg-tabs" role="tablist">
+              <button id="primerSubExamplesBtn" class="active" type="button" onclick="switchPrimerSubTab('examples')">典型例题</button>
+              <button id="primerSubToolsBtn" type="button" onclick="switchPrimerSubTab('tools')">概念与工具</button>
+              <button id="primerSubQuizBtn" type="button" onclick="switchPrimerSubTab('quiz')">热身</button>
+            </div>
+            <span id="readinessBadge" class="pill">未热身</span>
+            <button type="button" onclick="goToCaptureTab()">开始做题</button>
+            <button id="primerSimilarBtn" type="button" class="good" onclick="generateSimilarFromCurrentUnit()">举一反三</button>
           </div>
         </div>
       </div>
 
-      <div id="primerDefsCard" class="card">
-        <h3 id="primerDefsTitle">第一步：核心定义与底层概念</h3>
-        <div id="primerDefs" class="grid-3"></div>
+      <!-- Sub-panel: Worked Examples (default visible) -->
+      <div id="primerSubExamples">
+        <div id="primerExamples"></div>
       </div>
 
-      <div id="primerBenchmarksCard" class="card">
-        <h3 id="primerBenchmarksTitle">第二步：常用基准尺子与检验原则</h3>
-        <div id="primerBenchmarks" class="grid-2"></div>
-      </div>
-
-      <div id="primerToolCardsCard" class="card">
-        <h3 id="primerToolCardsTitle">第三步：认识当前单元的证明工具零件（只给前提与结论，不塞死板套路）</h3>
-        <p class="muted" style="margin-top:-6px;">你不需要死背它们——到了 Tab 1 做题时，随时可以点开“开卷定理小抄”瞄一眼。</p>
-        <div id="primerToolCards" class="grid-2"></div>
-      </div>
-
-      <div id="primerQuizCard" class="card">
-        <h3>第四步：1 分钟起跑线热身小测（全选后再提交，答错的盲区会帮助系统贴合你）</h3>
-        <div id="primerQuiz"></div>
-        <div class="toolbar" style="margin-top:14px;">
-          <button id="readinessSubmitBtn" class="good" onclick="submitReadinessQuiz()">提交热身小测并核对解析</button>
-          <button class="secondary" onclick="goToCaptureTab()">进入 Tab 1 开始做题采集</button>
+      <!-- Sub-panel: Concepts & Tool Cards -->
+      <div id="primerSubTools" style="display:none;">
+        <div id="primerDefsCard" class="card">
+          <h3 id="primerDefsTitle">核心定义</h3>
+          <div id="primerDefs" class="grid-3"></div>
         </div>
-        <div id="readinessResult" class="status-line"></div>
+        <div id="primerBenchmarksCard" class="card">
+          <h3 id="primerBenchmarksTitle">常用标尺</h3>
+          <div id="primerBenchmarks" class="grid-2"></div>
+        </div>
+        <div id="primerToolCardsCard" class="card">
+          <h3 id="primerToolCardsTitle">证明工具</h3>
+          <div id="primerToolCards" class="grid-2"></div>
+        </div>
       </div>
 
-      <div id="customMiniPrimerCard" class="card" style="display:none;">
-        <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
-          <h3 style="margin:0;">当前自由录题专属迷你起跑线浏览区</h3>
-          <button class="secondary" onclick="goToCaptureTab()">进入 Tab 1 开始做题采集</button>
+      <!-- Sub-panel: Quick Readiness / Custom Mini Primer -->
+      <div id="primerSubQuiz" style="display:none;">
+        <div id="primerQuizCard" class="card">
+          <h3>快速热身</h3>
+          <div id="primerQuiz"></div>
+          <div class="toolbar" style="margin-top:12px;">
+            <button id="readinessSubmitBtn" class="good" onclick="submitReadinessQuiz()">核对答案</button>
+            <button class="secondary" onclick="goToCaptureTab()">去做题</button>
+          </div>
+          <div id="readinessResult" class="status-line"></div>
         </div>
-        <p class="muted" style="margin-top:0;">自由录题库无需统一热身小测。以下汇总每道自录题自动配套的前置概念卡片（<code>prerequisite_cards</code>），供零基础预习：</p>
-        <div id="customMiniPrimerList"></div>
+
+        <div id="customMiniPrimerCard" class="card" style="display:none;">
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">自录题前置卡片</h3>
+            <button class="secondary" onclick="goToCaptureTab()">去做题</button>
+          </div>
+          <div id="customMiniPrimerList"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 1: CAPTURE -->
+    <!-- TAB 1: CAPTURE / PRACTICE -->
     <section id="tab-capture" class="panel">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <label for="problemSelect"><strong>核心证明题：</strong></label>
-            <select id="problemSelect" class="select-wide" onchange="handleProblemSelectChange()"></select>
+            <select id="problemSelect" class="select-wide" onchange="handleProblemSelectChange()" aria-label="选择题目"></select>
             <span id="problemDomainPill" class="pill domain" style="display:none;"></span>
-            <span id="progressPill" class="pill">已完成 0 / 0 题</span>
+            <span id="progressPill" class="pill">0 / 0</span>
           </div>
-          <span id="traceEventCounter" class="muted">已记录过程事件：0 条</span>
+          <div class="toolbar">
+            <button id="captureSimilarBtn" type="button" class="secondary" onclick="generateSimilarFromSelected()">举一反三</button>
+            <span id="traceEventCounter" class="muted">0 事件</span>
+          </div>
         </div>
         <div id="problemStatement" class="math-hero"></div>
         <details id="problemMetaDetails" class="meta-details" style="display:none;">
-          <summary>已知前提（Assumptions）与待证目标（Goal）</summary>
+          <summary>前提与目标</summary>
           <div id="problemMetaBody" style="margin-top:6px;"></div>
         </details>
-        <div style="margin-top:12px;">
-          <span class="muted"><strong>开卷定理小抄（本题专属前置卡置顶 + 当前单元工具卡，忘了前提随时点开看）：</strong></span>
-          <div id="openBookToolbox" class="toolbox-bar"></div>
-          <div id="openBookDetail" class="toolbox-detail"></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>文字 / LaTeX 草稿（自动记录 8 秒停顿与删除）</h3>
-          <textarea id="draftText" rows="8" style="width:100%" placeholder="写下你最真实的思路或卡点，支持 $...$ 公式预览..."></textarea>
-          <div class="muted" style="margin-top:6px;">实时公式预览：</div>
-          <div id="draftPreview" class="preview-box muted">输入含 $...$ 的草稿后自动渲染公式</div>
-        </div>
-
-        <div class="card">
-          <h3>手写画板（iPad / 触控笔 / 鼠标）或真草稿纸拍照</h3>
-          <canvas id="scratchpad" width="600" height="280"></canvas>
-          <div class="toolbar" style="margin-top:10px;">
-            <button class="secondary" onclick="toggleEraser()" id="eraserBtn">切换橡皮擦</button>
-            <button class="secondary" onclick="undoCanvas()">撤销一笔</button>
-            <select id="penWidth" style="padding:6px 8px;">
-              <option value="2">细笔</option>
-              <option value="3.5" selected>中笔</option>
-              <option value="5.5">粗笔</option>
-            </select>
-            <button class="secondary" onclick="clearCanvas(true)">清空</button>
-            <button id="ocrCanvasBtn" onclick="ocrCanvas()">识别画板</button>
-          </div>
-          <div class="toolbar" style="margin-top:8px;">
-            <label class="muted">拍照上传真草稿纸（或在当前页按 Ctrl+V 粘贴截图）：</label>
-            <input type="file" id="photoInput" accept="image/*" onchange="ocrUploadedPhoto(event)" />
-          </div>
-          <div id="ocrResult" class="status-line"></div>
-        </div>
+        <div id="openBookToolbox" class="toolbox-bar"></div>
+        <div id="openBookDetail" class="toolbox-detail"></div>
       </div>
 
       <div class="card">
-        <button id="submitTraceBtn" onclick="submitTrace()">提交本题草稿 / 我卡住了（进入第 2、3 层追问）</button>
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="seg-tabs" role="tablist">
+            <button id="workModeTextBtn" class="active" type="button" onclick="switchWorkMode('text')">文字草稿</button>
+            <button id="workModeCanvasBtn" type="button" onclick="switchWorkMode('canvas')">手写 / 拍照</button>
+          </div>
+          <button id="submitTraceBtn" onclick="submitTrace()">提交草稿</button>
+        </div>
+
+        <div id="workPanelText">
+          <textarea id="draftText" rows="7" style="width:100%" placeholder="写下你的思路或卡点（支持 $...$ 公式）..."></textarea>
+          <div id="draftPreview" class="preview-box muted">公式预览</div>
+        </div>
+
+        <div id="workPanelCanvas" style="display:none;">
+          <canvas id="scratchpad" width="600" height="280"></canvas>
+          <div class="toolbar" style="margin-top:10px;justify-content:space-between;">
+            <div class="toolbar">
+              <button class="secondary" onclick="toggleEraser()" id="eraserBtn">橡皮</button>
+              <button class="secondary" onclick="undoCanvas()">撤销</button>
+              <select id="penWidth" style="padding:5px 8px;">
+                <option value="2">细</option>
+                <option value="3.5" selected>中</option>
+                <option value="5.5">粗</option>
+              </select>
+              <button class="secondary" onclick="clearCanvas(true)">清空</button>
+            </div>
+            <div class="toolbar">
+              <label class="secondary" style="display:inline-flex;align-items:center;padding:6px 11px;border-radius:8px;cursor:pointer;font-size:13px;background:var(--subtle);">
+                拍照
+                <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="ocrUploadedPhoto(event)" />
+              </label>
+              <button id="ocrCanvasBtn" onclick="ocrCanvas()">识图</button>
+            </div>
+          </div>
+          <div id="ocrResult" class="status-line"></div>
+        </div>
         <div id="captureStatus" class="status-line"></div>
       </div>
 
       <div id="followupCard" class="card" style="display:none;">
-        <h3>卡点回放追问 &amp; 诊断式微探针</h3>
+        <h3>补充几个小问题</h3>
         <div id="followupContainer"></div>
-        <button class="good" onclick="saveFollowups()" style="margin-top:14px;">保存追问与探针回答</button>
+        <button class="good" onclick="saveFollowups()" style="margin-top:12px;">保存</button>
       </div>
     </section>
 
@@ -570,74 +688,75 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <label for="studentGroupAssign"><strong>为当前学生分配实验分组（持久化保存）：</strong></label>
-            <select id="studentGroupAssign" onchange="saveStudentGroupConfig()">
-              <option value="treatment">实验组 (Treatment · 思维 Diff + 补丁)</option>
-              <option value="control">对照组 (Control · 仅标准证明)</option>
+            <select id="auditUnitFilter" onchange="loadAuditList()" aria-label="抽检单元筛选">
+              <option value="current">当前单元</option>
+              <option value="all">全部单元</option>
             </select>
+            <button class="secondary" onclick="loadAuditList()">刷新</button>
           </div>
-          <button class="secondary" onclick="copyBlindedStudentLink()">复制当前学生的盲法实验链接</button>
+          <div class="toolbar">
+            <select id="studentGroupAssign" onchange="saveStudentGroupConfig()" aria-label="实验分组">
+              <option value="treatment">实验组</option>
+              <option value="control">对照组</option>
+            </select>
+            <button class="secondary" onclick="copyBlindedStudentLink()">复制盲法链接</button>
+          </div>
         </div>
         <div id="groupConfigStatus" class="status-line"></div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>导入 Colab 产出的 teaching_bundle.zip</h3>
-          <div class="toolbar">
-            <input type="file" id="bundleUpload" accept=".zip" />
-            <button onclick="uploadTeachingBundle()">导入并校验</button>
-            <select id="auditUnitFilter" onchange="loadAuditList()" aria-label="抽检单元筛选">
-              <option value="current">仅当前单元</option>
-              <option value="all">全部单元</option>
-            </select>
-            <button class="secondary" onclick="loadAuditList()">刷新列表</button>
+      <details class="compact-details">
+        <summary>导入教学包 / 网页 AI 桥接</summary>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <h4>导入教学包 (.zip)</h4>
+            <div class="toolbar">
+              <input type="file" id="bundleUpload" accept=".zip" />
+              <button onclick="uploadTeachingBundle()">导入</button>
+            </div>
+            <div id="auditStatus" class="status-line"></div>
           </div>
-          <div id="auditStatus" class="status-line"></div>
+          <div>
+            <h4>网页 AI 手动桥接</h4>
+            <div class="toolbar" style="margin-bottom:8px;">
+              <select id="byoProblemSelect" class="select-mid"></select>
+              <button class="secondary" onclick="copyByoProfilePrompt()">画像 Prompt</button>
+              <button onclick="copyByoTeachingPrompt()">教学 Prompt</button>
+            </div>
+            <textarea id="byoJsonInput" rows="3" style="width:100%" placeholder="粘贴返回的 JSON..."></textarea>
+            <div class="toolbar" style="margin-top:8px;">
+              <button class="secondary" onclick="importByoProfile()">导入画像</button>
+              <button class="good" onclick="importByoTeaching()">导入教学</button>
+            </div>
+            <div id="byoStatus" class="status-line"></div>
+          </div>
         </div>
+      </details>
 
-        <div class="card">
-          <h3>BYO-Chat 零 API 手动桥接（借用 ChatGPT / Gemini 网页版）</h3>
-          <div class="toolbar" style="margin-bottom:8px;">
-            <select id="byoProblemSelect" class="select-mid"></select>
-            <button class="secondary" onclick="copyByoProfilePrompt()">复制画像 Prompt</button>
-            <button onclick="copyByoTeachingPrompt()">复制单题教学 Prompt</button>
-          </div>
-          <textarea id="byoJsonInput" rows="3" style="width:100%" placeholder="把网页版 ChatGPT / Gemini 返回的 JSON 粘贴到这里..."></textarea>
-          <div class="toolbar" style="margin-top:8px;">
-            <button class="secondary" onclick="importByoProfile()">导入画像 JSON</button>
-            <button class="good" onclick="importByoTeaching()">导入单题教学 JSON</button>
-          </div>
-          <div id="byoStatus" class="status-line"></div>
-        </div>
-      </div>
       <div id="auditList"></div>
     </section>
 
     <!-- TAB 3: TEACH & VARIANT TRANSFER -->
     <section id="tab-teach" class="panel">
       <div id="offlineModeNotice" class="notice-banner" style="display:none;">
-        当前处于<strong>离线模拟模式</strong>：判题与补丁基于题型规则模拟，仅供流程体验。正式做 1–5 人受控实验前，请在 <code>.env</code> 中配置真实 API Key 或使用 Tab 2 的 BYO-Chat 模式。
+        离线模拟模式（配置 <code>.env</code> API Key 后启用真实判题）。
       </div>
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="filter-bar">
-            <label for="teachUnitFilter"><strong>范围：</strong></label>
-            <select id="teachUnitFilter" onchange="loadTeachingItems()">
+            <select id="teachUnitFilter" onchange="loadTeachingItems()" aria-label="教学单元范围">
               <option value="all">全部单元</option>
-              <option value="current">仅当前单元</option>
+              <option value="current">当前单元</option>
             </select>
-            <label for="teachItemSelect"><strong>教学题项：</strong></label>
-            <select id="teachItemSelect" class="select-wide" onchange="loadTeachingView()"></select>
+            <select id="teachItemSelect" class="select-wide" onchange="loadTeachingView()" aria-label="选择教学项"></select>
             <span id="groupModeWrap" class="toolbar">
-              <label for="groupModeSelect"><strong>实验分组：</strong></label>
-              <select id="groupModeSelect" onchange="onGroupDropdownChange()">
-                <option value="treatment">实验组（思维 Diff + 补丁 + 双栏对照）</option>
-                <option value="control">对照组（仅标准参考证明 + 变体测验）</option>
+              <select id="groupModeSelect" onchange="onGroupDropdownChange()" aria-label="视图模式">
+                <option value="treatment">实验组（Diff + 补丁）</option>
+                <option value="control">对照组（标准证明）</option>
               </select>
             </span>
           </div>
-          <button class="secondary" onclick="refreshTeachingItems()">刷新列表</button>
+          <button class="secondary" onclick="refreshTeachingItems()">刷新</button>
         </div>
       </div>
       <div id="teachContent"></div>
@@ -647,7 +766,7 @@
     <section id="tab-report" class="panel">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;gap:10px;">
-          <h3 style="margin:0;">个人跨学科思维补丁本（考前 1 页速查卡）</h3>
+          <h3 style="margin:0;">思维补丁本</h3>
           <div class="filter-bar no-print">
             <select id="patchUnitFilter" onchange="loadPatchbookSection()" aria-label="补丁单元筛选">
               <option value="all">全部单元</option>
@@ -655,8 +774,8 @@
             <select id="patchSkillFilter" onchange="loadPatchbookSection()" aria-label="补丁元技能筛选">
               <option value="all">全部元技能</option>
             </select>
-            <button class="secondary" onclick="loadPatchbookAndAnalytics()">刷新数据</button>
-            <button onclick="window.print()">打印补丁卡</button>
+            <button class="secondary" onclick="loadPatchbookAndAnalytics()">刷新</button>
+            <button onclick="window.print()">打印</button>
           </div>
         </div>
         <div id="patchbookContainer" style="margin-top:12px;"></div>
@@ -664,16 +783,16 @@
 
       <div id="analyticsCard" class="card no-print">
         <div class="toolbar" style="justify-content:space-between;gap:10px;">
-          <h3 style="margin:0;">A/B 受控实验数据总览（实验组 vs 对照组）</h3>
+          <h3 style="margin:0;">实验数据</h3>
           <div class="filter-bar">
             <select id="analyticsUnitFilter" onchange="loadAnalyticsSection()" aria-label="报表单元筛选">
-              <option value="all">全部单元汇总</option>
+              <option value="all">全部单元</option>
             </select>
-            <a id="exportCsvLink" class="btn-link" href="/api/analytics/export.csv">导出 CSV 原始数据</a>
-            <a id="exportMdLink" class="btn-link good" href="/api/analytics/export.md">导出 Markdown 实验报告</a>
+            <a id="exportCsvLink" class="btn-link" href="/api/analytics/export.csv">CSV</a>
+            <a id="exportMdLink" class="btn-link good" href="/api/analytics/export.md">报告</a>
           </div>
         </div>
-        <div id="analyticsContainer" style="margin-top:14px;"></div>
+        <div id="analyticsContainer" style="margin-top:12px;"></div>
       </div>
     </section>
   </main>
@@ -681,69 +800,68 @@
   <!-- FREE PROBLEM INTAKE MODAL -->
   <div id="intakeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="intakeModalTitle" onclick="onIntakeBackdropClick(event)">
     <div class="modal-card">
-      <div class="toolbar" style="justify-content:space-between;">
-        <h3 id="intakeModalTitle" style="margin:0;">＋ 自由录题 / 拍题（任意数学证明题）</h3>
-        <button type="button" class="secondary" onclick="closeIntakeModal()" aria-label="关闭弹窗">关闭 ×</button>
-      </div>
-      <p class="muted" style="margin:6px 0 12px;">支持任意数学分支（微积分、线性代数、离散数学、数论、实分析、抽象代数等）。录入后自动生成结构化前置卡片、逻辑核验清单与配对同构变体题，并存入 <code>custom_intake</code> 单元。</p>
-
-      <div class="mini-field">
-        <label for="intakeStatement">题干内容（支持 LaTeX <code>$...$</code> 实时预览）*</label>
-        <textarea id="intakeStatement" rows="4" style="width:100%;" placeholder="例如：Prove that for every integer $n$, if $n^2$ is even then $n$ is even." oninput="updateIntakePreview()"></textarea>
-        <div id="intakePreview" class="preview-box muted">输入含 $...$ 的题干后自动渲染公式</div>
-      </div>
-
-      <div class="grid-2">
-        <div class="mini-field">
-          <label for="intakeDomain">学科提示（选填）</label>
-          <input type="text" id="intakeDomain" placeholder="如：Linear Algebra / Number Theory / Real Analysis" />
-        </div>
-        <div class="mini-field">
-          <label for="intakeTitle">简短标题（选填）</label>
-          <input type="text" id="intakeTitle" placeholder="留空则自动命名" />
-        </div>
+      <div class="toolbar" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 id="intakeModalTitle" style="margin:0;">录入新证明题</h3>
+        <button type="button" class="ghost" onclick="closeIntakeModal()" aria-label="关闭弹窗">✕</button>
       </div>
 
       <div class="mini-field">
-        <label for="intakeReference">参考解答 / 证明（选填）</label>
-        <textarea id="intakeReference" rows="3" style="width:100%;" placeholder="可粘贴标准解答；留空时 AI 将双路挑刺生成参考证明并标为“待抽检”"></textarea>
-        <div class="muted" style="font-size:12px;">说明：留空时 AI 将执行双路挑刺（生成 + 独立反驳审查），参考证明标为“待抽检”，Tab 3 学习时显示软警告但不阻断学习。</div>
+        <label for="intakeStatement">题干（支持 $...$ 公式，可 Ctrl+V 贴图识题）</label>
+        <textarea id="intakeStatement" rows="3" style="width:100%;" placeholder="输入或粘贴任意数学证明题..." oninput="updateIntakePreview()"></textarea>
+        <div id="intakePreview" class="preview-box muted">公式预览</div>
       </div>
+
+      <details class="compact-details" style="margin-bottom:10px;">
+        <summary>选填：学科 / 标题 / 参考解答</summary>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="mini-field">
+            <label for="intakeDomain">学科</label>
+            <input type="text" id="intakeDomain" placeholder="如 Linear Algebra / Number Theory" />
+          </div>
+          <div class="mini-field">
+            <label for="intakeTitle">标题</label>
+            <input type="text" id="intakeTitle" placeholder="自动命名" />
+          </div>
+        </div>
+        <div class="mini-field" style="margin-bottom:0;">
+          <label for="intakeReference">参考证明（留空则由 AI 生成并标注待核验）</label>
+          <textarea id="intakeReference" rows="2" style="width:100%;" placeholder="可选粘贴标准解答..."></textarea>
+        </div>
+      </details>
 
       <div class="modal-tabs" role="tablist">
-        <button id="intakeModeAiBtn" type="button" class="active" onclick="switchIntakeMode('ai')">1. AI 一键解析 / 拍题 OCR</button>
-        <button id="intakeModeByoBtn" type="button" onclick="switchIntakeMode('byo')">2. BYO-Chat 零 API 建题</button>
+        <button id="intakeModeAiBtn" type="button" class="active" onclick="switchIntakeMode('ai')">自动解析 / 拍题</button>
+        <button id="intakeModeByoBtn" type="button" onclick="switchIntakeMode('byo')">网页 AI 导入</button>
       </div>
 
       <div id="intakePanelAi">
-        <div class="toolbar" style="margin-bottom:8px;">
-          <label class="secondary" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13px;background:#e5e9f0;color:var(--ink);">
-            上传/拍摄题目图片识别 OCR
+        <div class="toolbar" style="justify-content:space-between;">
+          <label class="secondary" style="display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;background:var(--subtle);">
+            上传题图 OCR
             <input type="file" id="intakePhotoInput" accept="image/*" style="display:none;" onchange="ocrIntakePhoto(event)" />
           </label>
-          <span class="muted" style="font-size:12.5px;">（弹窗打开时也可直接按 Ctrl+V 粘贴题目截图）</span>
+          <div class="toolbar">
+            <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
+            <button id="intakeSubmitBtn" type="button" class="good" onclick="submitIntakeProblem()">生成例题与变体</button>
+          </div>
         </div>
-        <div id="intakeOcrStatus" class="status-line" style="margin-bottom:10px;"></div>
-        <div class="toolbar">
-          <button id="intakeSubmitBtn" type="button" class="good" onclick="submitIntakeProblem()">AI 一键解析并生成配对变体题</button>
-          <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
-        </div>
+        <div id="intakeOcrStatus" class="status-line"></div>
         <div id="intakeStatus" class="status-line"></div>
       </div>
 
       <div id="intakePanelByo" style="display:none;">
         <div class="toolbar" style="margin-bottom:8px;">
-          <button id="intakeByoPromptBtn" type="button" onclick="generateByoIntakePrompt()">生成建题提示词并复制</button>
-          <button type="button" class="secondary" onclick="copyByoIntakePromptAgain()">再次复制提示词</button>
+          <button id="intakeByoPromptBtn" type="button" onclick="generateByoIntakePrompt()">生成并复制提示词</button>
+          <button type="button" class="secondary" onclick="copyByoIntakePromptAgain()">再复制</button>
         </div>
-        <textarea id="intakeByoPrompt" rows="4" style="width:100%;margin-bottom:10px;" readonly placeholder="点击上方“生成建题提示词并复制”，粘贴到 ChatGPT / Gemini 网页版..."></textarea>
+        <textarea id="intakeByoPrompt" rows="3" style="width:100%;margin-bottom:8px;" readonly placeholder="点击上方生成提示词，粘贴到 ChatGPT / Gemini..."></textarea>
         <div class="mini-field">
-          <label for="intakeByoJson">粘贴 ChatGPT / Gemini 返回的建题 JSON</label>
-          <textarea id="intakeByoJson" rows="5" style="width:100%;" placeholder='{"title": "...", "domain": "...", "prerequisite_cards": [...], "ai_reference_proof": "...", "variant": {...}}'></textarea>
+          <label for="intakeByoJson">粘贴返回的 JSON</label>
+          <textarea id="intakeByoJson" rows="4" style="width:100%;" placeholder='{"title": "...", "worked_examples": [...], "variant": {...}}'></textarea>
         </div>
-        <div class="toolbar">
-          <button id="intakeByoImportBtn" type="button" class="good" onclick="importByoIntakeJson()">导入 BYO 建题 JSON</button>
+        <div class="toolbar" style="justify-content:flex-end;">
           <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
+          <button id="intakeByoImportBtn" type="button" class="good" onclick="importByoIntakeJson()">导入</button>
         </div>
         <div id="intakeByoStatus" class="status-line"></div>
       </div>
@@ -901,6 +1019,12 @@
       document.getElementById("importUnitInput").style.display = "none";
       document.getElementById("exportBundleBtn").style.display = "none";
       document.getElementById("dryDemoBtn").style.display = "none";
+      const moreBtn = document.getElementById("moreMenuBtn");
+      if (moreBtn) moreBtn.style.display = "none";
+      const primerSim = document.getElementById("primerSimilarBtn");
+      if (primerSim) primerSim.style.display = "none";
+      const captureSim = document.getElementById("captureSimilarBtn");
+      if (captureSim) captureSim.style.display = "none";
       document.getElementById("tabBtn-audit").style.display = "none";
       document.getElementById("groupModeWrap").style.display = "none";
       document.getElementById("analyticsCard").style.display = "none";
@@ -931,6 +1055,186 @@
 
     function goToCaptureTab() {
       switchTab("capture", document.getElementById("tabBtn-capture"));
+    }
+
+    function toggleMoreMenu(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById("moreMenuDropdown");
+      if (dd) dd.classList.toggle("open");
+    }
+
+    function closeMoreMenu() {
+      const dd = document.getElementById("moreMenuDropdown");
+      if (dd) dd.classList.remove("open");
+    }
+
+    document.addEventListener("click", (event) => {
+      const wrap = document.querySelector(".more-menu-wrap");
+      if (wrap && !wrap.contains(event.target)) closeMoreMenu();
+    });
+
+    function switchPrimerSubTab(sub) {
+      const map = {
+        examples: ["primerSubExamplesBtn", "primerSubExamples"],
+        tools: ["primerSubToolsBtn", "primerSubTools"],
+        quiz: ["primerSubQuizBtn", "primerSubQuiz"],
+      };
+      for (const [key, [btnId, panelId]] of Object.entries(map)) {
+        const active = key === sub;
+        const btn = document.getElementById(btnId);
+        const panel = document.getElementById(panelId);
+        if (btn) btn.classList.toggle("active", active);
+        if (panel) panel.style.display = active ? "block" : "none";
+      }
+    }
+
+    function switchWorkMode(mode) {
+      const isCanvas = mode === "canvas";
+      const tBtn = document.getElementById("workModeTextBtn");
+      const cBtn = document.getElementById("workModeCanvasBtn");
+      const tPanel = document.getElementById("workPanelText");
+      const cPanel = document.getElementById("workPanelCanvas");
+      if (tBtn) tBtn.classList.toggle("active", !isCanvas);
+      if (cBtn) cBtn.classList.toggle("active", isCanvas);
+      if (tPanel) tPanel.style.display = isCanvas ? "none" : "block";
+      if (cPanel) cPanel.style.display = isCanvas ? "block" : "none";
+      if (isCanvas && typeof resizeCanvas === "function") {
+        requestAnimationFrame(() => resizeCanvas());
+      }
+    }
+
+    function practiceProblem(problemId) {
+      const sel = document.getElementById("problemSelect");
+      if (sel && Array.from(sel.options).some(o => o.value === problemId)) {
+        sel.value = problemId;
+        renderSelectedProblem();
+      }
+      goToCaptureTab();
+    }
+
+    function renderPrimerExamples() {
+      const box = document.getElementById("primerExamples");
+      if (!box) return;
+      const coreProblems = allProblems.filter(p => p.role === "core");
+      if (!coreProblems.length) {
+        box.innerHTML = `
+          <div class="card" style="text-align:center;padding:32px 20px;">
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">还没有自录题</div>
+            <div class="muted" style="margin-bottom:14px;">录入任意数学证明题，系统自动配好典型例题与举一反三变体。</div>
+            ${IS_STUDENT_VIEW ? "" : `<button type="button" onclick="openIntakeModal()">＋ 录入第一道题</button>`}
+          </div>
+        `;
+        return;
+      }
+
+      const similarBtnHtml = (pid) => IS_STUDENT_VIEW
+        ? ""
+        : `<button type="button" class="secondary" data-similar-id="${escapeHtml(pid)}" onclick="generateSimilarProblem(this.dataset.similarId)">举一反三</button>`;
+
+      // Custom intake unit: highlight each problem's auto-synthesized worked_examples first
+      if (currentUnitId === "custom_intake") {
+        const selectedPid = document.getElementById("problemSelect")?.value;
+        const ordered = selectedPid
+          ? [...coreProblems.filter(p => p.problem_id === selectedPid), ...coreProblems.filter(p => p.problem_id !== selectedPid)]
+          : coreProblems;
+        box.innerHTML = ordered.slice(0, 3).map(p => {
+          const examples = p.worked_examples || [];
+          const exHtml = examples.length
+            ? examples.map((ex, i) => `
+                <div class="primer-box" style="margin-top:10px;background:#ffffff;">
+                  <div style="font-weight:600;margin-bottom:4px;">例 ${i + 1} · ${escapeHtml(ex.title || "")}</div>
+                  <div>${formatProofHtml(ex.statement_latex || "")}</div>
+                  ${ex.key_idea ? `<div class="example-idea"><strong>思路：</strong>${formatProofHtml(ex.key_idea)}</div>` : ""}
+                  <details class="meta-details">
+                    <summary>看简明证明</summary>
+                    <div style="margin-top:6px;">${formatProofHtml(ex.short_proof || "")}</div>
+                  </details>
+                </div>
+              `).join("")
+            : `<details class="meta-details"><summary>看参考证明</summary><div style="margin-top:6px;">${formatProofHtml(p.reference_proof || "")}</div></details>`;
+          return `
+            <div class="example-card">
+              <div class="toolbar" style="justify-content:space-between;">
+                <div class="toolbar">
+                  <h4 style="margin:0;">${escapeHtml(p.title)}</h4>
+                  ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
+                </div>
+                <div class="toolbar">
+                  ${similarBtnHtml(p.problem_id)}
+                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">去做这题</button>
+                </div>
+              </div>
+              <div class="math-hero">${formatProofHtml(p.latex_statement)}</div>
+              ${exHtml}
+            </div>
+          `;
+        }).join("");
+        renderMath(box);
+        return;
+      }
+
+      // Built-in / imported units: showcase 3 representative core problems as worked examples
+      const sampleCount = Math.min(3, coreProblems.length);
+      box.innerHTML = coreProblems.slice(0, sampleCount).map((p, idx) => {
+        const keyIdea = (p.mandatory_checks && p.mandatory_checks[0])
+          || (p.valid_strategies && p.valid_strategies.length ? `优先考虑：${p.valid_strategies.join(" / ")}` : "先展开定义并核验前提");
+        return `
+          <div class="example-card">
+            <div class="toolbar" style="justify-content:space-between;">
+              <div class="toolbar">
+                <span class="pill">例题 ${idx + 1}</span>
+                <h4 style="margin:0;">${escapeHtml(p.title)}</h4>
+                ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
+              </div>
+              <div class="toolbar">
+                ${similarBtnHtml(p.problem_id)}
+                <button type="button" class="secondary" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">自己试试</button>
+              </div>
+            </div>
+            <div class="math-hero">${formatProofHtml(p.latex_statement)}</div>
+            <div class="example-idea"><strong>关键思路：</strong>${formatProofHtml(keyIdea)}</div>
+            <details class="meta-details">
+              <summary>展开参考证明</summary>
+              <div style="margin-top:6px;">${formatProofHtml(p.reference_proof || "")}</div>
+            </details>
+          </div>
+        `;
+      }).join("");
+      renderMath(box);
+    }
+
+    async function generateSimilarProblem(sourceProblemId) {
+      if (IS_STUDENT_VIEW) return;
+      if (!sourceProblemId) {
+        showToast("请先选择或录入一道题目。", true);
+        return;
+      }
+      showToast("正在生成同构「举一反三」新题...");
+      try {
+        const data = await fetchJsonChecked(`/api/problems/${encodeURIComponent(sourceProblemId)}/similar`, {
+          method: "POST",
+        });
+        const newCore = data.core;
+        allUnits = await fetchJsonChecked("/api/units");
+        populateUnitSelectors();
+        await loadUnitData("custom_intake", newCore.problem_id);
+        goToCaptureTab();
+        showToast(`已生成举一反三新题：${newCore.title}`);
+      } catch (err) {
+        showToast(`举一反三生成失败：${err.message}`, true);
+      }
+    }
+
+    function generateSimilarFromCurrentUnit() {
+      const coreProblems = allProblems.filter(p => p.role === "core");
+      const selected = document.getElementById("problemSelect")?.value;
+      const targetId = selected || (coreProblems[0] && coreProblems[0].problem_id) || "";
+      generateSimilarProblem(targetId);
+    }
+
+    function generateSimilarFromSelected() {
+      const selected = document.getElementById("problemSelect")?.value || "";
+      generateSimilarProblem(selected);
     }
 
     function populateUnitSelectors() {
@@ -1021,6 +1325,7 @@
       allProblems = loadedProblems;
       populateProblemSelects(preferredCoreId);
       renderPrimerSection();
+      renderPrimerExamples();
       renderCustomMiniPrimer();
       renderSelectedProblem();
       await resetAndLoadReadinessUI();
@@ -1171,8 +1476,9 @@
       allUnits = await fetchJsonChecked("/api/units");
       populateUnitSelectors();
       await loadUnitData("custom_intake", coreId);
-      goToCaptureTab();
-      showToast(`录题成功：${coreProb.title} ${statusNote}，已置顶本题专属前置卡片（Tab 0 可查看全部迷你起跑线）。`);
+      switchTab("primer", document.getElementById("tabBtn-primer"));
+      switchPrimerSubTab("examples");
+      showToast(`已录入：${coreProb.title}，先看 2 道同类例题再动手或举一反三。`);
     }
 
     async function submitIntakeProblem() {
@@ -1373,7 +1679,7 @@
       const badge = document.getElementById("readinessBadge");
       const quiz = (primerData && primerData.readiness_quiz) || [];
       if (!quiz.length) {
-        badge.textContent = "热身小测：自录题免测";
+        badge.textContent = "自录题";
         return;
       }
       try {
@@ -1381,43 +1687,43 @@
           `/api/students/${encodeURIComponent(getStudentId())}/readiness?unit_id=${encodeURIComponent(currentUnitId)}`
         );
         if (saved && saved.total) {
-          badge.textContent = `热身小测：${saved.score} / ${saved.total}`;
+          badge.textContent = `热身 ${saved.score}/${saved.total}`;
           for (const [qid, idx] of Object.entries(saved.answers || {})) {
             const radio = findRadioByQuestion(qid, idx);
             if (radio) radio.checked = true;
           }
         } else {
-          badge.textContent = "热身小测：未完成";
+          badge.textContent = "未热身";
         }
       } catch (_) {
-        badge.textContent = "热身小测：未完成";
+        badge.textContent = "未热身";
       }
     }
 
     function renderPrimerSection() {
       if (!primerData) return;
-      document.getElementById("primerTitle").textContent = primerData.title || `${getUnitLabel(currentUnitId)} 零基础起跑线`;
-      document.getElementById("primerSubtitle").textContent = primerData.subtitle || "";
+      document.getElementById("primerTitle").textContent = getUnitLabel(currentUnitId);
+      document.getElementById("primerSubtitle").textContent = "先看例题，再动手或举一反三";
 
       const defs = primerData.definitions || [];
       const defsCard = document.getElementById("primerDefsCard");
       defsCard.style.display = defs.length ? "block" : "none";
       if (defs.length) {
-        document.getElementById("primerDefsTitle").textContent = `第一步：${defs.length} 个底层核心定义`;
+        document.getElementById("primerDefsTitle").textContent = `核心定义 (${defs.length})`;
         const defsEl = document.getElementById("primerDefs");
         defsEl.innerHTML = defs.map(d => {
           const intuition = d.intuition || d.summary || "";
           const formal = d.formal_latex || d.latex || "";
           const example = d.example_latex || d.example || "";
           const trapHtml = d.common_trap
-            ? `<div class="primer-trap"><strong>避坑：</strong>${formatProofHtml(d.common_trap)}</div>`
+            ? `<div class="primer-trap">${formatProofHtml(d.common_trap)}</div>`
             : "";
           return `
             <div class="primer-box">
               <h4>${escapeHtml(d.title || "")}</h4>
-              ${intuition ? `<div><strong>大白话直觉：</strong>${formatProofHtml(intuition)}</div>` : ""}
-              ${formal ? `<div style="margin-top:6px;"><strong>严格定义：</strong>${formatProofHtml(formal)}</div>` : ""}
-              ${example ? `<div class="muted" style="margin-top:6px;">例子：${formatProofHtml(example)}</div>` : ""}
+              ${intuition ? `<div>${formatProofHtml(intuition)}</div>` : ""}
+              ${formal ? `<div style="margin-top:6px;">${formatProofHtml(formal)}</div>` : ""}
+              ${example ? `<div class="muted" style="margin-top:6px;">例：${formatProofHtml(example)}</div>` : ""}
               ${trapHtml}
             </div>
           `;
@@ -1429,7 +1735,7 @@
       const benchCard = document.getElementById("primerBenchmarksCard");
       benchCard.style.display = benchmarks.length ? "block" : "none";
       if (benchmarks.length) {
-        document.getElementById("primerBenchmarksTitle").textContent = `第二步：${benchmarks.length} 把常用的“标准尺子 / 检验标尺”`;
+        document.getElementById("primerBenchmarksTitle").textContent = `常用标尺 (${benchmarks.length})`;
         const benchEl = document.getElementById("primerBenchmarks");
         benchEl.innerHTML = benchmarks.map(b => {
           const stmt = b.formula_latex || b.statement_latex || b.latex || "";
@@ -1440,7 +1746,7 @@
               ${stmt ? `<div class="math-hero" style="margin:6px 0;">${formatProofHtml(stmt)}</div>` : ""}
               ${b.converges_when ? `<div><strong>收敛：</strong>${formatProofHtml(b.converges_when)}</div>` : ""}
               ${b.diverges_when ? `<div><strong>发散：</strong>${formatProofHtml(b.diverges_when)}</div>` : ""}
-              ${rule ? `<div style="margin-top:6px;"><strong>使用口诀：</strong>${formatProofHtml(rule)}</div>` : ""}
+              ${rule ? `<div style="margin-top:6px;">${formatProofHtml(rule)}</div>` : ""}
               ${b.memory_hook ? `<div class="muted" style="margin-top:6px;">${formatProofHtml(b.memory_hook)}</div>` : ""}
             </div>
           `;
@@ -1452,7 +1758,7 @@
       const cardsCard = document.getElementById("primerToolCardsCard");
       cardsCard.style.display = toolCards.length ? "block" : "none";
       if (toolCards.length) {
-        document.getElementById("primerToolCardsTitle").textContent = `第三步：认识 ${toolCards.length} 件证明工具零件（只给前提与结论，不塞死板套路）`;
+        document.getElementById("primerToolCardsTitle").textContent = `证明工具 (${toolCards.length})`;
         const cardsEl = document.getElementById("primerToolCards");
         cardsEl.innerHTML = toolCards.map(c => {
           const cardName = c.name || c.title || "";
@@ -1464,11 +1770,11 @@
           return `
             <div class="primer-box">
               <h4>${escapeHtml(cardName)}</h4>
-              ${whenToUse ? `<div><strong>什么时候看它：</strong>${formatProofHtml(whenToUse)}</div>` : ""}
-              ${formula ? `<div style="margin-top:6px;"><strong>核心陈述：</strong>${formatProofHtml(formula)}</div>` : ""}
-              ${hyps.length ? `<div style="margin-top:6px;"><strong>必写前提：</strong><ul>${hyps.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
+              ${whenToUse ? `<div class="muted">${formatProofHtml(whenToUse)}</div>` : ""}
+              ${formula ? `<div style="margin-top:6px;">${formatProofHtml(formula)}</div>` : ""}
+              ${hyps.length ? `<div style="margin-top:6px;"><strong>前提：</strong><ul>${hyps.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
               ${conclusion ? `<div><strong>结论：</strong>${formatProofHtml(conclusion)}</div>` : ""}
-              ${trap ? `<div class="primer-trap"><strong>注意：</strong>${formatProofHtml(trap)}</div>` : ""}
+              ${trap ? `<div class="primer-trap">${formatProofHtml(trap)}</div>` : ""}
             </div>
           `;
         }).join("");
@@ -2561,24 +2867,26 @@
 
         const variantCard = data.variant_problem ? `
           <div class="card">
-            <h3>同补丁变体迁移测验（${escapeHtml(data.variant_problem.problem_id)}）</h3>
+            <div class="toolbar" style="justify-content:space-between;">
+              <h3 style="margin:0;">变体练手</h3>
+              ${IS_STUDENT_VIEW ? "" : `<button type="button" class="secondary" data-similar-id="${escapeHtml(data.problem ? data.problem.problem_id : data.variant_problem.problem_id)}" onclick="generateSimilarProblem(this.dataset.similarId)">举一反三 · 再来一道</button>`}
+            </div>
             <div class="math-hero">${formatProofHtml(data.variant_problem.latex_statement)}</div>
-            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:12px;" placeholder="请独立写出这道变体题的完整严谨证明（记得显式写明所用定理的前提条件）..."></textarea>
+            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:10px;" placeholder="写出完整证明（记得写清定理前提）..."></textarea>
             <div class="toolbar" style="margin-top:10px;">
-              <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交变体证明检查</button>
-              <span class="muted">系统分别记录“首次独立通过率”与“最终通过率”，防止重试扭曲指标。</span>
+              <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交检查</button>
             </div>
             <div id="variantFeedback" class="status-line"></div>
           </div>
           <div class="card">
-            <h3>学生主观贴合度评分（实验数据采集）</h3>
+            <h3>体验反馈</h3>
             <div class="toolbar">
-              <label>有多像顺着我自己的思路改出来的（1–5）：</label>
-              <select id="rateFeels"><option value="5">5 - 非常贴合</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1 - 完全陌生</option></select>
-              <label>清晰易懂（1–5）：</label>
+              <label>贴合思路：</label>
+              <select id="rateFeels"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
+              <label>清晰度：</label>
               <select id="rateClarity"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
-              <input type="text" id="rateComment" placeholder="一句真实感受（选填）" style="flex:1;min-width:160px;" />
-              <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">保存评分</button>
+              <input type="text" id="rateComment" placeholder="一句感受（选填）" style="flex:1;min-width:140px;" />
+              <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">保存</button>
             </div>
             <div id="ratingFeedback" class="status-line"></div>
           </div>
