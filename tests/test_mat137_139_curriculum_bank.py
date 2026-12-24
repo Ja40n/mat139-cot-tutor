@@ -286,3 +286,25 @@ def test_similar_problem_generation_for_mat139_integral_problems(tmp_path: Path)
         _assert_balanced_latex(core["reference_proof"], f"similar.{pid}.proof")
 
 
+def test_ui_mat137_139_optgroups_worked_examples_and_latex_toolbar(tmp_path: Path):
+    app = create_app(data_dir=tmp_path / "data", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.text
+
+    assert "UTM MAT137 / MAT139" in html
+    assert "<optgroup" in html
+    assert "MAT139H5 · 积分与级数证明" in html
+    assert "MAT137H5 · 微分与极限证明" in html
+    assert "latexQuickBar" in html
+    assert "insertLatexSnippet" in html
+    assert "U(f,P)" in html
+    assert r"\int_a^b" in html
+    assert "status.default_unit_id" in html
+    # Builtin units must render non-spoiling worked_examples when available
+    assert "去做对应练习题" in html
+
+
+

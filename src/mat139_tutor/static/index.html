@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proof Studio · 数学证明思维工作台</title>
-  <meta name="description" content="Proof Studio · 通用数学证明思维工作台（含 MAT139 及跨分支证明题）" />
+  <title>UTM MAT137 / MAT139 · Proof Studio</title>
+  <meta name="description" content="UTM MAT137 / MAT139 · Proof Studio — 微积分证明思维工作台（MAT139 积分与级数 + MAT137 微分与极限证明）" />
   <link rel="icon" href="/assets/nailong-study.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -288,6 +288,40 @@
       white-space: pre-wrap;
       overflow-x: auto;
     }
+    .latex-quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      background: #fafbfd;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+    }
+    .latex-quick-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .latex-chip {
+      background: var(--surface);
+      color: var(--utm-blue);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      cursor: pointer;
+      line-height: 1.35;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .latex-chip:hover {
+      background: var(--accent-blue-bg);
+      border-color: #bfdbfe;
+      color: var(--accent-blue-ink);
+    }
     .cot-box {
       white-space: pre-wrap;
       background: #fafbfd;
@@ -515,8 +549,8 @@
 <body>
   <header>
     <div class="brand-group">
-      <img class="brand-logo" src="/assets/nailong-study.png" alt="Proof Studio" />
-      <span class="brand-title">Proof Studio</span>
+      <img class="brand-logo" src="/assets/nailong-study.png" alt="UTM MAT137 / MAT139 Proof Studio" />
+      <span class="brand-title">UTM MAT137 / MAT139 · Proof Studio</span>
       <select id="unitSelect" onchange="onUnitChanged()" aria-label="证明单元"></select>
       <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()">＋ 录题</button>
     </div>
@@ -646,7 +680,23 @@
         </div>
 
         <div id="workPanelText">
-          <textarea id="draftText" rows="7" style="width:100%" placeholder="写下你的思路或卡点（支持 $...$ 公式）..."></textarea>
+          <div id="latexQuickBar" class="latex-quick-bar" aria-label="微积分 LaTeX 快捷符号栏">
+            <span class="latex-quick-label">快捷符号：</span>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\int_a^b ')">\int_a^b</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('U(f,P)')">U(f,P)</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('L(f,P)')">L(f,P)</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\sum_{n=1}^{\\infty} ')">\sum</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\lim_{x \\to a} ')">\lim</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\varepsilon')">\varepsilon</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\delta')">\delta</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\forall ')">\forall</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\exists ')">\exists</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\le ')">\le</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\ge ')">\ge</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\implies ')">\implies</button>
+            <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\frac{}{}')">\frac{}{}</button>
+          </div>
+          <textarea id="draftText" rows="7" style="width:100%" placeholder="写下你的证明思路、前提核验或卡点（支持 $...$ 公式，可点上方快捷符号插入）..."></textarea>
           <div id="draftPreview" class="preview-box muted">公式预览</div>
         </div>
 
@@ -872,7 +922,7 @@
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const IS_STUDENT_VIEW = URL_PARAMS.get("student_view") === "1";
 
-    const DEFAULT_UNIT_ID = "mat139_series";
+    const DEFAULT_UNIT_ID = "mat139_darboux";
     let allUnits = [];
     let currentUnitId = DEFAULT_UNIT_ID;
     let metaSkillCategories = {};
@@ -1173,7 +1223,41 @@
         return;
       }
 
-      // Built-in / imported units: showcase 3 representative core problems as worked examples
+      // Built-in / imported units: prioritize dedicated non-spoiling worked_examples when curated
+      const coresWithExamples = coreProblems.filter(p => Array.isArray(p.worked_examples) && p.worked_examples.length > 0);
+      if (coresWithExamples.length) {
+        const displayCores = coresWithExamples.slice(0, 6);
+        box.innerHTML = displayCores.map((p, idx) => {
+          const ex = p.worked_examples[0];
+          const primaryCheck = (p.mandatory_checks && p.mandatory_checks[0]) || "";
+          return `
+            <div class="example-card">
+              <div class="toolbar" style="justify-content:space-between;">
+                <div class="toolbar">
+                  <span class="pill">示范例题 ${idx + 1}</span>
+                  <h4 style="margin:0;">${escapeHtml(ex.title || p.title)}</h4>
+                  ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
+                </div>
+                <div class="toolbar">
+                  ${similarBtnHtml(p.problem_id)}
+                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">去做对应练习题</button>
+                </div>
+              </div>
+              <div class="math-hero">${formatProofHtml(ex.statement_latex || "")}</div>
+              ${ex.key_idea ? `<div class="example-idea"><strong>关键思路：</strong>${formatProofHtml(ex.key_idea)}</div>` : ""}
+              ${primaryCheck ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px;"><strong>对应练习必检前提：</strong>${formatProofHtml(primaryCheck)}</div>` : ""}
+              <details class="meta-details">
+                <summary>展开例题简明证明（不剧透练习题）</summary>
+                <div style="margin-top:6px;">${formatProofHtml(ex.short_proof || "")}</div>
+              </details>
+            </div>
+          `;
+        }).join("");
+        renderMath(box);
+        return;
+      }
+
+      // Fallback for external imported packs without dedicated worked_examples
       const sampleCount = Math.min(3, coreProblems.length);
       box.innerHTML = coreProblems.slice(0, sampleCount).map((p, idx) => {
         const keyIdea = (p.mandatory_checks && p.mandatory_checks[0])
@@ -1237,6 +1321,32 @@
       generateSimilarProblem(selected);
     }
 
+    function buildGroupedUnitOptionsHtml() {
+      const mat139 = [];
+      const mat137 = [];
+      const other = [];
+      for (const u of allUnits) {
+        const course = String(u.course || "").toUpperCase();
+        if (course === "MAT139H5") {
+          mat139.push(u);
+        } else if (course === "MAT137H5") {
+          mat137.push(u);
+        } else {
+          other.push(u);
+        }
+      }
+      const renderOpt = (u) => `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.title || u.unit_id)}</option>`;
+      const groups = [
+        ["MAT139H5 · 积分与级数证明", mat139],
+        ["MAT137H5 · 微分与极限证明", mat137],
+        ["自由录题与导入", other],
+      ];
+      return groups
+        .filter(([, list]) => list.length > 0)
+        .map(([label, list]) => `<optgroup label="${escapeHtml(label)}">${list.map(renderOpt).join("")}</optgroup>`)
+        .join("");
+    }
+
     function populateUnitSelectors() {
       const unitSelect = document.getElementById("unitSelect");
       const patchUnitFilter = document.getElementById("patchUnitFilter");
@@ -1245,19 +1355,13 @@
       const prevPatchUnit = patchUnitFilter.value || "all";
       const prevAnalyticsUnit = analyticsUnitFilter.value || "all";
 
-      unitSelect.innerHTML = allUnits.map(u => {
-        const label = u.title || u.unit_id;
-        return `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(label)}</option>`;
-      }).join("");
+      const groupedOpts = buildGroupedUnitOptionsHtml();
+      unitSelect.innerHTML = groupedOpts;
       if (allUnits.some(u => u.unit_id === currentUnitId)) {
         unitSelect.value = currentUnitId;
       }
 
-      const filterOpts = allUnits.map(u =>
-        `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.title || u.unit_id)}</option>`
-      ).join("");
-
-      patchUnitFilter.innerHTML = `<option value="all">全部单元</option>${filterOpts}`;
+      patchUnitFilter.innerHTML = `<option value="all">全部单元</option>${groupedOpts}`;
       if (IS_STUDENT_VIEW) {
         if (allUnits.some(u => u.unit_id === currentUnitId)) {
           patchUnitFilter.value = currentUnitId;
@@ -1268,7 +1372,7 @@
           ? prevPatchUnit : "all";
       }
 
-      analyticsUnitFilter.innerHTML = `<option value="all">全部单元汇总</option>${filterOpts}`;
+      analyticsUnitFilter.innerHTML = `<option value="all">全部单元汇总</option>${groupedOpts}`;
       analyticsUnitFilter.value = (prevAnalyticsUnit === "all" || allUnits.some(u => u.unit_id === prevAnalyticsUnit))
         ? prevAnalyticsUnit : "all";
     }
@@ -2063,10 +2167,10 @@
         const urlUnit = URL_PARAMS.get("unit");
         if (urlUnit && allUnits.some(u => u.unit_id === urlUnit)) {
           currentUnitId = urlUnit;
-        } else if (IS_STUDENT_VIEW) {
-          currentUnitId = DEFAULT_UNIT_ID;
-        } else if (allUnits.some(u => u.unit_id === status.default_unit_id)) {
+        } else if (status.default_unit_id && allUnits.some(u => u.unit_id === status.default_unit_id)) {
           currentUnitId = status.default_unit_id;
+        } else if (allUnits.some(u => u.unit_id === DEFAULT_UNIT_ID)) {
+          currentUnitId = DEFAULT_UNIT_ID;
         } else if (allUnits.length) {
           currentUnitId = allUnits[0].unit_id;
         }
@@ -2121,13 +2225,17 @@
         }
         const assumptions = prob.assumptions || [];
         const goal = prob.goal || "";
-        if (assumptions.length || goal) {
+        const checks = prob.mandatory_checks || [];
+        if (assumptions.length || goal || checks.length) {
           let metaHtml = "";
           if (assumptions.length) {
             metaHtml += `<div><strong>已知前提（Assumptions）：</strong><ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul></div>`;
           }
           if (goal) {
             metaHtml += `<div><strong>待证目标（Goal）：</strong>${formatProofHtml(goal)}</div>`;
+          }
+          if (checks.length) {
+            metaHtml += `<div style="margin-top:6px;"><strong>必写前提自查（Mandatory Checks）：</strong><ul>${checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>`;
           }
           metaBody.innerHTML = metaHtml;
           renderMath(metaBody);
@@ -2186,6 +2294,21 @@
         newEnd--;
       }
       return oldText.slice(start, oldEnd);
+    }
+
+    function insertLatexSnippet(snippet) {
+      const ta = document.getElementById("draftText");
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+      ta.value = before + snippet + after;
+      const cursorOffset = snippet === "\\frac{}{}" ? "\\frac{".length : snippet.length;
+      const nextPos = start + cursorOffset;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
     function setupDraftTracker() {
