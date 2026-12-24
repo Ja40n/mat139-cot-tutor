@@ -1,0 +1,555 @@
+[
+  {
+    "problem_id": "imp_core_01",
+    "title": "Type I $p$-Integral Convergence Threshold Proof",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Using the limit definition of a Type I improper integral, prove that $\\int_1^{\\infty} \\frac{1}{x^p}\\,dx$ converges if and only if $p > 1$, and find its value when it converges.",
+    "answer_type": "proof",
+    "valid_strategies": ["improper_limit_definition_cases"],
+    "reference_proof": "By definition, $\\int_1^{\\infty} x^{-p}\\,dx = \\lim_{t \\to \\infty} \\int_1^t x^{-p}\\,dx$. For every $t > 1$, $x^{-p}$ is continuous on $[1, t]$. Case 1 ($p = 1$): $\\int_1^t \\frac{1}{x}\\,dx = [\\ln x]_1^t = \\ln t$ by FTC Part 2. Since $\\lim_{t \\to \\infty} \\ln t = \\infty$, the integral diverges for $p = 1$. Case 2 ($p \\neq 1$): by FTC Part 2, $\\int_1^t x^{-p}\\,dx = \\left[\\frac{x^{1 - p}}{1 - p}\\right]_1^t = \\frac{t^{1 - p} - 1}{1 - p}$. If $p > 1$, then $1 - p < 0$, so $\\lim_{t \\to \\infty} t^{1 - p} = 0$, giving $\\lim_{t \\to \\infty} \\frac{t^{1 - p} - 1}{1 - p} = \\frac{1}{p - 1} < \\infty$ (converges). If $p < 1$, then $1 - p > 0$, so $\\lim_{t \\to \\infty} t^{1 - p} = \\infty$, hence the limit is $+\\infty$ (diverges). Combining all cases, $\\int_1^{\\infty} \\frac{1}{x^p}\\,dx$ converges if and only if $p > 1$, with value $\\frac{1}{p - 1}$.",
+    "common_misconceptions": [
+      "Using the power-rule antiderivative $\\frac{x^{1-p}}{1-p}$ without separating $p = 1$ (division by zero!)",
+      "Substituting $x = \\infty$ directly into the antiderivative without writing $\\lim_{t \\to \\infty}$"
+    ],
+    "patch_family": "improper_p_integral_cases",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "case_split"],
+    "assumptions": [
+      "$p \\in \\mathbb{R}$ is an arbitrary real constant.",
+      "$x^{-p}$ is continuous on $[1, t]$ for every $t > 1$."
+    ],
+    "goal": "Prove convergence $\\iff p > 1$ via $\\lim_{t\\to\\infty} \\int_1^t x^{-p}\\,dx$, covering $p = 1$, $p > 1$, and $p < 1$.",
+    "mandatory_checks": [
+      "Rewrite the improper integral explicitly as $\\lim_{t \\to \\infty} \\int_1^t x^{-p}\\,dx$",
+      "Handle $p = 1$ separately using $\\ln t \\to \\infty$",
+      "Analyze the sign of $1 - p$ for $p > 1$ vs $p < 1$ to evaluate $\\lim_{t \\to \\infty} t^{1-p}$"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_type1_def",
+        "title": "Type I 反常积分极限定义",
+        "kind": "definition",
+        "statement_latex": "$\\int_a^{\\infty} f(x)\\,dx := \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$；仅当极限为有限实数时称收敛。",
+        "when_to_use": "证明或计算无界区间反常积分的敛散性与精确值。",
+        "mandatory_hypotheses": ["对每个 $t > a$ 确认 $f$ 在 $[a, t]$ 上可积，且求幂函数原函数时单列 $p=1$"],
+        "common_trap": "把 $\\infty$ 直接代入原函数或漏掉 $p = 1$ 分支。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "用极限定义计算 $\\int_0^{\\infty} e^{-2x}\\,dx$",
+        "statement_latex": "用 Type I 反常积分定义证明 $\\int_0^{\\infty} e^{-2x}\\,dx = \\frac{1}{2}$。",
+        "key_idea": "写成 $\\lim_{t \\to \\infty} \\int_0^t e^{-2x}\\,dx$，先用 FTC II 算有限区间定积分，再求极限。",
+        "short_proof": "对每个 $t > 0$，$e^{-2x}$ 在 $[0, t]$ 连续，由 FTC Part 2 得 $\\int_0^t e^{-2x}\\,dx = \\left[-\\frac{1}{2}e^{-2x}\\right]_0^t = \\frac{1}{2}(1 - e^{-2t})$。令 $t \\to \\infty$，因 $e^{-2t} \\to 0$，得极限 $\\frac{1}{2}$，故反常积分收敛于 $\\frac{1}{2}$。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_01",
+    "title": "Variant: Type II $p$-Integral Convergence Threshold at $0^+$",
+    "role": "variant",
+    "paired_core_id": "imp_core_01",
+    "latex_statement": "Using the limit definition of a Type II improper integral, prove that $\\int_0^1 \\frac{1}{x^p}\\,dx$ converges if and only if $p < 1$, and find its value when it converges.",
+    "answer_type": "proof",
+    "valid_strategies": ["improper_limit_definition_cases"],
+    "reference_proof": "For $p \\le 0$, $x^{-p}$ is continuous on $[0, 1]$ (setting $0^0 = 1$ when $p = 0$), so it is a proper integral converging to $\\frac{1}{1 - p}$. For $p > 0$, $x^{-p}$ is unbounded near $0^+$ and continuous on $[t, 1]$ for every $t \\in (0, 1)$, so by definition $\\int_0^1 x^{-p}\\,dx = \\lim_{t \\to 0^+} \\int_t^1 x^{-p}\\,dx$. Case 1 ($p = 1$): $\\int_t^1 \\frac{1}{x}\\,dx = [\\ln x]_t^1 = -\\ln t \\to +\\infty$ as $t \\to 0^+$, so it diverges. Case 2 ($p > 0, p \\neq 1$): $\\int_t^1 x^{-p}\\,dx = \\frac{1 - t^{1 - p}}{1 - p}$. If $0 < p < 1$, then $1 - p > 0$, so $\\lim_{t \\to 0^+} t^{1 - p} = 0$ and the integral converges to $\\frac{1}{1 - p}$. If $p > 1$, then $1 - p < 0$, so $\\lim_{t \\to 0^+} t^{1 - p} = +\\infty$, hence $\\frac{1 - t^{1-p}}{1 - p} = \\frac{t^{1-p} - 1}{p - 1} \\to +\\infty$ (diverges). Combining all cases, $\\int_0^1 \\frac{1}{x^p}\\,dx$ converges if and only if $p < 1$, with value $\\frac{1}{1 - p}$.",
+    "common_misconceptions": [
+      "Reversing the threshold to $p > 1$ by confusing Type II with Type I $p$-integrals",
+      "Forgetting to separate $p = 1$ or forgetting to write the right-hand limit $t \\to 0^+$"
+    ],
+    "patch_family": "improper_p_integral_cases",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "case_split"],
+    "assumptions": [
+      "$p \\in \\mathbb{R}$, with an infinite discontinuity at $x = 0^+$ when $p > 0$."
+    ],
+    "goal": "Prove $\\int_0^1 x^{-p}\\,dx$ converges $\\iff p < 1$ via $\\lim_{t \\to 0^+}$.",
+    "mandatory_checks": [
+      "Use the one-sided limit $\\lim_{t \\to 0^+} \\int_t^1 x^{-p}\\,dx$ for $p > 0$",
+      "Separate $p = 1$ ($-\\ln t \\to +\\infty$) from $p \\neq 1$",
+      "Verify the sign of $1 - p$ when $t \\to 0^+$ ($t^{1-p} \\to 0$ iff $1 - p > 0 \\iff p < 1$)"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_type2_def",
+        "title": "Type II 单侧极限定义",
+        "kind": "definition",
+        "statement_latex": "若 $f$ 在 $(a, b]$ 连续而在 $a^+$ 无界，则 $\\int_a^b f(x)\\,dx := \\lim_{t \\to a^+} \\int_t^b f(x)\\,dx$。",
+        "when_to_use": "端点存在垂直渐近线的反常积分判定。",
+        "mandatory_hypotheses": ["写明单侧极限方向 $t \\to a^+$ 并单独讨论 $p=1$"],
+        "common_trap": "把 $t \\to 0^+$ 时 $t^{1-p}$ 的收敛方向和 $t \\to \\infty$ 搞反。"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_core_02",
+    "title": "Interior Singularity Split: $\\int_{-1}^1 \\frac{1}{x}\\,dx$ vs $\\int_{-1}^1 \\frac{1}{x^{2/3}}\\,dx$",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Determine with rigorous proof whether each improper integral converges or diverges: (a) $\\int_{-1}^1 \\frac{1}{x}\\,dx$; (b) $\\int_{-1}^1 \\frac{1}{x^{2/3}}\\,dx$.",
+    "answer_type": "proof",
+    "valid_strategies": ["interior_singularity_independent_split"],
+    "reference_proof": "Both integrands have an infinite discontinuity at the interior point $x = 0 \\in (-1, 1)$, so each integral must be split at $0$ and converges if and only if both one-sided improper integrals converge independently. (a) Split $\\int_{-1}^1 \\frac{1}{x}\\,dx = \\int_{-1}^0 \\frac{1}{x}\\,dx + \\int_0^1 \\frac{1}{x}\\,dx$. For the right piece, $\\int_0^1 \\frac{1}{x}\\,dx = \\lim_{t \\to 0^+} \\int_t^1 \\frac{1}{x}\\,dx = \\lim_{t \\to 0^+} (-\\ln t) = +\\infty$. Because one piece diverges, $\\int_{-1}^1 \\frac{1}{x}\\,dx$ diverges (odd symmetry cancellation only gives the Cauchy principal value, not convergence). (b) Split $\\int_{-1}^1 x^{-2/3}\\,dx = \\int_{-1}^0 x^{-2/3}\\,dx + \\int_0^1 x^{-2/3}\\,dx$. For the right piece, $\\lim_{t \\to 0^+} \\int_t^1 x^{-2/3}\\,dx = \\lim_{t \\to 0^+} [3x^{1/3}]_t^1 = \\lim_{t \\to 0^+} (3 - 3t^{1/3}) = 3$. For the left piece, $\\lim_{s \\to 0^-} \\int_{-1}^s x^{-2/3}\\,dx = \\lim_{s \\to 0^-} [3x^{1/3}]_{-1}^s = \\lim_{s \\to 0^-} (3s^{1/3} - (-3)) = 3$. Since both limits exist and are finite, $\\int_{-1}^1 \\frac{1}{x^{2/3}}\\,dx$ converges to $3 + 3 = 6$.",
+    "common_misconceptions": [
+      "Claiming $\\int_{-1}^1 \\frac{1}{x}\\,dx = 0$ by odd symmetry or naive FTC ($\\ln|1| - \\ln|-1| = 0$)",
+      "Using the same parameter $t$ on both sides ($\\lim_{t \\to 0^+}(\\int_{-1}^{-t} + \\int_t^1)$) instead of two independent limits"
+    ],
+    "patch_family": "improper_interior_singularity_split",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "limit_definition"],
+    "assumptions": [
+      "Both integrands are continuous on $[-1, 0)$ and $(0, 1]$ with a singularity at $x = 0$."
+    ],
+    "goal": "Split each integral at $x = 0$ and test both one-sided limits independently.",
+    "mandatory_checks": [
+      "Explicitly identify the interior singularity at $x = 0$ and split into $\\int_{-1}^0 + \\int_0^1$",
+      "For (a), prove one side diverges ($-\\ln t \\to +\\infty$) and reject odd-symmetry cancellation",
+      "For (b), evaluate both independent one-sided limits $s \\to 0^-$ and $t \\to 0^+$ to obtain $3 + 3 = 6$"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_interior_split",
+        "title": "内部奇点独立拆分准则",
+        "kind": "definition",
+        "statement_latex": "若 $c \\in (a, b)$ 为奇点，则 $\\int_a^b f = \\lim_{s \\to c^-}\\int_a^s f + \\lim_{t \\to c^+}\\int_t^b f$，须**两个独立极限都存在且有限**。",
+        "when_to_use": "积分区间内部存在分母为零或无界点。",
+        "mandatory_hypotheses": ["使用相互独立的两个极限参数 $s \\to c^-$ 与 $t \\to c^+$"],
+        "common_trap": "未拆分直接套 FTC 或用对称极限 $\\lim_{t\\to 0^+}$ 互相抵消发散项。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "检验 $\\int_{-2}^2 \\frac{1}{x^3}\\,dx$ 发散",
+        "statement_latex": "严格证明反常积分 $\\int_{-2}^2 \\frac{1}{x^3}\\,dx$ 发散（而非等于 $0$）。",
+        "key_idea": "奇点 $x = 0$ 在区间内部，拆出右半段 $\\int_0^2 x^{-3}\\,dx$ 即可发现其发散至 $+\\infty$。",
+        "short_proof": "被积函数在 $x = 0 \\in (-2, 2)$ 处无界，须拆分为 $\\int_{-2}^0 x^{-3}\\,dx + \\int_0^2 x^{-3}\\,dx$。计算右段：$\\lim_{t \\to 0^+} \\int_t^2 x^{-3}\\,dx = \\lim_{t \\to 0^+} \\left[-\\frac{1}{2x^2}\\right]_t^2 = \\lim_{t \\to 0^+} \\left(\\frac{1}{2t^2} - \\frac{1}{8}\\right) = +\\infty$。因右段发散，原反常积分发散。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_02",
+    "title": "Variant: Divergence at Shifted Interior Singularity $\\int_0^2 \\frac{1}{(x - 1)^2}\\,dx$",
+    "role": "variant",
+    "paired_core_id": "imp_core_02",
+    "latex_statement": "Prove rigorously whether the improper integral $\\int_0^2 \\frac{1}{(x - 1)^2}\\,dx$ converges or diverges.",
+    "answer_type": "diverges",
+    "valid_strategies": ["interior_singularity_independent_split"],
+    "reference_proof": "The integrand $f(x) = \\frac{1}{(x - 1)^2}$ has an infinite discontinuity at the interior point $x = 1 \\in (0, 2)$. By definition, the improper integral must be split at $x = 1$: $\\int_0^2 \\frac{dx}{(x - 1)^2} = \\int_0^1 \\frac{dx}{(x - 1)^2} + \\int_1^2 \\frac{dx}{(x - 1)^2}$, and converges only if both pieces converge independently. Evaluating the right piece via FTC Part 2 on $[t, 2]$ ($1 < t < 2$): $\\int_1^2 \\frac{dx}{(x - 1)^2} = \\lim_{t \\to 1^+} \\left[-\\frac{1}{x - 1}\\right]_t^2 = \\lim_{t \\to 1^+} \\left(-1 + \\frac{1}{t - 1}\\right) = +\\infty$. Since the right piece diverges, the original improper integral $\\int_0^2 \\frac{1}{(x - 1)^2}\\,dx$ diverges.",
+    "common_misconceptions": [
+      "Blindly applying FTC Part 2 across $x = 1$ to get $[-1/(x-1)]_0^2 = -1 - 1 = -2$",
+      "Failing to identify $x = 1$ as an interior singularity"
+    ],
+    "patch_family": "improper_interior_singularity_split",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "limit_definition"],
+    "assumptions": [
+      "$f(x) = (x - 1)^{-2}$ is continuous on $[0, 1) \\cup (1, 2]$ and unbounded at $x = 1$."
+    ],
+    "goal": "Split at $x = 1$ and prove divergence via a one-sided limit.",
+    "mandatory_checks": [
+      "Flag the interior discontinuity at $x = 1$ and split $\\int_0^2 = \\int_0^1 + \\int_1^2$",
+      "Evaluate at least one one-sided limit ($t \\to 1^+$ or $s \\to 1^-$) to $+\\infty$ and conclude divergence"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_interior_split",
+        "title": "内部奇点检测",
+        "kind": "definition",
+        "statement_latex": "计算 $\\int_a^b f$ 前先查分母零点是否落入 $(a, b)$；若在内部，按奇点拆为两段独立求单侧极限。",
+        "when_to_use": "有理函数分母在积分区间内部取零时。",
+        "mandatory_hypotheses": ["只要任一侧极限为无穷即宣告整体发散"],
+        "common_trap": "直接代原函数算出负值 $-2$。"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_core_03",
+    "title": "Improper Integral Direct Comparison for $\\int_1^{\\infty} e^{-x^2}\\,dx$",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove that the improper integral $\\int_1^{\\infty} e^{-x^2}\\,dx$ converges.",
+    "answer_type": "converges",
+    "valid_strategies": ["improper_direct_comparison"],
+    "reference_proof": "Both $f(x) = e^{-x^2}$ and $g(x) = e^{-x}$ are continuous on $[1, \\infty)$. For all $x \\ge 1$, multiplying $x \\ge 1$ by $x > 0$ gives $x^2 \\ge x$, so $-x^2 \\le -x$. Since the exponential function is strictly increasing, $0 < e^{-x^2} \\le e^{-x}$ for all $x \\ge 1$. Now evaluate the dominating improper integral by definition: $\\int_1^{\\infty} e^{-x}\\,dx = \\lim_{t \\to \\infty} [-e^{-x}]_1^t = \\lim_{t \\to \\infty} (e^{-1} - e^{-t}) = e^{-1} < \\infty$, so $\\int_1^{\\infty} e^{-x}\\,dx$ converges. Because $0 \\le e^{-x^2} \\le e^{-x}$ on $[1, \\infty)$ and both are continuous, by the Direct Comparison Test for improper integrals, $\\int_1^{\\infty} e^{-x^2}\\,dx$ converges.",
+    "common_misconceptions": [
+      "Claiming $e^{-x^2} \\le e^{-x}$ holds for all $x \\ge 0$ (false on $(0, 1)$, where $x^2 < x$ so $e^{-x^2} > e^{-x}$!)",
+      "Omitting the non-negativity ($e^{-x^2} > 0$) and continuity hypotheses before invoking Comparison"
+    ],
+    "patch_family": "improper_comparison_split",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "comparison"],
+    "assumptions": [
+      "$e^{-x^2}$ and $e^{-x}$ are continuous and positive on $[1, \\infty)$."
+    ],
+    "goal": "Prove convergence of $\\int_1^{\\infty} e^{-x^2}\\,dx$ via Direct Comparison.",
+    "mandatory_checks": [
+      "Explicitly verify $0 < e^{-x^2} \\le e^{-x}$ using $x \\ge 1 \\implies x^2 \\ge x$ and continuity",
+      "Prove that the dominating benchmark $\\int_1^{\\infty} e^{-x}\\,dx$ converges (value $e^{-1}$)"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_dct",
+        "title": "反常积分直接比较判别法 (DCT)",
+        "kind": "theorem",
+        "statement_latex": "若 $f, g$ 在 $[a, \\infty)$ 上连续且 $0 \\le f(x) \\le g(x)$，则 $\\int_a^{\\infty} g$ 收敛 $\\implies \\int_a^{\\infty} f$ 收敛。",
+        "when_to_use": "无初等原函数的正值反常积分。",
+        "mandatory_hypotheses": ["连续性 + 非负性 $0 \\le f(x) \\le g(x)$ 在整个 $[a, \\infty)$ 成立"],
+        "common_trap": "把仅在 $x \\ge 1$ 成立的放缩误写成对 $x \\ge 0$ 成立。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "用直接比较法证明 $\\int_1^{\\infty} \\frac{1}{x^2 + e^x}\\,dx$ 收敛",
+        "statement_latex": "证明反常积分 $\\int_1^{\\infty} \\frac{1}{x^2 + e^x}\\,dx$ 收敛。",
+        "key_idea": "丢掉分母中的正项 $e^x$ 使分母变小、分数变大，拿收敛的 $p$-积分 $\\int_1^{\\infty} \\frac{1}{x^2}\\,dx$ 压住它。",
+        "short_proof": "对一切 $x \\ge 1$，$e^x > 0$ 且 $x^2 > 0$，故 $0 < \\frac{1}{x^2 + e^x} < \\frac{1}{x^2}$，且两者在 $[1, \\infty)$ 上连续。因为 $p$-积分 $\\int_1^{\\infty} \\frac{1}{x^2}\\,dx$（$p=2>1$）收敛，由反常积分直接比较判别法知原积分收敛。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "inequality_and_bounds",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_03",
+    "title": "Variant: Split $[0, 1]$ and $[1, \\infty)$ to Prove $\\int_0^{\\infty} \\frac{1}{1 + x^3}\\,dx$ Converges",
+    "role": "variant",
+    "paired_core_id": "imp_core_03",
+    "latex_statement": "Prove rigorously that the improper integral $\\int_0^{\\infty} \\frac{1}{1 + x^3}\\,dx$ converges.",
+    "answer_type": "converges",
+    "valid_strategies": ["split_proper_plus_improper_comparison"],
+    "reference_proof": "Since $f(x) = \\frac{1}{1 + x^3}$ is continuous on $[0, \\infty)$, split the integral at $x = 1$: $\\int_0^{\\infty} \\frac{1}{1 + x^3}\\,dx = \\int_0^1 \\frac{1}{1 + x^3}\\,dx + \\int_1^{\\infty} \\frac{1}{1 + x^3}\\,dx$. On $[0, 1]$, $f$ is continuous on a closed bounded interval, so $\\int_0^1 \\frac{1}{1 + x^3}\\,dx$ is a proper definite integral and therefore finite. On $[1, \\infty)$, both $f(x)$ and $g(x) = \\frac{1}{x^3}$ are continuous, and since $1 + x^3 > x^3 > 0$, we have $0 < \\frac{1}{1 + x^3} < \\frac{1}{x^3}$. Because the Type I $p$-integral $\\int_1^{\\infty} \\frac{1}{x^3}\\,dx$ converges ($p = 3 > 1$), the Direct Comparison Test shows $\\int_1^{\\infty} \\frac{1}{1 + x^3}\\,dx$ converges. As the sum of a finite proper integral and a convergent improper integral, $\\int_0^{\\infty} \\frac{1}{1 + x^3}\\,dx$ converges.",
+    "common_misconceptions": [
+      "Comparing directly with $1/x^3$ on $[0, \\infty)$ without splitting at $1$ (since $\\int_0^{\\infty} 1/x^3\\,dx$ diverges at $0^+$!)",
+      "Omitting the non-negativity and continuity checks"
+    ],
+    "patch_family": "improper_comparison_split",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "comparison", "interval_split"],
+    "assumptions": [
+      "$\\frac{1}{1+x^3}$ is continuous and positive on $[0, \\infty)$."
+    ],
+    "goal": "Split $[0, \\infty)$ into $[0, 1]$ and $[1, \\infty)$ and prove convergence via DCT on $[1, \\infty)$.",
+    "mandatory_checks": [
+      "Split $\\int_0^{\\infty} = \\int_0^1 + \\int_1^{\\infty}$ so $1/x^3$ is not compared across $x = 0$",
+      "Explain why $\\int_0^1 \\frac{dx}{1+x^3}$ is finite (continuous on $[0, 1]$)",
+      "Verify $0 < \\frac{1}{1+x^3} < \\frac{1}{x^3}$ on $[1, \\infty)$ and cite $\\int_1^{\\infty} x^{-3}\\,dx$ ($p = 3 > 1$)"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_split_at_1",
+        "title": "避免在 $0$ 处引入伪奇点：先拆 $[0, 1]$ 与 $[1, \\infty)$",
+        "kind": "technique",
+        "statement_latex": "对 $\\int_0^{\\infty} f$ 想和 $1/x^p$（$p>1$）比较时，必须先拆出有限定积分 $\\int_0^1 f$，仅在 $[1, \\infty)$ 上比较。",
+        "when_to_use": "下限为 $0$ 但比较基准 $1/x^p$ 在 $0$ 处发散。",
+        "mandatory_hypotheses": ["确认 $f$ 在 $[0, 1]$ 连续有界"],
+        "common_trap": "直接写 $\\int_0^{\\infty} \\frac{dx}{1+x^3} \\le \\int_0^{\\infty} \\frac{dx}{x^3}$，右边其实发散至 $+\\infty$！"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "inequality_and_bounds",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_core_04",
+    "title": "Limit Comparison for Improper Integral with Subtracted Term",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Prove whether the improper integral $\\int_2^{\\infty} \\frac{x + 1}{x^3 - x}\\,dx$ converges or diverges.",
+    "answer_type": "converges",
+    "valid_strategies": ["improper_limit_comparison"],
+    "reference_proof": "For all $x \\ge 2$, $x^3 - x = x(x - 1)(x + 1) > 0$, so $f(x) = \\frac{x + 1}{x^3 - x} > 0$ and $g(x) = \\frac{1}{x^2} > 0$ are both continuous and strictly positive on $[2, \\infty)$. Compute $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = \\lim_{x \\to \\infty} \\frac{x^3 + x^2}{x^3 - x} = \\lim_{x \\to \\infty} \\frac{1 + 1/x}{1 - 1/x^2} = 1 \\in (0, \\infty)$. Since the Type I $p$-integral $\\int_2^{\\infty} \\frac{1}{x^2}\\,dx$ converges ($p = 2 > 1$), by the Limit Comparison Test for improper integrals, $\\int_2^{\\infty} \\frac{x + 1}{x^3 - x}\\,dx$ converges.",
+    "common_misconceptions": [
+      "Claiming $\\frac{x+1}{x^3 - x} \\le \\frac{x+1}{x^3}$ (wrong inequality direction when dropping $-x$ from denominator)",
+      "Omitting positivity and continuity verification on $[2, \\infty)$"
+    ],
+    "patch_family": "improper_lct_and_abs_convergence",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "limit_comparison"],
+    "assumptions": [
+      "$x^3 - x > 0$ for all $x \\ge 2$."
+    ],
+    "goal": "Prove convergence using Limit Comparison with $g(x) = 1/x^2$.",
+    "mandatory_checks": [
+      "Verify $f(x) > 0, g(x) > 0$ and continuity on $[2, \\infty)$",
+      "Compute $\\lim_{x \\to \\infty} f(x)/g(x) = 1 \\in (0, \\infty)$ and cite convergence of $\\int_2^{\\infty} x^{-2}\\,dx$ ($p = 2 > 1$)"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_lct",
+        "title": "反常积分极限比较判别法 (LCT)",
+        "kind": "theorem",
+        "statement_latex": "若 $f, g$ 在 $[a, \\infty)$ 上连续且 $f > 0, g > 0$，$\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = L \\in (0, \\infty)$，则 $\\int_a^{\\infty} f$ 与 $\\int_a^{\\infty} g$ 同敛散。",
+        "when_to_use": "分母带减号或根式导致直接放缩不等号方向别扭时。",
+        "mandatory_hypotheses": ["连续且严格为正，并确认 $0 < L < \\infty$"],
+        "common_trap": "漏查区间起点处分母是否可能为零。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "用反常积分 LCT 证明 $\\int_1^{\\infty} \\frac{dx}{\\sqrt{x^3 + 2x}}$ 收敛",
+        "statement_latex": "判断 $\\int_1^{\\infty} \\frac{1}{\\sqrt{x^3 + 2x}}\\,dx$ 的敛散性并证明。",
+        "key_idea": "主导项像 $x^{-3/2}$（$p = 3/2 > 1$ 收敛），验证正值连续后做极限比较。",
+        "short_proof": "在 $[1, \\infty)$ 上 $f(x) = (x^3+2x)^{-1/2} > 0$ 与 $g(x) = x^{-3/2} > 0$ 均连续。计算 $\\lim_{x\\to\\infty} \\frac{f(x)}{g(x)} = \\lim_{x\\to\\infty} \\frac{1}{\\sqrt{1 + 2/x^2}} = 1 \\in (0, \\infty)$。因 $\\int_1^{\\infty} x^{-3/2}\\,dx$（$p=3/2>1$）收敛，由 LCT 知原积分收敛。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_04",
+    "title": "Variant: Absolute Convergence of Oscillatory Integral $\\int_1^{\\infty} \\frac{\\sin x}{x^2}\\,dx$",
+    "role": "variant",
+    "paired_core_id": "imp_core_04",
+    "latex_statement": "Prove rigorously that the improper integral $\\int_1^{\\infty} \\frac{\\sin x}{x^2}\\,dx$ converges.",
+    "answer_type": "converges",
+    "valid_strategies": ["absolute_convergence_direct_comparison"],
+    "reference_proof": "Note that $f(x) = \\frac{\\sin x}{x^2}$ changes sign on $[1, \\infty)$, so direct comparison cannot be applied to $f$ itself without taking absolute values. Consider $|f(x)| = \\frac{|\\sin x|}{x^2}$, which is continuous and non-negative on $[1, \\infty)$. Since $|\\sin x| \\le 1$ for all $x \\in \\mathbb{R}$, we have $0 \\le \\frac{|\\sin x|}{x^2} \\le \\frac{1}{x^2}$ for all $x \\ge 1$. Because $\\int_1^{\\infty} \\frac{1}{x^2}\\,dx$ converges ($p = 2 > 1$), by the Direct Comparison Test the integral $\\int_1^{\\infty} \\left|\\frac{\\sin x}{x^2}\\right|\\,dx$ converges (i.e., the integral converges absolutely). Since absolute convergence of an improper integral implies convergence, $\\int_1^{\\infty} \\frac{\\sin x}{x^2}\\,dx$ converges.",
+    "common_misconceptions": [
+      "Writing $\\frac{\\sin x}{x^2} \\le \\frac{1}{x^2}$ and invoking DCT directly without taking absolute values (violates the non-negativity hypothesis $f \\ge 0$!)",
+      "Attempting LCT with $1/x^2$ (fails because $\\lim_{x\\to\\infty} \\sin x$ does not exist)"
+    ],
+    "patch_family": "improper_lct_and_abs_convergence",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "absolute_convergence", "comparison"],
+    "assumptions": [
+      "$f(x) = \\frac{\\sin x}{x^2}$ is continuous on $[1, \\infty)$ and changes sign."
+    ],
+    "goal": "Prove convergence via absolute convergence + DCT with $1/x^2$.",
+    "mandatory_checks": [
+      "Explicitly take absolute values because $\\sin x$ changes sign (DCT requires $0 \\le |f| \\le g$)",
+      "Bound $0 \\le \\frac{|\\sin x|}{x^2} \\le \\frac{1}{x^2}$ on $[1, \\infty)$ and cite $\\int_1^{\\infty} x^{-2}\\,dx$ ($p = 2 > 1$)",
+      "State explicitly that absolute convergence implies convergence"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_abs_conv",
+        "title": "反常积分绝对收敛判别法",
+        "kind": "theorem",
+        "statement_latex": "若 $f$ 在 $[a, \\infty)$ 连续且 $\\int_a^{\\infty} |f(x)|\\,dx$ 收敛，则 $\\int_a^{\\infty} f(x)\\,dx$ 收敛。",
+        "when_to_use": "被积函数含 $\\sin x, \\cos x$ 等变号震荡项。",
+        "mandatory_hypotheses": ["不可对变号函数直接套正项 DCT，必须先加绝对值"],
+        "common_trap": "漏加绝对值直接写 $\\frac{\\sin x}{x^2} \\le \\frac{1}{x^2}$。"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_core_05",
+    "title": "Taylor Lagrange Remainder Error Bound for $\\sin x$",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Using Taylor's Theorem with the Lagrange remainder, prove that for all $x \\in \\mathbb{R}$, $\\left|\\sin x - \\left(x - \\frac{x^3}{6}\\right)\\right| \\le \\frac{|x|^5}{120}$.",
+    "answer_type": "proof",
+    "valid_strategies": ["taylor_lagrange_remainder_order_4"],
+    "reference_proof": "Let $f(x) = \\sin x$, which is infinitely differentiable on $\\mathbb{R}$. Computing derivatives at $a = 0$: $f(0) = 0$, $f'(0) = 1$, $f''(0) = 0$, $f^{(3)}(0) = -1$, $f^{(4)}(0) = 0$, and $f^{(5)}(t) = \\cos t$. Hence the 4th-degree Taylor polynomial of $f$ centered at $0$ is $P_4(x) = x - \\frac{x^3}{6}$. If $x = 0$, both sides equal $0$ and the inequality holds. For any $x \\neq 0$, Taylor's Theorem with Lagrange remainder applied at order $n = 4$ guarantees a number $c$ strictly between $0$ and $x$ such that $\\sin x - P_4(x) = R_4(x) = \\frac{f^{(5)}(c)}{5!} x^5 = \\frac{\\cos c}{120} x^5$. Because $|\\cos c| \\le 1$ for all $c \\in \\mathbb{R}$, taking absolute values gives $\\left|\\sin x - \\left(x - \\frac{x^3}{6}\\right)\\right| = \\frac{|\\cos c|}{120} |x|^5 \\le \\frac{|x|^5}{120}$.",
+    "common_misconceptions": [
+      "Applying order $n = 3$ (which only gives $|R_3(x)| \\le \\frac{|x|^4}{24}$, too weak) instead of noticing the $x^4$ term vanishes so $P_4(x) = P_3(x)$",
+      "Forgetting to state that $c$ lies between $0$ and $x$ or writing $f^{(5)}(0)$ instead of $f^{(5)}(c)$"
+    ],
+    "patch_family": "taylor_lagrange_remainder_bound",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "taylor_theorem"],
+    "assumptions": [
+      "$f(x) = \\sin x$ is $C^{\\infty}$ on $\\mathbb{R}$ and $|\\cos c| \\le 1$."
+    ],
+    "goal": "Use $P_4(x) = x - x^3/6$ and Lagrange remainder $R_4(x)$ to bound the error by $|x|^5/120$.",
+    "mandatory_checks": [
+      "Explicitly note $f^{(4)}(0) = 0$ so $P_4(x) = x - \\frac{x^3}{6}$ allows taking the 5th-order remainder $R_4(x)$",
+      "Specify that $c$ lies between $0$ and $x$ and bound $|f^{(5)}(c)| = |\\cos c| \\le 1$"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_taylor_lagrange",
+        "title": "Taylor 定理 Lagrange 余项",
+        "kind": "theorem",
+        "statement_latex": "$f(x) - P_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$，$c$ 介于 $a$ 与 $x$ 之间。",
+        "when_to_use": "证明光滑函数的多项式近似误差界或超越不等式。",
+        "mandatory_hypotheses": ["验证 $f$ 在含 $a, x$ 区间上 $(n+1)$ 阶可微，并注明 $c$ 位置"],
+        "common_trap": "忘记偶次项为 $0$ 时可升级到 $P_4$ 拿到 $5! = 120$ 的更紧界。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "用 Lagrange 余项证明 $\\left|\\cos x - \\left(1 - \\frac{x^2}{2}\\right)\\right| \\le \\frac{x^4}{24}$",
+        "statement_latex": "利用 Taylor 定理 Lagrange 余项证明：对所有 $x \\in \\mathbb{R}$ 有 $\\left|\\cos x - \\left(1 - \\frac{x^2}{2}\\right)\\right| \\le \\frac{x^4}{24}$。",
+        "key_idea": "因 $\\cos^{(3)}(0) = 0$，故 $P_3(x) = 1 - \\frac{x^2}{2}$，余项取 4 阶导数 $R_3(x) = \\frac{\\cos c}{4!}x^4$。",
+        "short_proof": "令 $f(x) = \\cos x$，在 $a = 0$ 处 $f(0)=1, f'(0)=0, f''(0)=-1, f^{(3)}(0)=0$，故 $P_3(x) = 1 - \\frac{x^2}{2}$，且 $f^{(4)}(t) = \\cos t$。对任意 $x \\neq 0$，由 Taylor 定理存在 $c$ 介于 $0$ 与 $x$ 之间使 $|\\cos x - P_3(x)| = \\frac{|\\cos c|}{24}x^4 \\le \\frac{x^4}{24}$；$x=0$ 时显然成立。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "inequality_and_bounds",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_05",
+    "title": "Variant: Taylor Inequality $e^x > 1 + x + \\frac{x^2}{2}$ and Error Bound on $[0, 1]$",
+    "role": "variant",
+    "paired_core_id": "imp_core_05",
+    "latex_statement": "Using Taylor's Theorem with the Lagrange remainder for $f(x) = e^x$ centered at $0$, prove that for every $x \\in (0, 1]$, $0 < e^x - \\left(1 + x + \\frac{x^2}{2}\\right) \\le \\frac{e}{6} x^3$.",
+    "answer_type": "proof",
+    "valid_strategies": ["taylor_lagrange_remainder_order_2"],
+    "reference_proof": "Let $f(x) = e^x$, which is infinitely differentiable on $\\mathbb{R}$ with $f^{(k)}(x) = e^x$ for all $k \\ge 0$. At $a = 0$, $f(0) = f'(0) = f''(0) = 1$, so the quadratic Taylor polynomial is $P_2(x) = 1 + x + \\frac{x^2}{2}$. Fix $x \\in (0, 1]$. By Taylor's Theorem with Lagrange remainder at order $n = 2$, there exists $c \\in (0, x) \\subseteq (0, 1)$ such that $e^x - P_2(x) = R_2(x) = \\frac{f^{(3)}(c)}{3!} x^3 = \\frac{e^c}{6} x^3$. Since $0 < c < 1$ and $t \\mapsto e^t$ is strictly increasing, we have $1 < e^c < e$, and since $x > 0$ we have $x^3 > 0$. Multiplying by $\\frac{x^3}{6} > 0$ gives $0 < \\frac{x^3}{6} < \\frac{e^c}{6} x^3 < \\frac{e}{6} x^3$, which establishes $0 < e^x - \\left(1 + x + \\frac{x^2}{2}\\right) \\le \\frac{e}{6} x^3$.",
+    "common_misconceptions": [
+      "Bounding $e^c \\le e^0 = 1$ (wrong direction because $e^t$ is increasing on $(0, 1)$, so the maximum is at $1$, not $0$)",
+      "Omitting why $R_2(x) > 0$ (requires both $e^c > 0$ and $x > 0$)"
+    ],
+    "patch_family": "taylor_lagrange_remainder_bound",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "taylor_theorem"],
+    "assumptions": [
+      "$f(x) = e^x$ is $C^{\\infty}$ on $\\mathbb{R}$ and $x \\in (0, 1]$."
+    ],
+    "goal": "Bound $R_2(x) = \\frac{e^c}{6} x^3$ strictly above $0$ and at most $\\frac{e}{6} x^3$ for $x \\in (0, 1]$.",
+    "mandatory_checks": [
+      "State $c \\in (0, x) \\subseteq (0, 1)$ in the Lagrange remainder $R_2(x) = \\frac{e^c}{6} x^3$",
+      "Use strict monotonicity of $e^t$ on $(0, 1)$ to justify $0 < 1 < e^c < e$ and combine with $x^3 > 0$"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_taylor_lagrange",
+        "title": "单调高阶导数的区间上界",
+        "kind": "theorem",
+        "statement_latex": "若 $c \\in (0, x) \\subseteq (0, 1)$ 且 $f^{(3)}(t) = e^t$ 递增，则 $1 < e^c < e^1 = e$。",
+        "when_to_use": "在给定区间上界定非周期高阶导数（如 $e^c$、$\\frac{1}{(1+c)^k}$）。",
+        "mandatory_hypotheses": ["明确给出 $c$ 的区间范围并说明导数的单调性"],
+        "common_trap": "把 $e^c$ 的最大值误取在左端点 $c=0$。"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "inequality_and_bounds",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_core_06",
+    "title": "Power Series Radius and Interval of Convergence with Endpoint Proofs",
+    "role": "core",
+    "paired_core_id": null,
+    "latex_statement": "Find with full proof the radius of convergence and interval of convergence of the power series $\\sum_{n=1}^{\\infty} \\frac{(x - 2)^n}{n \\cdot 3^n}$.",
+    "answer_type": "proof",
+    "valid_strategies": ["ratio_test_and_endpoint_checks"],
+    "reference_proof": "Let $a_n(x) = \\frac{(x - 2)^n}{n \\cdot 3^n}$. For $x = 2$ the series converges trivially (all terms are $0$). For $x \\neq 2$, apply the Ratio Test: $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}(x)}{a_n(x)}\\right| = \\lim_{n \\to \\infty} \\frac{|x - 2|}{3} \\cdot \\frac{n}{n + 1} = \\frac{|x - 2|}{3}$. By the Ratio Test, the series converges absolutely when $\\frac{|x - 2|}{3} < 1$ (i.e., $|x - 2| < 3$, or $-1 < x < 5$) and diverges when $|x - 2| > 3$. Hence the radius of convergence is $R = 3$. Next test both endpoints separately. At $x = 5$: the series becomes $\\sum_{n=1}^{\\infty} \\frac{3^n}{n \\cdot 3^n} = \\sum_{n=1}^{\\infty} \\frac{1}{n}$, which is the harmonic series ($p = 1 \\le 1$) and diverges. At $x = -1$: the series becomes $\\sum_{n=1}^{\\infty} \\frac{(-3)^n}{n \\cdot 3^n} = \\sum_{n=1}^{\\infty} \\frac{(-1)^n}{n}$. Here $b_n = \\frac{1}{n} > 0$, $\\lim_{n \\to \\infty} b_n = 0$, and $b_{n+1} = \\frac{1}{n+1} < \\frac{1}{n} = b_n$ for all $n \\ge 1$, so by the Alternating Series Test it converges. Therefore the interval of convergence is $[-1, 5)$.",
+    "common_misconceptions": [
+      "Stopping after computing $R = 3$ and failing to test the endpoints $x = -1$ and $x = 5$",
+      "Applying AST at $x = -1$ without checking all three AST hypotheses ($b_n > 0$, $\\lim b_n = 0$, decreasing)"
+    ],
+    "patch_family": "power_series_radius_and_endpoints",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "ratio_test", "alternating_series"],
+    "assumptions": [
+      "Power series centered at $a = 2$ with coefficients $c_n = \\frac{1}{n \\cdot 3^n}$."
+    ],
+    "goal": "Determine $R = 3$ via Ratio Test and rigorously classify both endpoints $x = -1$ and $x = 5$.",
+    "mandatory_checks": [
+      "Handle $x \\neq 2$ in the Ratio Test to find $R = 3$ and open interval $(-1, 5)$",
+      "Test $x = 5$ (harmonic series diverges) and $x = -1$ (verify all 3 AST hypotheses) separately"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_power_series",
+        "title": "幂级数收敛域两步法",
+        "kind": "technique",
+        "statement_latex": "第一步：比值/根值法求 $R$ 与开区间 $(a-R, a+R)$；第二步：分别代入 $x = a - R$ 与 $x = a + R$ 做常数项级数敛散性证明。",
+        "when_to_use": "求幂级数收敛半径与收敛区间。",
+        "mandatory_hypotheses": ["端点处 $L = 1$ 比值法失效，绝不可省略两端点检验"],
+        "common_trap": "漏写 AST 的单调递减前提或直接忘记验端点。"
+      }
+    ],
+    "worked_examples": [
+      {
+        "title": "求 $\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ 的收敛半径与闭区间 $[-1, 1]$",
+        "statement_latex": "求幂级数 $\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ 的收敛半径和收敛区间并证明。",
+        "key_idea": "比值法得 $R = 1$；端点 $x = \\pm 1$ 代入后绝对值都是 $p = 2 > 1$ 的收敛 $p$-级数，故两端皆闭。",
+        "short_proof": "对 $x \\neq 0$，比值极限 $L = \\lim_{n\\to\\infty} |x| \\frac{n^2}{(n+1)^2} = |x|$，故 $R = 1$，在 $(-1, 1)$ 绝对收敛。端点 $x = 1$ 得 $\\sum \\frac{1}{n^2}$（$p=2>1$ 收敛）；端点 $x = -1$ 加绝对值仍为 $\\sum \\frac{1}{n^2}$ 收敛，故绝对收敛从而收敛。收敛区间为 $[-1, 1]$。"
+      }
+    ],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  },
+  {
+    "problem_id": "imp_var_06",
+    "title": "Variant: Interval of Convergence of $\\sum_{n=1}^{\\infty} \\frac{(-1)^n (x + 1)^n}{\\sqrt{n}\\, 2^n}$",
+    "role": "variant",
+    "paired_core_id": "imp_core_06",
+    "latex_statement": "Find with full proof the radius of convergence and interval of convergence of $\\sum_{n=1}^{\\infty} \\frac{(-1)^n (x + 1)^n}{\\sqrt{n}\\, 2^n}$.",
+    "answer_type": "proof",
+    "valid_strategies": ["ratio_test_and_endpoint_checks"],
+    "reference_proof": "Let $a_n(x) = \\frac{(-1)^n (x + 1)^n}{\\sqrt{n}\\, 2^n}$. For $x = -1$, all terms are $0$ so the series converges. For $x \\neq -1$, the Ratio Test gives $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}(x)}{a_n(x)}\\right| = \\lim_{n \\to \\infty} \\frac{|x + 1|}{2} \\sqrt{\\frac{n}{n + 1}} = \\frac{|x + 1|}{2}$. Thus the series converges absolutely for $|x + 1| < 2$ (i.e., $-3 < x < 1$) and diverges for $|x + 1| > 2$, so $R = 2$. Now test both endpoints. At $x = -3$: $(x + 1)^n = (-2)^n$, so $(-1)^n (-2)^n = 2^n$, yielding $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$, a $p$-series with $p = \\frac{1}{2} \\le 1$, which diverges. At $x = 1$: $(x + 1)^n = 2^n$, yielding $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{\\sqrt{n}}$. Setting $b_n = \\frac{1}{\\sqrt{n}}$, we have $b_n > 0$, $\\lim_{n \\to \\infty} b_n = 0$, and $b_{n+1} = \\frac{1}{\\sqrt{n+1}} < \\frac{1}{\\sqrt{n}} = b_n$ for all $n \\ge 1$, so it converges by the Alternating Series Test. Therefore the interval of convergence is $(-3, 1]$.",
+    "common_misconceptions": [
+      "Miscomputing $(-1)^n (-2)^n$ at $x = -3$ as alternating instead of positive $2^n$",
+      "Forgetting to check both endpoints or misidentifying $p = 1/2$ as convergent"
+    ],
+    "patch_family": "power_series_radius_and_endpoints",
+    "unit_id": "mat139_improper_and_taylor",
+    "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+    "proof_methods": ["direct", "ratio_test", "alternating_series"],
+    "assumptions": [
+      "Power series centered at $a = -1$ with alternating sign factor $(-1)^n$."
+    ],
+    "goal": "Prove $R = 2$ and determine the exact interval of convergence $(-3, 1]$.",
+    "mandatory_checks": [
+      "Compute $R = 2$ via Ratio Test on $x \\neq -1$",
+      "At $x = -3$, simplify $(-1)^n(-2)^n = 2^n$ to get the divergent $p$-series ($p = 1/2 \\le 1$)",
+      "At $x = 1$, verify all three AST hypotheses ($b_n > 0$, $\\lim b_n = 0$, decreasing)"
+    ],
+    "prerequisite_cards": [
+      {
+        "card_id": "card_imp_power_series",
+        "title": "含 $(-1)^n$ 幂级数的端点符号简化",
+        "kind": "technique",
+        "statement_latex": "代入左端点 $x = a - R$ 时 $(x-a)^n = (-R)^n$ 会与原 $(-1)^n$ 负负得正消成正项级数。",
+        "when_to_use": "带 $(-1)^n$ 因子的幂级数端点检验。",
+        "mandatory_hypotheses": ["分别简化两端点符号后再套用对应级数判别法"],
+        "common_trap": "误以为左端点总是交错级数、右端点总是正项级数。"
+      }
+    ],
+    "worked_examples": [],
+    "reference_status": "curated",
+    "critic_warnings": [],
+    "skill_category": "hypothesis_verification",
+    "source": "builtin"
+  }
+]

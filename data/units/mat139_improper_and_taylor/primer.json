@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_improper_and_taylor",
+  "title": "MAT139 · 反常积分与 Taylor 余项起跑线",
+  "subtitle": "5 分钟掌握 Type I/II 反常积分极限定义、比较判别、Lagrange 余项误差界与幂级数端点检验",
+  "definitions": [
+    {
+      "id": "type1_type2_improper",
+      "title": "1. Type I 与 Type II 反常积分定义",
+      "intuition": "积分区间跑到无穷远（Type I）或者被积函数在某点飙到无穷大（Type II）时，都不能直接用普通定积分，必须先截断成有限安全区间，再看极限是否有限存在。",
+      "formal_latex": "Type I：$\\int_a^{\\infty} f(x)\\,dx = \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$。Type II（若 $f$ 在 $a^+$ 无界）：$\\int_a^b f(x)\\,dx = \\lim_{t \\to a^+} \\int_t^b f(x)\\,dx$。若存在内部奇点 $c \\in (a, b)$，拆为 $\\int_a^c f + \\int_c^b f$，须**两者各自独立收敛**原积分才收敛。",
+      "example_latex": "$\\int_{-1}^1 \\frac{1}{x}\\,dx$ 必须拆成 $\\int_{-1}^0 \\frac{dx}{x} + \\int_0^1 \\frac{dx}{x}$；因 $\\int_0^1 \\frac{dx}{x} = \\lim_{t\\to 0^+}(-\\ln t) = +\\infty$ 发散，原积分发散（绝不能靠对称抵消写成 $0$！）。",
+      "common_trap": "把内部奇点或 $(-\\infty, \\infty)$ 强行写成对称单极限 $\\lim_{R\\to\\infty}\\int_{-R}^R$（那是柯西主值，不是反常积分收敛！）。"
+    },
+    {
+      "id": "taylor_lagrange_remainder",
+      "title": "2. Taylor 定理与 Lagrange 余项",
+      "intuition": "用 $n$ 次多项式 $P_n(x)$ 近似光滑函数 $f(x)$ 时，误差不会乱跑——它恰好长成第 $n+1$ 项的样子，只不过第 $n+1$ 阶导数取在 $a$ 和 $x$ 之间的某个神秘点 $c$ 处。",
+      "formal_latex": "若 $f$ 在含 $a$ 与 $x$ 的闭区间上 $(n+1)$ 阶可微，则 $f(x) = P_n(x) + R_n(x)$，其中 $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$，$c$ 严格介于 $a$ 与 $x$ 之间。",
+      "example_latex": "对 $\\sin x$ 在 $a = 0$ 展开到 $n = 4$（因 $x^4$ 系数为 $0$），$|R_4(x)| = \\frac{|\\cos c|}{5!}|x|^5 \\le \\frac{|x|^5}{120}$。",
+      "common_trap": "漏写未知点 $c$ 的所在区间（无法合法估计 $|f^{(n+1)}(c)|$ 的上界），或错把 $|f^{(n+1)}(a)|$ 当作整个区间上的最大值。"
+    },
+    {
+      "id": "power_series_interval",
+      "title": "3. 幂级数收敛半径与收敛区间",
+      "intuition": "幂级数 $\\sum c_n (x - a)^n$ 像以 $a$ 为圆心的信号塔：在半径 $R$ 以内绝对收敛，在 $R$ 以外发散，而恰好踩在边界 $x = a \\pm R$ 时比值法失效，必须逐个端点单独检验。",
+      "formal_latex": "由比值/根值法求 $R$，使 $|x - a| < R$ 绝对收敛、$|x - a| > R$ 发散；端点 $x = a - R$ 与 $x = a + R$ 须分别代入原级数用常规级数判别法（$p$-级数、AST、LCT 等）判定。",
+      "example_latex": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ 的半径 $R=1$：代入 $x=1$ 得调和级数（发散），代入 $x=-1$ 得交错调和级数（由 AST 收敛），故收敛区间为 $[-1, 1)$。",
+      "common_trap": "算出半径 $R$ 就直接写开区间 $(a-R, a+R)$，漏检两个端点！"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "p_integral_benchmarks",
+      "title": "标尺 A：两把反常 $p$-积分基准尺（方向恰好相反！）",
+      "formula_latex": "$\\int_1^{\\infty} \\frac{1}{x^p}\\,dx$ 收敛 $\\iff p > 1$；$\\quad \\int_0^1 \\frac{1}{x^p}\\,dx$ 收敛 $\\iff p < 1$",
+      "converges_when": "无穷远看衰减够快（$p > 1$）；靠近 $0^+$ 看爆炸够慢（$p < 1$）",
+      "diverges_when": "边界 $p = 1$ 在两头都发散（因为 $\\ln x$ 在 $x \\to \\infty$ 和 $x \\to 0^+$ 都趋于无穷）",
+      "memory_hook": "无穷远要 $p > 1$，零点旁要 $p < 1$，$p = 1$ 两头皆发散。"
+    },
+    {
+      "id": "improper_comparison_abs",
+      "title": "标尺 B：反常积分比较与绝对收敛",
+      "formula_latex": "$0 \\le f(x) \\le g(x)$：大收敛 $\\Rightarrow$ 小收敛；若 $\\int_a^{\\infty} |f(x)|\\,dx$ 收敛 $\\Rightarrow \\int_a^{\\infty} f(x)\\,dx$ 收敛",
+      "converges_when": "被积函数在 $[a, \\infty)$ 上连续且满足非负比较不等式或极限比较 $0 < L < \\infty$",
+      "diverges_when": "漏检左端点奇点（如 $\\int_0^{\\infty} \\frac{dx}{x^2 + \\sqrt{x}}$ 须拆成 $\\int_0^1 + \\int_1^{\\infty}$ 分别检验）",
+      "memory_hook": "零到无穷分两段：$[0, 1]$ 防奇点，$[1, \\infty)$ 看衰减；遇震荡先套绝对值。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "improper_limit_def",
+      "name": "反常积分极限定义与奇点拆分",
+      "when_to_look_at_it": "计算具体反常积分（含 $p$-积分、内部无穷间断点或双端无穷）",
+      "mandatory_hypotheses": ["明确写出 $\\lim_{t \\to \\infty}$ 或单侧极限 $\\lim_{t \\to c^{\\pm}}$；内部奇点须拆分两段独立求极限"],
+      "conclusion_latex": "两段极限均有限存在 $\\iff$ 反常积分收敛。",
+      "watch_out": "求 $p$-积分时必须单独讨论 $p = 1$（原函数是 $\\ln x$ 而非 $\\frac{x^{1-p}}{1-p}$）。"
+    },
+    {
+      "card_id": "improper_dct_lct",
+      "name": "反常积分比较判别法 (DCT / LCT)",
+      "when_to_look_at_it": "无初等原函数（如 $e^{-x^2}$、$\\frac{1}{\\sqrt{x^3+1}}$）判断收敛性",
+      "mandatory_hypotheses": ["显式声明被积函数与基准函数在 $[a, \\infty)$ 上连续且非负（LCT 须严格为正）"],
+      "conclusion_latex": "$0 \\le f \\le g$ 且 $\\int g$ 收敛 $\\implies \\int f$ 收敛；$\\lim_{x\\to\\infty} f(x)/g(x) = L \\in (0, \\infty) \\implies$ 同敛散。",
+      "watch_out": "若下限为 $0$ 且 $g(x) = 1/x^p$ 在 $0$ 处有奇点，必须先拆成 $\\int_0^1$（正常连续定积分）+ $\\int_1^{\\infty}$（反常比较）！"
+    },
+    {
+      "card_id": "taylor_error_bound",
+      "name": "Taylor Lagrange 余项误差估计",
+      "when_to_look_at_it": "证明超越函数不等式（如 $\\sin x, \\cos x, e^x$）或多项式逼近误差上界",
+      "mandatory_hypotheses": ["说明 $f$ 在含 $a, x$ 的区间上 $(n+1)$ 阶可微；指明 $c$ 在 $a$ 与 $x$ 之间，并在该区间上界定 $|f^{(n+1)}(c)| \\le M$"],
+      "conclusion_latex": "$|f(x) - P_n(x)| = |R_n(x)| \\le \\frac{M}{(n+1)!}|x - a|^{n+1}$。",
+      "watch_out": "注意阶乘是 $(n+1)!$ 而非 $n!$；若多项式下一项系数恰好为 $0$（如 $\\sin x$ 偶次项），可多升一阶拿更紧误差界。"
+    },
+    {
+      "card_id": "power_series_endpoints",
+      "name": "幂级数半径 + 两端点独立检验",
+      "when_to_look_at_it": "求 $\\sum c_n (x - a)^n$ 的收敛半径与完整收敛区间",
+      "mandatory_hypotheses": ["用比值/根值法求 $L(x) < 1$ 得到开区间 $(a - R, a + R)$；再把 $x = a - R$ 与 $x = a + R$ 分别代入检验"],
+      "conclusion_latex": "明确给出区间端点开闭（$(,), [,], [,), (,]$）并说明每端点所用级数判别法。",
+      "watch_out": "比值法本身对 $L(x) = 1$（即两个端点）完全失效，不能省略端点证明。"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_imp_p_type2",
+      "prompt_latex": "Type II 反常积分 $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ 收敛还是发散？",
+      "options": [
+        "发散，因为 $p = \\frac{1}{2} \\le 1$",
+        "收敛，因为靠近 $0^+$ 的 Type II $p$-积分在 $p = \\frac{1}{2} < 1$ 时收敛",
+        "发散，因为被积函数在 $x = 0$ 处无界"
+      ],
+      "correct_index": 1,
+      "explanation": "靠近奇点 $0^+$ 的积分 $\\int_0^1 x^{-p}\\,dx$ 在 $p < 1$ 时收敛（这与 $\\int_1^{\\infty} x^{-p}\\,dx$ 要求 $p > 1$ 方向恰好相反！）。",
+      "blindspot_tag": "confuses_type1_and_type2_p_threshold"
+    },
+    {
+      "question_id": "q_imp_split",
+      "prompt_latex": "判断 $\\int_{-1}^1 \\frac{1}{x}\\,dx$ 的敛散性时，以下哪种说法正确？",
+      "options": [
+        "收敛且等于 $0$，因为 $\\frac{1}{x}$ 是奇函数，正负面积抵消",
+        "发散，因为必须在奇点 $x = 0$ 处拆分为 $\\int_{-1}^0 \\frac{dx}{x} + \\int_0^1 \\frac{dx}{x}$，而 $\\int_0^1 \\frac{dx}{x} = +\\infty$ 发散",
+        "直接用 FTC 得 $\\ln|1| - \\ln|-1| = 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "奇函数对称抵消仅适用于普通可积函数或双方各自收敛的反常积分；单边发散即整体发散。",
+      "blindspot_tag": "cauchy_principal_value_fallacy"
+    },
+    {
+      "question_id": "q_imp_taylor_c",
+      "prompt_latex": "使用 Taylor 定理 Lagrange 余项 $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ 估计误差时，点 $c$ 满足什么条件？",
+      "options": [
+        "$c$ 固定取区间中点 $\\frac{a + x}{2}$",
+        "$c$ 是位于 $a$ 与 $x$ 之间的某个未知点，因此需对整个区间上 $|f^{(n+1)}(t)|$ 求上界 $M$",
+        "$c$ 永远等于展开中心 $a$"
+      ],
+      "correct_index": 1,
+      "explanation": "Lagrange 余项只保证存在某个 $c$ 介于 $a$ 与 $x$ 之间，无法预知其精确位置，因此必须找该区间上 $|f^{(n+1)}|$ 的一致上界。",
+      "blindspot_tag": "fixes_lagrange_point_c"
+    },
+    {
+      "question_id": "q_imp_power_end",
+      "prompt_latex": "用比值判别法求出某幂级数在 $|x - 2| < 3$ 时绝对收敛、$|x - 2| > 3$ 时发散后，还必须做什么才能写出完整收敛区间？",
+      "options": [
+        "无需其他步骤，收敛区间就是 $(-1, 5)$",
+        "必须将两个端点 $x = -1$ 和 $x = 5$ 分别代入原级数，用级数判别法单独检验敛散性",
+        "只需检验右端点 $x = 5$，左端点与其对称"
+      ],
+      "correct_index": 1,
+      "explanation": "比值法在 $|x - 2| = 3$ 处给出 $L = 1$（失效），且左右端点往往一正一交错、敛散性常常不同，必须两个都单独验。",
+      "blindspot_tag": "skips_power_series_endpoints"
+    }
+  ]
+}

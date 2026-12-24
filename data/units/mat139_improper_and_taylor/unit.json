@@ -1,0 +1,15 @@
+{
+  "unit_id": "mat139_improper_and_taylor",
+  "title": "MAT139 · 3. 反常积分与 Taylor 余项/幂级数证明",
+  "domain": "MAT139H5 · Improper Integrals & Taylor Series",
+  "course": "MAT139H5",
+  "display_order": 30,
+  "description": "UTM MAT139H5 广义积分与多项式逼近证明：Type I/II 反常积分极限定义与 p-积分标尺、内部奇点双侧拆分、反常积分直接/极限比较与绝对收敛、Taylor Lagrange 余项误差界、幂级数收敛域与端点严谨判别（6 对 / 12 道配对证明题）。",
+  "default_checks": [
+    "反常积分必须先改写为单侧/无穷极限，遇到内部奇点或双端无穷须拆分并在两侧独立检验收敛",
+    "反常积分比较判别法前显式说明被积函数在对应区间上非负且连续",
+    "Taylor 误差界必须显式写出 Lagrange 余项中的未知点 c 区间并给出高阶导数上界",
+    "求幂级数收敛区间后，必须把两个端点分别代入并用级数判别法单独检验"
+  ],
+  "is_builtin": true
+}

@@ -143,3 +143,9 @@ def test_mat139_darboux_and_ftc_units_integrity(tmp_path: Path):
     reg = UnitRegistry(tmp_path / "data")
     _assert_curated_unit_integrity(reg, "mat139_darboux", 6, "MAT139H5", "dar_")
     _assert_curated_unit_integrity(reg, "mat139_ftc_and_inequalities", 6, "MAT139H5", "ftc_")
+
+
+def test_mat139_improper_taylor_and_enriched_series_integrity(tmp_path: Path):
+    reg = UnitRegistry(tmp_path / "data")
+    _assert_curated_unit_integrity(reg, "mat139_improper_and_taylor", 6, "MAT139H5", "imp_")
+    _assert_curated_unit_integrity(reg, "mat139_series", 12, "MAT139H5", "ser_")
