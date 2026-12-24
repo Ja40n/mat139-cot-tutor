@@ -12,12 +12,14 @@ _UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
 # Double-escape single backslashes before explicit LaTeX commands starting with JSON control letters (b,f,n,r,t)
 _LATEX_CONTROL_CMD_RE = re.compile(
     r"(?<!\\)\\(?=(?:"
-    r"bar|begin|beta|bf|big|Big|bigg|Bigg|binom|bmod|bot|boxed|bullet|"
+    r"bar|begin|beta|binom|bmod|bot|boxed|bullet|boldsymbol|bigg?[lrm]?|Bigg?[lrm]?|"
     r"fbox|flat|forall|frac|"
-    r"nabla|natural|neg|neq|newline|ni|nu|"
-    r"rangle|rceil|rfloor|rho|right|rightarrow|Rightarrow|rm|root|"
-    r"tan|tau|text|textbf|textit|textrm|tfrac|theta|Theta|tilde|times|to|top|triangle"
-    r")\b|not(?=[^A-Za-z]))"
+    r"nabla|natural|neg|neq|newline|nexists|nleq|ngeq|nmid|notin|"
+    r"rangle|rceil|rfloor|rho|right|rightarrow|Rightarrow|rvert|rVert|rbrace|root|"
+    r"tau|text[a-z]*|tfrac|theta|Theta|tilde|times|top|triangle[a-z]*"
+    r")(?![A-Za-z])"
+    r"|(?:bf|rm|nu|to|tan|ne)(?=\s*[\\{(_^0-9]|\s*[a-z]\b\s*[=<>)])"
+    r"|not(?=[^A-Za-z]))"
 )
 _INVALID_JSON_ESCAPE_RE = re.compile(r'(?<!\\)\\(?!["\\/bfnrtu])')
 
@@ -214,6 +216,15 @@ _UNIVERSAL_CLOZE_KEYWORDS = (
     "线性",
     "正交",
     "上确界",
+    "分划",
+    "上下和",
+    "可积",
+    "反常积分",
+    "余项",
+    "连续",
+    "一致连续",
+    "中值定理",
+    "夹逼",
     "epsilon",
     "delta",
     "induction",
@@ -229,6 +240,24 @@ _UNIVERSAL_CLOZE_KEYWORDS = (
     "supremum",
     "rolle",
     "mvt",
+    "darboux",
+    "partition",
+    "upper sum",
+    "lower sum",
+    "ftc",
+    "fundamental theorem",
+    "improper",
+    "taylor",
+    "remainder",
+    "lagrange",
+    "continuity",
+    "continuous",
+    "ivt",
+    "evt",
+    "uniform",
+    "lipschitz",
+    "fermat",
+    "squeeze",
 )
 _CLOZE_STOPWORDS = {
     "the",
@@ -271,6 +300,35 @@ def _parse_json_dict_safe(text: str) -> dict | None:
     return parsed if isinstance(parsed, dict) else None
 
 
+_CALCULUS_DOMAIN_MARKERS = (
+    "mat139",
+    "mat137",
+    "calculus",
+    "series",
+    "darboux",
+    "ftc",
+    "improper",
+    "taylor",
+    "limits",
+    "continuity",
+    "derivatives",
+    "mvt",
+)
+
+
+def _is_calculus_context(user_prompt: str) -> bool:
+    data = _parse_json_dict_safe(user_prompt)
+    if data is None:
+        return True
+    domain = str(data.get("domain") or "").strip().lower()
+    if not domain:
+        return True
+    if any(marker in domain for marker in _CALCULUS_DOMAIN_MARKERS):
+        return True
+    problem_text = str(data.get("problem") or data.get("latex_statement") or "")
+    return "\\sum" in problem_text or "\\int" in problem_text
+
+
 def _extract_non_series_context(user_prompt: str) -> dict | None:
     data = _parse_json_dict_safe(user_prompt)
     if data is None:
@@ -282,6 +340,12 @@ def _extract_non_series_context(user_prompt: str) -> dict | None:
     if "\\sum" in problem_text:
         return None
     return data
+
+
+def _extract_non_calculus_context(user_prompt: str) -> dict | None:
+    if _is_calculus_context(user_prompt):
+        return None
+    return _extract_non_series_context(user_prompt)
 
 
 def _mock_str_list(value: object) -> list[str]:
@@ -297,14 +361,58 @@ def _infer_mock_domain_and_skill(statement: str, domain_hint: str) -> tuple[str,
     low = f"{domain_hint} {statement}".lower()
     if domain_hint.strip():
         domain = domain_hint.strip()
+    elif any(
+        k in low
+        for k in (
+            "darboux",
+            "riemann",
+            "upper sum",
+            "lower sum",
+            "partition",
+            "ftc",
+            "fundamental theorem",
+            "improper",
+            "taylor",
+            "lagrange",
+            "\\int",
+            "积分",
+            "分划",
+            "余项",
+        )
+    ):
+        domain = "MAT139H5 · Integral Calculus"
+    elif any(k in low for k in ("\\sum", "infinite series", "p-series", "级数")):
+        domain = "MAT139H5 · Infinite Series"
     elif any(k in low for k in ("subspace", "linear", "matrix", "vector", "eigen", "kernel", "线性", "子空间")):
         domain = "Linear Algebra"
     elif any(k in low for k in ("even", "odd", "prime", "divid", "integer", "mod", "偶数", "奇数", "素数", "整除")):
         domain = "Number Theory"
+    elif any(
+        k in low
+        for k in (
+            "epsilon",
+            "delta",
+            "continuous",
+            "continuity",
+            "supremum",
+            "rolle",
+            "mvt",
+            "ivt",
+            "evt",
+            "differentiable",
+            "derivative",
+            "uniformly",
+            "lipschitz",
+            "l'hopital",
+            "连续",
+            "上确界",
+            "中值定理",
+            "可微",
+        )
+    ):
+        domain = "MAT137H5 · Differential Calculus"
     elif any(k in low for k in ("induction", "recursive", "fibonacci", "归纳", "递推")):
-        domain = "Discrete Mathematics"
-    elif any(k in low for k in ("epsilon", "delta", "continuous", "supremum", "rolle", "mvt", "连续", "上确界")):
-        domain = "Real Analysis"
+        domain = "MAT137H5 · Logic, Induction & Limits"
     elif any(k in low for k in ("group", "ring", "field", "homomorphism", "bijection", "群", "环", "双射")):
         domain = "Abstract Algebra"
     else:
@@ -526,22 +634,195 @@ def _cloze_matches_expected_concept(student_fill: str, expected_concept: str) ->
     return False
 
 
+def _build_strategy_signal_text(user_prompt: str) -> tuple[str, list[str], str]:
+    """Extract ONLY problem-defining text (ignoring student_draft / master_cot) for draft-immune routing."""
+    data = _parse_json_dict_safe(user_prompt)
+    if data is None:
+        return user_prompt.lower(), [], ""
+    domain = str(data.get("domain") or "").lower()
+    strategies = [s.lower() for s in _mock_str_list(data.get("valid_strategies"))]
+    methods = [m.lower() for m in _mock_str_list(data.get("proof_methods"))]
+    parts = [
+        str(data.get("title") or ""),
+        str(data.get("problem") or data.get("latex_statement") or ""),
+        str(data.get("reference_proof") or ""),
+        str(data.get("patch_family") or ""),
+        str(data.get("goal") or ""),
+        " ".join(_mock_str_list(data.get("assumptions"))),
+        " ".join(strategies),
+        " ".join(methods),
+    ]
+    return "\n".join(parts).lower(), strategies + methods, domain
+
+
 def _detect_mock_strategy(user_prompt: str) -> str:
-    low = user_prompt.lower()
-    if "\\sin(n)" in low or "\\cos^2(n)" in low:
+    low, strat_tags, domain = _build_strategy_signal_text(user_prompt)
+    strat_set = set(strat_tags)
+
+    # 1. MAT139 Darboux & Riemann integrability
+    if (
+        "darboux" in domain
+        or "darboux_integrability" in strat_set
+        or any(
+            k in low
+            for k in (
+                "darboux",
+                "upper sum",
+                "lower sum",
+                "u(f, p)",
+                "l(f, p)",
+                "u(f,p)",
+                "l(f,p)",
+                "riemann integr",
+                "dirichlet",
+                "refinement",
+            )
+        )
+    ):
+        return "darboux_integrability"
+
+    # 2. MAT139 Taylor Remainder & Power Series (check before FTC/Improper so Taylor/Power Series never leak)
+    if (
+        "taylor_remainder" in strat_set
+        or "taylor_error_bound" in strat_set
+        or "power_series_endpoints" in strat_set
+        or any(
+            k in low
+            for k in (
+                "lagrange remainder",
+                "taylor",
+                "radius of convergence",
+                "interval of convergence",
+                "power series",
+            )
+        )
+    ):
+        return "taylor_remainder"
+
+    # 3. MAT139 Improper Integrals (check before FTC because improper proofs mention FTC on [a, t])
+    if (
+        "improper_integral" in strat_set
+        or "improper_limit_def" in strat_set
+        or "improper_dct_lct" in strat_set
+        or ("improper" in domain)
+        or (
+            "improper" in low
+            and "integral_test" not in strat_set
+            and "integral test" not in low
+            and "\\sum" not in low
+        )
+    ):
+        return "improper_integral"
+
+    # 4. MAT139 FTC & Integral Inequalities
+    if (
+        "ftc_antiderivative" in strat_set
+        or "ftc_part1" in strat_set
+        or "ftc_part2" in strat_set
+        or (
+            ("fundamental theorem" in low or "ftc" in domain or "ftc" in low)
+            and "integral_test" not in strat_set
+            and "integral test" not in low
+            and "mvt_for_integrals" not in strat_set
+            and "integral_inequality" not in strat_set
+            and "cauchy-schwarz" not in low
+            and "king's property" not in low
+            and "periodic" not in low
+            and "reduction formula" not in low
+            and "triangle inequality" not in low
+            and "monotonicity" not in low
+        )
+    ):
+        return "ftc_antiderivative"
+
+    if (
+        "integral_inequality" in strat_set
+        or "mvt_for_integrals" in strat_set
+        or "cauchy_schwarz" in strat_set
+        or "symmetry_substitution" in strat_set
+        or "ibp_reduction" in strat_set
+        or ("ftc" in domain or "inequalities" in domain)
+    ):
+        return "integral_inequality"
+
+    # 5. MAT137 Induction & Recursive Sequences (check before generic epsilon-delta)
+    if (
+        "induction_and_sequence" in strat_set
+        or "mct_and_induction" in strat_set
+        or "induction" in strat_set
+        or any(k in low for k in ("mathematical induction", "monotone convergence", "bernoulli", "recursively"))
+    ):
+        return "induction_and_sequence"
+
+    # 6. MAT137 Derivatives, Rolle & MVT (check before IVT-only continuity)
+    if (
+        "mvt_rolle" in strat_set
+        or "ivt_plus_rolle" in strat_set
+        or "mvt_inequality_tool" in strat_set
+        or "diff_implies_cont" in strat_set
+        or "fermat_and_lhopital_guard" in strat_set
+        or "derivatives" in domain
+        or "mvt" in domain
+        or any(k in low for k in ("rolle", "mean value theorem", "fermat", "zero derivative", "l'hopital", "differentiable"))
+    ):
+        return "mvt_rolle"
+
+    # 7. MAT137 Continuity, IVT/EVT, Uniform Continuity & Supremum
+    if (
+        "continuity_ivt_evt" in strat_set
+        or "supremum_card" in strat_set
+        or "ivt" in strat_set
+        or "evt" in strat_set
+        or "continuity" in domain
+        or "supremum" in domain
+        or any(
+            k in low
+            for k in (
+                "uniformly continuous",
+                "uniform continuity",
+                "supremum",
+                "\\sup",
+                "intermediate value",
+                "extreme value",
+                "lipschitz",
+            )
+        )
+    ):
+        return "continuity_ivt_evt"
+
+    # 8. MAT137 Epsilon-Delta / Epsilon-N / Squeeze / Limit DNE
+    if (
+        "epsilon_delta" in strat_set
+        or "squeeze_theorem" in strat_set
+        or "sequential_dne" in strat_set
+        or "limits" in domain
+        or ("\\varepsilon" in low and ("\\delta" in low or "epsilon-n" in low or "squeeze" in low))
+    ):
+        return "epsilon_delta"
+
+    # 9. MAT139 Infinite Series (7 strategies, draft-immune)
+    if "\\sin(n)" in low or "\\cos^2(n)" in low or "dct_bounded_oscillation" in low:
         return "dct_oscillation"
-    if "\\sqrt{n^2 - 1}" in low or ("direct comparison" in low and "diverges" in low and "limit comparison" not in low):
-        return "dct_lower_bound"
-    if "(-1)" in low or "alternating series" in low:
+    if "(-1)" in low or "alternating_series" in strat_set or "alternating series" in low:
         return "ast"
-    if "n!" in low or "ratio test" in low:
-        return "ratio"
-    if "\\ln(n)" in low or "(\\ln n)^2" in low or "integral test" in low:
-        return "integral"
-    if "divergence test" in low or "(1 + \\frac{1}{n})^n" in low:
-        return "divergence"
-    if "root test" in low or "(\\ln n)^n" in low:
+    if "root_test" in strat_set or "root test" in low or "(\\ln n)^n" in low:
         return "root"
+    if "n!" in low or "ratio_test" in strat_set or "ratio test" in low:
+        return "ratio"
+    if "\\ln(n)" in low or "(\\ln n)^2" in low or "integral_test" in strat_set or "integral test" in low:
+        return "integral"
+    if "divergence_test" in strat_set or "divergence test" in low or "(1 + \\frac{1}{n})^n" in low:
+        return "divergence"
+    if (
+        "\\sqrt{n^2 - 1}" in low
+        or "dct_lower_bound" in low
+        or (
+            "direct comparison" in low
+            and "harmonic" in low
+            and "limit comparison" not in low
+        )
+    ):
+        return "dct_lower_bound"
     return "lct"
 
 
@@ -673,9 +954,44 @@ class OfflineMockLLMClient:
                     "integral",
                     "converg",
                     "diverg",
+                    "darboux",
+                    "partition",
+                    "upper sum",
+                    "lower sum",
+                    "ftc",
+                    "fundamental theorem",
+                    "improper",
+                    "taylor",
+                    "remainder",
+                    "lagrange",
+                    "continuity",
+                    "continuous",
+                    "ivt",
+                    "evt",
+                    "uniform",
+                    "lipschitz",
+                    "supremum",
+                    "mvt",
+                    "rolle",
+                    "fermat",
+                    "squeeze",
+                    "induction",
+                    "epsilon",
+                    "delta",
                     "判别法",
                     "极限",
                     "比较",
+                    "分划",
+                    "上下和",
+                    "可积",
+                    "反常积分",
+                    "余项",
+                    "连续",
+                    "一致连续",
+                    "中值定理",
+                    "夹逼",
+                    "上确界",
+                    "归纳",
                 )
             )
             rigorous = has_proof_steps and not is_stuck
@@ -687,12 +1003,13 @@ class OfflineMockLLMClient:
                 "edit_distance_score": 0.2 if rigorous else 0.9,
             }
         if "minimal-edit repair" in sp:
-            if non_series is not None:
-                domain = str(non_series.get("domain") or "General Mathematics")
-                title = str(non_series.get("title") or domain)
-                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["direct proof"]
-                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提与定义作用域"]
-                ref_proof = str(non_series.get("reference_proof") or "Verified formal proof.").strip()
+            non_calc = _extract_non_calculus_context(user_prompt)
+            if non_calc is not None:
+                domain = str(non_calc.get("domain") or "General Mathematics")
+                title = str(non_calc.get("title") or domain)
+                strategies = _mock_str_list(non_calc.get("valid_strategies")) or ["direct proof"]
+                checks = _mock_str_list(non_calc.get("mandatory_checks")) or ["显式核验题设前提与定义作用域"]
+                ref_proof = str(non_calc.get("reference_proof") or "Verified formal proof.").strip()
                 check_line = "；".join(checks[:2])
                 return {
                     "repaired_cot": (
@@ -704,6 +1021,51 @@ class OfflineMockLLMClient:
                 }
             strat = _detect_mock_strategy(user_prompt)
             repairs = {
+                "darboux_integrability": (
+                    "Step 1 (保留原直觉): 你已抓住了构造分划 $P$ 并比较上和 $U(f, P)$ 与下和 $L(f, P)$ 的核心方向。\n"
+                    "Step 2 (最小改动): 先确认 $f$ 在闭区间 $[a, b]$ 上有界，再按 Darboux 准则对任意 $\\varepsilon > 0$ 构造显式分划 $P$ 使 $U(f, P) - L(f, P) < \\varepsilon$（或用分划加细/稠密性严格算出上下确界）。\n"
+                    "Step 3: 由此严格推出 $f$ 的可积性（或不可积性）及积分值。"
+                ),
+                "ftc_antiderivative": (
+                    "Step 1 (保留原直觉): 你识别出这是微积分基本定理 (FTC I / II) 的典型应用场景。\n"
+                    "Step 2 (最小改动): 先显式验证被积函数在目标闭区间上连续（若有奇点或绝对值须分段拆分），使用 FTC I + 链式法则时不要遗漏外层导数因子。\n"
+                    "Step 3: 写出完整严谨的导数或分段定积分推导并收束到结论。"
+                ),
+                "integral_inequality": (
+                    "Step 1 (保留原直觉): 你注意到了利用被积函数大小关系、对称性或分部积分来建立积分不等式/恒等式。\n"
+                    "Step 2 (最小改动): 补齐关键前提与桥梁：检查积分区间方向 $a < b$、被积函数连续性/非负性，以及辅助构造（如 EVT+IVT 推积分中值定理、判别式推 Cauchy-Schwarz 或换元 $u=a+b-x$）。\n"
+                    "Step 3: 逐步完成不等式或递推关系的严谨证明。"
+                ),
+                "improper_integral": (
+                    "Step 1 (保留原直觉): 你判断出了该反常积分的敛散趋势或奇点位置。\n"
+                    "Step 2 (最小改动): 严格按极限定义改写为 $\\lim_{t\\to\\infty}$ 或单侧极限 $\\lim_{t\\to c^{\\pm}}$；遇内部奇点必须拆为两段各自独立检验，遇比较判别须先验证连续非负并单独隔离端点奇点。\n"
+                    "Step 3: 计算极限或对接已知 $p$-积分标尺（无穷远 $p>1$、零点旁 $p<1$）得出严谨结论。"
+                ),
+                "taylor_remainder": (
+                    "Step 1 (保留原直觉): 你抓住了用 Taylor 展开或幂级数比值/根值法估算误差或半径的方向。\n"
+                    "Step 2 (最小改动): 写明 Lagrange 余项 $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ 中未知点 $c$ 所在区间并给出 $|f^{(n+1)}(c)|$ 的一致上界；若为幂级数收敛域，必须将左右两个端点分别代入原级数单独检验。\n"
+                    "Step 3: 完整给出误差界证明或包含准确开闭端点的收敛区间。"
+                ),
+                "epsilon_delta": (
+                    "Step 1 (保留原直觉): 你在草稿中已找到 $|f(x)-L|$ 与 $|x-a|$ 之间的缩放联系。\n"
+                    "Step 2 (最小改动): 严格遵守量词顺序：先写“任取 $\\varepsilon > 0$”，再给出仅依赖 $\\varepsilon$（绝不依赖 $x$）的 $\\delta = \\min\\{1, \\dots\\}$ 或夹逼双边不等式（注意 $x \\neq a$ 与符号绝对值）。\n"
+                    "Step 3: 从 $0 < |x - a| < \\delta$ 正向推导出 $|f(x) - L| < \\varepsilon$（或由夹逼/两列反例证毕）。"
+                ),
+                "continuity_ivt_evt": (
+                    "Step 1 (保留原直觉): 你识别出本题核心在于连续性、IVT/EVT、一致连续或上确界刻画。\n"
+                    "Step 2 (最小改动): 显式验证闭区间连续前提与端点边界情形；证明一致连续时 $\\delta$ 不可依赖 $x, y$（反证则给出显式 $\\varepsilon_0$ 与序列对）；证明 $\\sup$ 须同时完成“上界 + $\\varepsilon$-最小上界”两步。\n"
+                    "Step 3: 逐条补齐逻辑衔接并完成严谨证明。"
+                ),
+                "mvt_rolle": (
+                    "Step 1 (保留原直觉): 你联想到用导数与 Rolle / MVT 建立根的唯一性或函数不等式。\n"
+                    "Step 2 (最小改动): 明确验证“闭区间连续、开区间可微”前提；唯一实根须拆成 IVT（存在）+ Rolle 反证（唯一）；MVT 不等式须单独交代退化情形 $x = y$；零导数定理须确认区间连通性。\n"
+                    "Step 3: 补齐全部情形与前提后得出完整结论。"
+                ),
+                "induction_and_sequence": (
+                    "Step 1 (保留原直觉): 你识别出本题需要数学归纳法或单调有界定理 (MCT)。\n"
+                    "Step 2 (最小改动): 核验准确的起始基例 $n_0$，在归纳步固定任意 $k \\ge n_0$ 显式使用归纳假设与正性/下界条件；递推数列必须先证单调有界由 MCT 确保极限存在，再两边取极限并排除不合区间的根。\n"
+                    "Step 3: 形成无循环论证的完整证明。"
+                ),
                 "dct_oscillation": (
                     "Step 1 (保留原直觉): 你注意到了分母类似 $p$-级数。\n"
                     "Step 2 (最小改动): 分子含震荡项（如 $\\sin n$ 或 $\\cos^2 n$），极限不存在不能用 LCT；改用直接比较判别法 (DCT)，先写非负性与上界不等式 $0 < a_n \\le c/n^p$。\n"
@@ -743,9 +1105,11 @@ class OfflineMockLLMClient:
                     "Step 3: 计算极限 $\\lim a_n / b_n$ 为有限正数，由已知 $p$-级数敛散性得出结论。"
                 ),
             }
+            payload = _parse_json_dict_safe(user_prompt) or {}
+            ref_proof = str(payload.get("reference_proof") or "Verified formal proof.").strip()
             return {
                 "repaired_cot": repairs[strat],
-                "formal_proof": "Verified formal proof.",
+                "formal_proof": ref_proof or "Verified formal proof.",
             }
         if "augment" in sp:
             return {
@@ -753,14 +1117,15 @@ class OfflineMockLLMClient:
                 "aligned_correct_cot": "保留起手直觉，补齐判别法硬前提后严谨证毕。",
             }
         if "thinking diff" in sp:
-            if non_series is not None:
-                domain = str(non_series.get("domain") or "General Mathematics")
-                title = str(non_series.get("title") or domain)
-                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["direct_proof"]
-                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提"]
-                misconceptions = _mock_str_list(non_series.get("common_misconceptions"))
-                skill = str(non_series.get("skill_category") or "general_proof_strategy").strip()
-                patch_family = str(non_series.get("patch_family") or skill).strip()
+            non_calc = _extract_non_calculus_context(user_prompt)
+            if non_calc is not None:
+                domain = str(non_calc.get("domain") or "General Mathematics")
+                title = str(non_calc.get("title") or domain)
+                strategies = _mock_str_list(non_calc.get("valid_strategies")) or ["direct_proof"]
+                checks = _mock_str_list(non_calc.get("mandatory_checks")) or ["显式核验题设前提"]
+                misconceptions = _mock_str_list(non_calc.get("common_misconceptions"))
+                skill = str(non_calc.get("skill_category") or "general_proof_strategy").strip()
+                patch_family = str(non_calc.get("patch_family") or skill).strip()
                 patch_slug = re.sub(r"[^a-zA-Z0-9_]+", "_", patch_family.lower()).strip("_") or "general_proof"
                 avoid = misconceptions[0] if misconceptions else "跳过定义展开或遗漏关键前提核验"
                 do_instead = f"沿用「{strategies[0]}」并先核验：{'；'.join(checks[:2])}"
@@ -802,6 +1167,105 @@ class OfflineMockLLMClient:
                 }
             strat = _detect_mock_strategy(user_prompt)
             templates = {
+                "darboux_integrability": {
+                    "patch_id": "patch_darboux_criterion",
+                    "trigger_when": "按 Darboux 定义证明函数可积性、不可积性或上/下和不等式时",
+                    "avoid_habit": "直接跳用 FTC 或只用等距黎曼和极限代替任意分划的上/下和差",
+                    "do_instead": "先确认 $f$ 在 $[a, b]$ 上有界，再构造显式分划 $P$ 使 $U(f, P) - L(f, P) < \\varepsilon$（或对任意分划算出上下确界）",
+                    "student_seg": "跳过有界性与分划 $P$ 构造，直接凭直观面积或 FTC 下结论",
+                    "master_seg": "按 Darboux $\\varepsilon$-准则显式给出分划 $P$ 并证明 $U(f, P) - L(f, P) < \\varepsilon$",
+                    "rationale": "Darboux 可积性的证明必须落到显式分划的上/下和估计，绝不能循环引用 FTC",
+                    "cloze": "用 Darboux 准则证明有界函数 $f$ 在 $[a, b]$ 上可积时，对任意 $\\varepsilon > 0$ 需要构造分划 $P$ 满足什么不等式？",
+                    "concept": "Darboux 准则：存在分划 P 使得 U(f, P) - L(f, P) < epsilon",
+                },
+                "ftc_antiderivative": {
+                    "patch_id": "patch_ftc_hypotheses",
+                    "trigger_when": "使用微积分基本定理 FTC Part 1（变限积分求导）或 FTC Part 2（牛顿-莱布尼茨）时",
+                    "avoid_habit": "不检查被积函数在区间上是否连续，或在变限积分求导时漏乘链式法则因子",
+                    "do_instead": "先显式验证被积函数连续性（遇无穷间断点或绝对值先分段拆分），变限积分求导时严格套用 FTC I + 链式法则",
+                    "student_seg": "跳过连续性检查或遗漏上下限求导的链式法则因子",
+                    "master_seg": "先验明被积函数连续性，再套用 FTC I + 链式法则（或分段应用 FTC II）",
+                    "rationale": "连续性是 FTC I/II 的硬前提，漏乘链式法则因子是变限积分求导最高频失误",
+                    "cloze": "在套用 FTC Part 1 或 Part 2 之前，必须先核验被积函数的哪条核心前提？",
+                    "concept": "被积函数在闭区间上连续 (FTC) 且变限求导乘链式法则因子",
+                },
+                "integral_inequality": {
+                    "patch_id": "patch_integral_inequality_bridge",
+                    "trigger_when": "证明积分中值定理、积分单调估计、对称换元或 Cauchy-Schwarz / 分部递推时",
+                    "avoid_habit": "忽略区间方向 $a < b$、非负性前提或直接把 $|\\int f|$ 放缩过程跳步",
+                    "do_instead": "显式验证连续性/非负性与 $a < b$，利用 EVT+IVT、$-|f| \\le f \\le |f|$ 或二次判别式建立桥梁",
+                    "student_seg": "直接写不等式结论而未核验非负性或中间构造",
+                    "master_seg": "补齐区间方向与连续/非负前提，并写出清晰的辅助构造（如 EVT+IVT 或二次非负多项式）",
+                    "rationale": "积分不等式证明的严谨性取决于前提符号与中间桥梁是否完整",
+                    "cloze": "证明积分不等式或积分中值定理时，通常依赖哪些核心前提与定理桥梁？",
+                    "concept": "连续性、非负性、积分单调性及 EVT/IVT（或判别式）",
+                },
+                "improper_integral": {
+                    "patch_id": "patch_improper_limit_and_split",
+                    "trigger_when": "判断 Type I（无穷限）或 Type II（无界奇点）反常积分敛散性时",
+                    "avoid_habit": "直接把 $\\infty$ 代入原函数、用对称抵消（柯西主值）代替双侧独立极限，或忽略 $0$ 处奇点直接比较",
+                    "do_instead": "先改写为显式极限 $\\lim_{t\\to\\infty}$ 或 $\\lim_{t\\to c^{\\pm}}$；内部奇点须拆两段各自独立收敛；比较判别先验连续非负并拆开 $[0,1]$ 与 $[1,\\infty)$",
+                    "student_seg": "漏写极限符号或对内部奇点直接套 FTC / 对称抵消",
+                    "master_seg": "在奇点处拆分为两段独立单侧极限，或验证连续非负后与已知 $p$-积分比较",
+                    "rationale": "反常积分收敛要求每一段奇点极限都各自有限存在，绝不能混同柯西主值",
+                    "cloze": "遇到含内部奇点的反常积分时，为什么不能直接套 FTC 或对称抵消，应该怎么做？",
+                    "concept": "在奇点处拆分为两段独立反常积分，用单侧极限分别检验收敛性",
+                },
+                "taylor_remainder": {
+                    "patch_id": "patch_taylor_lagrange_and_endpoints",
+                    "trigger_when": "用 Taylor Lagrange 余项证明误差界，或求幂级数收敛区间时",
+                    "avoid_habit": "把 Lagrange 余项里的未知点 $c$ 误当成固定端点 $a$，或求出幂级数半径 $R$ 后漏检两个端点",
+                    "do_instead": "明确指出 $c$ 介于 $a$ 与 $x$ 之间并在整段区间上界定 $|f^{(n+1)}(c)| \\le M$；幂级数则将 $x = a \\pm R$ 分别代入原级数用常规判别法逐一检验",
+                    "student_seg": "漏写 $c$ 的范围或省略幂级数端点检验",
+                    "master_seg": "界定区间上 $|f^{(n+1)}(c)|$ 的一致上界（或分别代入两端点独立判定敛散）",
+                    "rationale": "Lagrange 余项中的 $c$ 位置未知，且比值法在幂级数两端点给出 $L = 1$ 必然失效",
+                    "cloze": "用 Taylor Lagrange 余项估计误差时，如何处理未知点 $c$？（或求幂级数收敛区间时半径之后还必须做什么？）",
+                    "concept": "对 c 所在区间求 |f^{(n+1)}(c)| 的一致上界；幂级数须逐一检验两个端点",
+                },
+                "epsilon_delta": {
+                    "patch_id": "patch_epsilon_delta_quantifier",
+                    "trigger_when": "按 $\\varepsilon$-$\\delta$ / $\\varepsilon$-$N$ 定义证明极限或用夹逼定理处理震荡乘积时",
+                    "avoid_habit": "把倒推草稿当正式证明、让 $\\delta$ 依赖未知变量 $x$，或对无极限震荡因子非法拆乘积",
+                    "do_instead": "严格按“任取 $\\varepsilon > 0$ $\\to$ 构造仅含 $\\varepsilon$ 的 $\\delta = \\min\\{1, \\dots\\}$ $\\to$ 正向推导”书写（震荡乘积改用夹逼定理并注意 $|x|$）",
+                    "student_seg": "让 $\\delta$ 依赖 $x$ 或直接倒推书写",
+                    "master_seg": "先用 $|x-a|<1$ 把多余因子换成常数 $M$，取 $\\delta = \\min\\{1, \\varepsilon/M\\}$ 正向推导",
+                    "rationale": "量词顺序要求 $\\delta$ 在 $x$ 之前确定，只能依赖 $\\varepsilon$ 而不能含 $x$",
+                    "cloze": "在非线性 $\\varepsilon$-$\\delta$ 证明中，为什么不能取 $\\delta = \\varepsilon/|x+3|$，应该用什么技巧？",
+                    "concept": "delta 不能依赖 x，应先用 |x-a|<1 控界再取 delta = min{1, epsilon/M}",
+                },
+                "continuity_ivt_evt": {
+                    "patch_id": "patch_continuity_ivt_evt_sup",
+                    "trigger_when": "运用 IVT/EVT、证明一致连续（或不一致连续）或上确界 $\\varepsilon$-刻画时",
+                    "avoid_habit": "漏验闭区间连续前提、在一致连续里让 $\\delta$ 依赖 $x$，或把 $\\sup A$ 误当成属于 $A$ 的最大元",
+                    "do_instead": "明确写清闭区间连续与边界等号情形；一致连续取全局 $\\delta(\\varepsilon)$（反证构造序列对）；上确界走“上界 + $\\varepsilon$-最小上界”两步",
+                    "student_seg": "跳过闭区间连续核验或误假设上确界属于集合",
+                    "master_seg": "补齐闭区间连续与边界情形，并用全局 $\\delta(\\varepsilon)$ 或 $\\varepsilon$-刻画严格推导",
+                    "rationale": "IVT/EVT 强依赖闭区间连续，一致连续与上确界强依赖准确量词",
+                    "cloze": "应用 IVT/EVT、一致连续或上确界刻画时，最关键不可省略的前提或步骤是什么？",
+                    "concept": "闭区间连续、全局 delta(epsilon) 不依赖 x、以及上确界的上界+最小上界两步",
+                },
+                "mvt_rolle": {
+                    "patch_id": "patch_mvt_rolle_hypotheses",
+                    "trigger_when": "用 Rolle/MVT 证明唯一实根、全局不等式或零导数常数恒等式时",
+                    "avoid_habit": "证唯一根只用 $f'>0$ 忘了 IVT 证存在、MVT 漏处理 $x=y$，或跨不连通定义域套用零导数定理",
+                    "do_instead": "先验闭区间连续、开区间可微；唯一根严格拆成 IVT（存在）+ Rolle 反证（唯一）；单独交代 $x=y$ 与连通区间分支",
+                    "student_seg": "漏写闭连续开可微前提或遗漏存在性/退化情形",
+                    "master_seg": "补齐闭连续开可微，明确拆分 IVT 存在性与 Rolle 唯一性（或分连通区间应用零导数定理）",
+                    "rationale": "Rolle/MVT 与零导数定理都严格依赖区间连通性及端点秩序",
+                    "cloze": "用 IVT + Rolle 证明方程有且仅有一个实根时，哪两步缺一不可？",
+                    "concept": "IVT 证明至少存在一个根 + Rolle 反证证明至多一个根（并验闭连续开可微）",
+                },
+                "induction_and_sequence": {
+                    "patch_id": "patch_induction_mct_order",
+                    "trigger_when": "用数学归纳法证明 $n \\ge n_0$ 命题或用单调有界定理 (MCT) 求递推数列极限时",
+                    "avoid_habit": "起错基例 $n_0$、把归纳假设写成“对所有 $k$ 成立”，或在证明极限存在前就先解 $L = f(L)$",
+                    "do_instead": "精准验证 $n = n_0$ 基例并固定任意 $k \\ge n_0$ 完成归纳步；递推数列必须先证有界+单调，由 MCT 断言极限存在后再求解并舍根",
+                    "student_seg": "未先证单调有界就假设极限存在（或基例起错）",
+                    "master_seg": "先验基例 $n_0$ 与归纳步（或先证有界单调由 MCT 得极限存在），再完成收尾",
+                    "rationale": "循环假设极限存在或跳漏基例起点都会导致整段证明失效",
+                    "cloze": "求递推数列极限时，为什么必须先用单调有界定理 (MCT) 再对递推式两边取极限？",
+                    "concept": "必须先证单调有界由 MCT 保证极限存在，才能避免循环论证并求解 L",
+                },
                 "dct_oscillation": {
                     "patch_id": "patch_dct_oscillation",
                     "trigger_when": "分子出现 $\\sin n$ 或 $\\cos^2 n$ 等有界震荡项时",

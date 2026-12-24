@@ -503,7 +503,8 @@ def build_byo_intake_prompt(
     }
     schema_template = {
         "title": "简短标题",
-        "domain": domain_hint.strip() or "所属数学分支（如 Linear Algebra / Number Theory / Real Analysis）",
+        "domain": domain_hint.strip()
+        or "所属数学分支（如 MAT139 Integral Calculus / MAT137 Differential Calculus / Linear Algebra / Number Theory）",
         "answer_type": "proof",
         "assumptions": ["已知条件 1（含平衡 $...$）"],
         "goal": "待证结论（含平衡 $...$）",

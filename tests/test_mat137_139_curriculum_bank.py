@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from mat139_tutor.app import create_app
-from mat139_tutor.llm_client import OfflineMockLLMClient
+from mat139_tutor.llm_client import OfflineMockLLMClient, _detect_mock_strategy, parse_json_payload
 from mat139_tutor.schemas import META_SKILL_CATEGORIES, UnitPackMeta
 from mat139_tutor.unit_registry import UnitRegistry
 
@@ -175,4 +175,114 @@ def test_mat137_all_three_units_integrity_and_global_order(tmp_path: Path):
         all_curated_problems.extend(reg.list_problems(uid))
     assert len(all_curated_problems) == 96
     assert len({p.problem_id for p in all_curated_problems}) == 96
+
+
+def test_parse_json_payload_latex_precision_and_english_newlines():
+    # 1. Extended LaTeX control-prefix commands must be preserved verbatim (not turned into \b/\f/\n/\r/\t)
+    latex_cases = [
+        (r'{"s": "\bigl(x\bigr)"}', r"\bigl(x\bigr)"),
+        (r'{"s": "\boldsymbol{v}"}', r"\boldsymbol{v}"),
+        (r'{"s": "x \ne 0"}', r"x \ne 0"),
+        (r'{"s": "x \notin A"}', r"x \notin A"),
+        (r'{"s": "\nexists x"}', r"\nexists x"),
+        (r'{"s": "\textstyle \sum_{n=1}^{\infty}"}', r"\textstyle \sum_{n=1}^{\infty}"),
+        (r'{"s": "\lim_{n \to \infty} a_n"}', r"\lim_{n \to \infty} a_n"),
+        (r'{"s": "\tan(x) + \frac{1}{n}"}', r"\tan(x) + \frac{1}{n}"),
+        (r'{"s": "\bf{x} + \rm{d}x"}', r"\bf{x} + \rm{d}x"),
+        (r'{"s": "\nu_k \to 0"}', r"\nu_k \to 0"),
+        (r'{"s": "\nleq \ngeq \nmid"}', r"\nleq \ngeq \nmid"),
+        (r'{"s": "\not\in \rVert \rbrace"}', r"\not\in \rVert \rbrace"),
+    ]
+    for raw, expected in latex_cases:
+        parsed = parse_json_payload(raw)
+        assert parsed["s"] == expected, f"Failed on {raw!r}: got {parsed['s']!r}"
+
+    # 2. Genuine JSON escapes (\n, \t) before English prose must NOT be mangled into literal backslashes
+    prose_cases = [
+        (r'{"s": "Step 1.\nStep 2."}', "Step 1.\nStep 2."),
+        (r'{"s": "Note\ni.e. x > 0"}', "Note\ni.e. x > 0"),
+        (r'{"s": "Look at\tan example"}', "Look at\tan example"),
+        (r'{"s": "Done.\nTo finish, apply MVT."}', "Done.\nTo finish, apply MVT."),
+        (r'{"s": "Line 1\nnext line"}', "Line 1\nnext line"),
+    ]
+    for raw, expected in prose_cases:
+        parsed = parse_json_payload(raw)
+        assert parsed["s"] == expected, f"Mangled prose escape on {raw!r}: got {parsed['s']!r}"
+
+
+def test_draft_immune_routing_and_calculus_mock_engine_across_all_7_units(tmp_path: Path):
+    app = create_app(data_dir=tmp_path / "data", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+    sid = "stu_route_check"
+    poisoned_draft = "I tried direct comparison and Darboux sums and alternating series first, then got stuck."
+
+    expected_cases = [
+        ("dar_core_01", "darboux_integrability", "patch_darboux"),
+        ("ftc_core_01", "ftc_antiderivative", "patch_ftc"),
+        ("ftc_core_04", "integral_inequality", "patch_integral_ineq"),
+        ("imp_core_01", "improper_integral", "patch_improper"),
+        ("imp_core_05", "taylor_remainder", "patch_taylor"),
+        ("ser_core_05", "ratio", "patch_ratio"),
+        ("ser_core_12", "root", "patch_root"),
+        ("lim_core_01", "epsilon_delta", "patch_epsilon_delta"),
+        ("lim_core_06", "induction_and_sequence", "patch_induction"),
+        ("con_core_02", "continuity_ivt_evt", "patch_continuity"),
+        ("der_core_02", "mvt_rolle", "patch_mvt_rolle"),
+    ]
+
+    reg = UnitRegistry(tmp_path / "data")
+    for pid, expected_strat, expected_patch_prefix in expected_cases:
+        problem = reg.get_problem(pid)
+        assert problem is not None
+        payload = json.dumps(
+            {
+                "domain": problem.domain,
+                "title": problem.title,
+                "problem": problem.latex_statement,
+                "valid_strategies": problem.valid_strategies,
+                "proof_methods": problem.proof_methods,
+                "patch_family": problem.patch_family,
+                "reference_proof": problem.reference_proof,
+                "student_draft": poisoned_draft,
+            },
+            ensure_ascii=False,
+        )
+        assert _detect_mock_strategy(payload) == expected_strat, (
+            f"Strategy mismatch for {pid}: got {_detect_mock_strategy(payload)!r}"
+        )
+
+        # Submit poisoned draft and verify dry-run-generate produces matching patch_id without hijacking
+        r_trace = client.post(
+            f"/api/students/{sid}/traces",
+            json={"trace_id": f"tr_{pid}", "problem_id": pid, "draft_text": poisoned_draft, "events": []},
+        )
+        assert r_trace.status_code == 200
+
+    r_dry = client.post(f"/api/students/{sid}/dry-run-generate?max_problems=12")
+    assert r_dry.status_code == 200
+    r_audit = client.get(f"/api/students/{sid}/audit")
+    assert r_audit.status_code == 200
+    items_by_pid = {row["item"]["problem_id"]: row["item"] for row in r_audit.json()}
+    for pid, _, expected_patch_prefix in expected_cases:
+        assert pid in items_by_pid
+        patch_id = items_by_pid[pid]["if_then_patch"]["patch_id"]
+        assert patch_id.startswith(expected_patch_prefix), (
+            f"{pid}: expected patch_id starting with {expected_patch_prefix!r}, got {patch_id!r}"
+        )
+
+
+def test_similar_problem_generation_for_mat139_integral_problems(tmp_path: Path):
+    app = create_app(data_dir=tmp_path / "data", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+
+    for pid in ("dar_core_02", "ftc_core_01"):
+        res = client.post(f"/api/problems/{pid}/similar", json={"student_id": "stu_sim"})
+        assert res.status_code == 200, res.text
+        data = res.json()
+        core = data["core"]
+        assert "MAT139" in core["domain"]
+        assert len(core["mandatory_checks"]) >= 2
+        _assert_balanced_latex(core["latex_statement"], f"similar.{pid}.stmt")
+        _assert_balanced_latex(core["reference_proof"], f"similar.{pid}.proof")
+
 
