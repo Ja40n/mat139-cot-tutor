@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_ftc_and_inequalities",
+  "title": "MAT139 · 微积分基本定理与积分不等式起跑线",
+  "subtitle": "5 分钟掌握 FTC I/II 的硬前提、积分中值定理以及积分界估计与恒等式证明的核心工具",
+  "definitions": [
+    {
+      "id": "ftc_part1",
+      "title": "1. 微积分基本定理第一部分（FTC Part 1）",
+      "intuition": "把面积看成关于右端点 $x$ 的累积函数 $F(x) = \\int_a^x f(t)\\,dt$，只要高度函数 $f$ 连续，面积的瞬时增长率就恰好等于右端点的高度 $f(x)$。",
+      "formal_latex": "若 $f$ 在 $[a, b]$ 上连续，令 $F(x) = \\int_a^x f(t)\\,dt$，则 $F$ 在 $[a, b]$ 上连续、在 $(a, b)$ 上可微，且对所有 $x \\in (a, b)$ 有 $F'(x) = f(x)$。",
+      "example_latex": "若 $H(x) = \\int_0^{x^2} \\cos(t^3)\\,dt$，记 $F(u) = \\int_0^u \\cos(t^3)\\,dt$，则由 FTC I 与链式法则得 $H'(x) = F'(x^2) \\cdot 2x = 2x\\cos(x^6)$。",
+      "common_trap": "遇到上限是 $g(x)$ 时忘记乘链式法则因子 $g'(x)$，或上下限都含 $x$ 时不拆分区间直接套公式。"
+    },
+    {
+      "id": "ftc_part2",
+      "title": "2. 微积分基本定理第二部分（FTC Part 2）",
+      "intuition": "只要被积函数在整个闭区间上都乖乖连续且有原函数 $F$，定积分就能直接用两端点原函数之差 $F(b) - F(a)$ 算出。",
+      "formal_latex": "若 $f$ 在 $[a, b]$ 上连续（或可积）且存在 $F$ 在 $[a, b]$ 上连续、在 $(a, b)$ 上可微满足 $F'(x) = f(x)$，则 $\\int_a^b f(x)\\,dx = F(b) - F(a)$。",
+      "example_latex": "对 $\\int_{-1}^1 |x|\\,dx$，应拆成 $\\int_{-1}^0 (-x)\\,dx + \\int_0^1 x\\,dx = 1$；绝不能对 $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$ 盲目套用 $[-\\frac{1}{x}]_{-1}^1 = -2$！",
+      "common_trap": "无视区间内部无穷间断点（如 $x=0$ 处 $\\frac{1}{x^2}$ 无界）直接代原函数上下限，算出负数面积的荒谬伪证。"
+    },
+    {
+      "id": "mvt_for_integrals",
+      "title": "3. 积分中值定理（MVT for Integrals）",
+      "intuition": "连续曲线下方的面积，一定等于某个“平均高度” $f(c)$ 乘以区间宽度 $b - a$。",
+      "formal_latex": "若 $f$ 在闭区间 $[a, b]$（$a < b$）上连续，则存在 $c \\in [a, b]$ 使得 $\\int_a^b f(x)\\,dx = f(c)(b - a)$。",
+      "example_latex": "证明思路：先用 EVT 取最小/最大值 $m \\le f(x) \\le M$，积分得 $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$，再用 IVT 找到 $c$。",
+      "common_trap": "证明时漏掉引用 EVT（确认 $m, M$ 在闭区间内被取到）或漏掉引用 IVT（由连续性取到中间值）。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "integral_monotonicity_triangle",
+      "title": "标尺 A：积分单调性与三角不等式",
+      "formula_latex": "$m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$ 且 $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$",
+      "converges_when": "已知 $a \\le b$ 且 $f, |f|$ 可积，从 $-|f(x)| \\le f(x) \\le |f(x)|$ 两边积分即得三角不等式",
+      "diverges_when": "忘记要求 $a \\le b$（当 $b < a$ 时积分单调性方向会反转！）",
+      "memory_hook": "先定 $a \\le b$ 再保号积分，三角不等式只需把 $-|f| \\le f \\le |f|$ 积一遍。"
+    },
+    {
+      "id": "symmetry_ibp_cauchy",
+      "title": "标尺 B：对称换元与分部/二次型工具",
+      "formula_latex": "$\\int_a^b f(x)\\,dx = \\int_a^b f(a+b-x)\\,dx$；$\\left(\\int_a^b fg\\right)^2 \\le \\left(\\int_a^b f^2\\right)\\left(\\int_a^b g^2\\right)$",
+      "converges_when": "做定积分换元 $u = a + b - x$ 时同时替换上下限与 $du = -dx$；证 Cauchy-Schwarz 构造非负二次型 $p(t) = \\int_a^b (f(x) + t g(x))^2\\,dx \\ge 0$",
+      "diverges_when": "证 Cauchy-Schwarz 时直接除以 $\\int g^2$ 而未单独处理 $\\int g^2 = 0$ 的退化情形",
+      "memory_hook": "对称看 $u = a+b-x$，乘积平方界看非负二次型判别式 $\\Delta \\le 0$。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "ftc1_chain_rule",
+      "name": "FTC Part 1 + 链式法则与区间拆分",
+      "when_to_look_at_it": "对 $\\int_{h(x)}^{g(x)} f(t)\\,dt$ 求导或研究其单调性/极值",
+      "mandatory_hypotheses": ["验证被积函数 $f$ 连续、上下限 $g, h$ 可微；选固定常数 $c$ 拆为 $\\int_c^{g(x)} f - \\int_c^{h(x)} f$"],
+      "conclusion_latex": "$\\frac{d}{dx}\\int_{h(x)}^{g(x)} f(t)\\,dt = f(g(x))g'(x) - f(h(x))h'(x)$。",
+      "watch_out": "不能直接写“求原函数再求导”——许多被积函数（如 $\\sin(t^2)$、$e^{-t^2}$）没有初等原函数！"
+    },
+    {
+      "card_id": "ftc2_piecewise_check",
+      "name": "FTC Part 2 连续性前提核验",
+      "when_to_look_at_it": "区间内存在分母为零、绝对值折点或分段定义",
+      "mandatory_hypotheses": ["检查 $[a, b]$ 上是否连续/有界；有折点或有限跳跃时按折点拆分为多个连续子区间"],
+      "conclusion_latex": "若区间内存在无界奇点，普通定积分与 FTC II 均不适用，须转反常积分。",
+      "watch_out": "不要跳过区间内部检查直接代原函数上下限。"
+    },
+    {
+      "card_id": "integral_mvt_evt_ivt",
+      "name": "积分中值定理（EVT + IVT 组合）",
+      "when_to_look_at_it": "证明存在 $c \\in [a, b]$ 使 $\\int_a^b f(x)g(x)\\,dx = f(c)\\int_a^b g(x)\\,dx$",
+      "mandatory_hypotheses": ["$f$ 在 $[a, b]$ 连续；若带权 $g(x)$，还需 $g(x) \\ge 0$ 且单独处理 $\\int_a^b g = 0$"],
+      "conclusion_latex": "$m \\int_a^b g \\le \\int_a^b fg \\le M \\int_a^b g \\xrightarrow{\\text{IVT}} \\exists c \\in [a, b]$。",
+      "watch_out": "加权版本忘记讨论 $\\int_a^b g = 0$ 就除以它，或者 $g$ 变号导致乘不等式方向乱掉。"
+    },
+    {
+      "card_id": "ibp_and_quadratic_form",
+      "name": "分部积分递推与非负二次型法",
+      "when_to_look_at_it": "证明含参数 $n$ 的积分递推式 $I_n$ 或积分版 Cauchy-Schwarz 不等式",
+      "mandatory_hypotheses": ["分部积分须说明 $u, v$ 连续可微并写清边界项 $[uv]_a^b$；二次型法先讨论 $A = \\int g^2 = 0$ 情形"],
+      "conclusion_latex": "$\\int_a^b u\\,dv = [uv]_a^b - \\int_a^b v\\,du$；$At^2 + 2Bt + C \\ge 0\\; (\\forall t \\in \\mathbb{R},\\; A > 0) \\implies B^2 \\le AC$。",
+      "watch_out": "分部递推要写明合法下标范围（如 $n \\ge 2$）以防指数变负。"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_ftc1_chain",
+      "prompt_latex": "设 $F(x) = \\int_1^{x^3} e^{-t^2}\\,dt$，用 FTC Part 1 求 $F'(x)$ 的正确结果是？",
+      "options": [
+        "$e^{-x^6}$",
+        "$3x^2 e^{-x^6}$",
+        "$3x^2 e^{-x^6} - e^{-1}$"
+      ],
+      "correct_index": 1,
+      "explanation": "下限 $1$ 是常数求导为 $0$，上限 $g(x)=x^3$ 须乘以链式法则因子 $g'(x)=3x^2$，得 $3x^2 e^{-x^6}$。",
+      "blindspot_tag": "forgets_ftc1_chain_rule"
+    },
+    {
+      "question_id": "q_ftc2_singularity",
+      "prompt_latex": "某同学计算 $\\int_{-1}^1 \\frac{1}{x^2}\\,dx = \\left[-\\frac{1}{x}\\right]_{-1}^1 = -1 - 1 = -2$。这步推导错在哪里？",
+      "options": [
+        "原函数求错了，应该是 $+\\frac{1}{x}$",
+        "$\\frac{1}{x^2}$ 在 $x = 0 \\in [-1, 1]$ 处无界不连续，不满足 FTC Part 2 的前提",
+        "上下限代入顺序反了"
+      ],
+      "correct_index": 1,
+      "explanation": "FTC Part 2 要求被积函数在闭区间上连续（且原函数在整个区间可微）；$x=0$ 处存在无穷奇点，该反常积分实际发散至 $+\\infty$。",
+      "blindspot_tag": "ignores_ftc2_discontinuity"
+    },
+    {
+      "question_id": "q_ftc_mvt_weight",
+      "prompt_latex": "证明加权积分中值定理（$\\exists c \\in [a, b]$ 使 $\\int_a^b f(x)g(x)\\,dx = f(c)\\int_a^b g(x)\\,dx$）时，对权函数 $g$ 的关键要求是？",
+      "options": [
+        "$g$ 必须严格递增",
+        "$g$ 连续且在 $[a, b]$ 上不变号（如 $g(x) \\ge 0$），并注意单独处理 $\\int_a^b g = 0$",
+        "只需要 $g$ 连续，允许 $g$ 在区间内正负变号"
+      ],
+      "correct_index": 1,
+      "explanation": "只有 $g(x) \\ge 0$ 才能把 $m \\le f(x) \\le M$ 同乘 $g(x)$ 而不改变不等号方向；若 $g$ 变号，定理反例极易构造。",
+      "blindspot_tag": "forgets_weight_nonnegativity"
+    },
+    {
+      "question_id": "q_ftc_triangle",
+      "prompt_latex": "要严格证明 $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$（$a < b$），最简洁严谨的起手步骤是？",
+      "options": [
+        "对 $-|f(x)| \\le f(x) \\le |f(x)|$ 两边套用积分单调性，再用绝对值等价刻画 $|A| \\le B \\iff -B \\le A \\le B$",
+        "直接用 FTC 算出原函数再加绝对值",
+        "假设 $f(x) \\ge 0$ 再去掉绝对值"
+      ],
+      "correct_index": 0,
+      "explanation": "由 $-|f| \\le f \\le |f|$ 配合 $a < b$ 的积分保号性立即得 $-\\int |f| \\le \\int f \\le \\int |f|$，无需假设 $f$ 恒正也不依赖原函数。",
+      "blindspot_tag": "assumes_f_positive_in_triangle"
+    }
+  ]
+}

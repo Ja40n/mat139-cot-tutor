@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_darboux",
+  "title": "MAT139 · Darboux 上下和与可积性起跑线",
+  "subtitle": "5 分钟掌握闭区间有界函数、分划加细、Darboux 上下和以及 ε-可积准则的核心证明结构",
+  "definitions": [
+    {
+      "id": "partition_and_darboux_sums",
+      "title": "1. 分划与 Darboux 上下和",
+      "intuition": "把闭区间 $[a, b]$ 切成若干小段；在每一小段上取函数值的最小下界和最大上界画矩形，分别得到面积的低估（下和）与高估（上和）。",
+      "formal_latex": "设 $f$ 在 $[a, b]$ 上有界，$P = \\{x_0, x_1, \\dots, x_n\\}$ 满足 $a = x_0 < x_1 < \\dots < x_n = b$。令 $m_i = \\inf_{x \\in [x_{i-1}, x_i]} f(x)$，$M_i = \\sup_{x \\in [x_{i-1}, x_i]} f(x)$，$\\Delta x_i = x_i - x_{i-1}$，定义 $L(f, P) = \\sum_{i=1}^n m_i \\Delta x_i$，$U(f, P) = \\sum_{i=1}^n M_i \\Delta x_i$。",
+      "example_latex": "若 $f(x) = x$ 在 $[0, 1]$ 上取 $n$ 等分划 $P_n$，则 $m_i = \\frac{i-1}{n}$，$M_i = \\frac{i}{n}$，从而 $U(f, P_n) - L(f, P_n) = \\frac{1}{n}$。",
+      "common_trap": "忘记先确认 $f$ 在 $[a, b]$ 上**有界**（无界函数无法定义有限的 $m_i, M_i$，直接不在 Darboux 可积讨论范围内）。"
+    },
+    {
+      "id": "upper_lower_integrals",
+      "title": "2. 上积分、下积分与可积性定义",
+      "intuition": "所有下和往上顶到的天花板叫下积分，所有上和往下压到的地板叫上积分；当且仅当两者严丝合缝重合时，函数才可积。",
+      "formal_latex": "定义下积分 $\\underline{\\int_a^b} f = \\sup_P L(f, P)$，上积分 $\\overline{\\int_a^b} f = \\inf_P U(f, P)$。若 $\\underline{\\int_a^b} f = \\overline{\\int_a^b} f$，则称 $f$ 在 $[a, b]$ 上 Darboux 可积，公共值记作 $\\int_a^b f(x)\\,dx$。",
+      "example_latex": "对 Dirichlet 函数，任一分划都有 $L(f, P) = 0$ 而 $U(f, P) = 1$，故 $\\underline{\\int_0^1} f = 0 \\neq 1 = \\overline{\\int_0^1} f$，不可积。",
+      "common_trap": "只对某一个特定分划序列算出 $L(f, P_n)$ 和 $U(f, P_n)$ 趋于不同值还不足以证不可积（那是上界/下界不够紧），证不可积需对**所有分划 $P$** 控制 $U(f, P) - L(f, P)$。"
+    },
+    {
+      "id": "darboux_epsilon_criterion",
+      "title": "3. Darboux $\\varepsilon$-可积准则",
+      "intuition": "不用真去算上确界和下确界：只要对任意小的正误差 $\\varepsilon$，你都能构造出一个切法 $P$ 把上和与下和的差距压到 $\\varepsilon$ 以内，函数就一定可积。",
+      "formal_latex": "有界函数 $f: [a, b] \\to \\mathbb{R}$ 可积 $\\iff \\forall \\varepsilon > 0,\\; \\exists$ 分划 $P$ 使得 $U(f, P) - L(f, P) < \\varepsilon$。",
+      "example_latex": "证明单调递增函数 $f$ 可积时，取 $n$ 等分划 $P_n$，相邻项裂项相消得 $U(f, P_n) - L(f, P_n) = \\frac{b-a}{n}(f(b) - f(a))$，再选 $n$ 使其 $< \\varepsilon$。",
+      "common_trap": "构造分划时忘了处理退化情况（例如 $f(b) = f(a)$ 时直接除以 $f(b) - f(a)$ 会除零！）。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "refinement_sandwich",
+      "title": "标尺 A：加细夹逼链（任意两分划比较）",
+      "formula_latex": "$L(f, P_1) \\le L(f, P_1 \\cup P_2) \\le U(f, P_1 \\cup P_2) \\le U(f, P_2)$",
+      "converges_when": "加细（$P \\subseteq Q$）永远让下和变大（不减）、上和变小（不增）",
+      "diverges_when": "未先通过共同加细 $Q = P_1 \\cup P_2$ 搭桥就直接比较无关分划 $P_1, P_2$",
+      "memory_hook": "不同分划比大小，先取并集 $P_1 \\cup P_2$ 当桥梁。"
+    },
+    {
+      "id": "value_sandwich",
+      "title": "标尺 B：利用上下和同时定可积性与积分值",
+      "formula_latex": "$\\forall P,\\; L(f, P) \\le \\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f \\le U(f, P)$",
+      "converges_when": "若能对一列分划 $P_n$ 证明 $\\lim L(f, P_n) = I = \\lim U(f, P_n)$，则同时证出可积且 $\\int_a^b f = I$",
+      "diverges_when": "只算了 $U(f, P_n) \\to I$ 却没证下和也趋于 $I$（或者没先证可积）",
+      "memory_hook": "上下和夹向同一个数 $I$，一箭双雕证可积又得值。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "partition_refinement",
+      "name": "分划加细引理 (Refinement Lemma)",
+      "when_to_look_at_it": "比较两个不同分划的上下和，或将单点插入分划分析局部变化",
+      "mandatory_hypotheses": ["$f$ 在 $[a, b]$ 上有界，$P \\subseteq Q$ 为 $[a, b]$ 的分划"],
+      "conclusion_latex": "$L(f, P) \\le L(f, Q) \\le U(f, Q) \\le U(f, P)$。",
+      "watch_out": "证明一般加细 $P \\subseteq Q$ 时，先证加 1 个点，再对新增点数做数学归纳法。"
+    },
+    {
+      "card_id": "epsilon_integrability",
+      "name": "Darboux $\\varepsilon$-准则 ($\\varepsilon$-Criterion)",
+      "when_to_look_at_it": "正面证明具体函数、单调函数、Lipschitz 函数或有限点修改后的函数可积",
+      "mandatory_hypotheses": ["先确认 $f$ 有界；严格按量词顺序：任取 $\\varepsilon > 0$，构造仅依赖 $\\varepsilon$ 的分划 $P$"],
+      "conclusion_latex": "$U(f, P) - L(f, P) = \\sum_{i=1}^n (M_i - m_i)\\Delta x_i < \\varepsilon \\implies f$ 可积。",
+      "watch_out": "若涉及单点异常值，可用宽度 $< \\frac{\\varepsilon}{2M}$ 的极窄小区间把异常点关进笼子。"
+    },
+    {
+      "card_id": "density_non_integrable",
+      "name": "有理/无理数稠密性反证不可积",
+      "when_to_look_at_it": "函数按 $x \\in \\mathbb{Q}$ 与 $x \\notin \\mathbb{Q}$ 分段定义",
+      "mandatory_hypotheses": ["对**任意**分划 $P$ 的每个子区间 $[x_{i-1}, x_i]$（因 $x_{i-1} < x_i$），均同时含至少一个有理数和无理数"],
+      "conclusion_latex": "算出对一切 $P$ 有 $U(f, P) - L(f, P) \\ge c > 0$（或 $\\underline{\\int} f < \\overline{\\int} f$）$\\implies$ 不可积。",
+      "watch_out": "不能只挑等分划 $P_n$ 来证不可积，必须对任意分划 $P$ 成立！"
+    },
+    {
+      "card_id": "nonneg_continuous_zero",
+      "name": "非负连续函数零积分反证法",
+      "when_to_look_at_it": "已知 $f$ 连续、$f \\ge 0$ 且 $\\int_a^b f = 0$，要证 $f(x) \\equiv 0$",
+      "mandatory_hypotheses": ["$f$ 连续且非负；反设存在 $c \\in [a, b]$ 使 $f(c) > 0$，利用连续性取 $\\varepsilon = f(c)/2$ 找到区间 $[u, v] \\subseteq [a, b]$ 上 $f(x) \\ge f(c)/2$"],
+      "conclusion_latex": "$\\int_a^b f \\ge \\frac{f(c)}{2}(v - u) > 0$，矛盾。",
+      "watch_out": "若 $c$ 是端点 $a$ 或 $b$，小区间必须与 $[a, b]$ 取交集（单侧邻域），不能越出定义域！"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_dar_bounded",
+      "prompt_latex": "在 MAT139 的 Darboux 可积定义中，讨论函数 $f: [a, b] \\to \\mathbb{R}$ 是否可积之前，最基本的前提条件是什么？",
+      "options": [
+        "$f$ 在 $[a, b]$ 上必须连续",
+        "$f$ 在 $[a, b]$ 上必须有界",
+        "$f$ 在 $[a, b]$ 上必须单调"
+      ],
+      "correct_index": 1,
+      "explanation": "只有 $f$ 在 $[a, b]$ 上有界，子区间上的 $m_i = \\inf f$ 和 $M_i = \\sup f$ 才是有限实数；连续或单调是可积的充分条件而非必要前提。",
+      "blindspot_tag": "forgets_darboux_boundedness"
+    },
+    {
+      "question_id": "q_dar_refine",
+      "prompt_latex": "若分划 $Q$ 是分划 $P$ 的加细（即 $P \\subseteq Q$），关于上下和的变化方向，哪项正确？",
+      "options": [
+        "$L(f, P) \\le L(f, Q)$ 且 $U(f, Q) \\le U(f, P)$",
+        "$L(f, Q) \\le L(f, P)$ 且 $U(f, P) \\le U(f, Q)$",
+        "加细同时让上和与下和都变小"
+      ],
+      "correct_index": 0,
+      "explanation": "切得越细，低估越准（下和不减）、高估越准（上和不增），上下和向中间夹紧。",
+      "blindspot_tag": "refinement_direction_confusion"
+    },
+    {
+      "question_id": "q_dar_nonint",
+      "prompt_latex": "要严格证明 Dirichlet 函数在 $[0, 1]$ 上**不可积**，以下哪种论证是有效的？",
+      "options": [
+        "只取 $n$ 等分划 $P_n$ 算出 $U(f, P_n) - L(f, P_n) = 1$ 就足够",
+        "对任意分划 $P$，利用每个子区间既含有理数又含无理数得出 $L(f, P)=0, U(f, P)=1$，故上下积分不等",
+        "因为函数处处不连续，直接说不可积即可"
+      ],
+      "correct_index": 1,
+      "explanation": "否定 $\\exists P$ 使 $U(f,P)-L(f,P)<\\varepsilon$ 必须对**任意**分划 $P$ 证明差值有正下界（或直接算得 $\\underline{\\int} f < \\overline{\\int} f$）。",
+      "blindspot_tag": "nonintegrable_single_partition_fallacy"
+    },
+    {
+      "question_id": "q_dar_zero_cont",
+      "prompt_latex": "若 $f: [0, 1] \\to \\mathbb{R}$ 可积、$f(x) \\ge 0$ 且 $\\int_0^1 f(x)\\,dx = 0$，能否在**不假设 $f$ 连续**的情况下推出对所有 $x \\in [0, 1]$ 都有 $f(x) = 0$？",
+      "options": [
+        "能，非负函数积分为 0 必然处处为 0",
+        "不能，例如只在 $x = 1/2$ 处取值为 $1$、其余点为 $0$ 的函数依然可积且积分为 $0$",
+        "只要 $f$ 有界就可以推出处处为 0"
+      ],
+      "correct_index": 1,
+      "explanation": "修改单个点（或有限个点）的函数值不改变积分值，因此必须有**连续性**前提才能用局部保号性反证 $f \\equiv 0$。",
+      "blindspot_tag": "forgets_continuity_in_zero_integral"
+    }
+  ]
+}

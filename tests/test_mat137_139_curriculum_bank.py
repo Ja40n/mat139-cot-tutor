@@ -48,3 +48,98 @@ def test_unit_pack_meta_course_and_display_order_defaults_and_sorting(tmp_path: 
     assert rows[1]["display_order"] == 40
     assert rows[2]["course"] == "MAT137H5"
     assert rows[2]["display_order"] == 60
+
+
+def _count_unescaped_dollars(text: str) -> int:
+    count = 0
+    bs = 0
+    for ch in text:
+        if ch == "\\":
+            bs += 1
+            continue
+        if ch == "$" and bs % 2 == 0:
+            count += 1
+        bs = 0
+    return count
+
+
+def _assert_balanced_latex(text: str, label: str) -> None:
+    assert _count_unescaped_dollars(text) % 2 == 0, f"Unbalanced '$' in {label}: {text[:120]!r}"
+    for span in re.findall(r"(?<!\\)\$([^$]+)(?<!\\)\$", text):
+        cleaned = span.replace(r"\{", "").replace(r"\}", "")
+        assert cleaned.count("{") == cleaned.count("}"), f"Unbalanced braces in {label}: {span!r}"
+
+
+def _assert_curated_unit_integrity(
+    reg: UnitRegistry,
+    unit_id: str,
+    expected_core_count: int,
+    expected_course: str,
+    id_prefix: str,
+) -> None:
+    meta = reg.get_unit_meta(unit_id)
+    assert meta is not None, f"Missing unit: {unit_id}"
+    assert meta.is_builtin is True
+    assert meta.course == expected_course
+
+    problems = reg.list_problems(unit_id)
+    cores = [p for p in problems if p.role == "core"]
+    variants = [p for p in problems if p.role == "variant"]
+    assert len(cores) == expected_core_count, f"{unit_id}: expected {expected_core_count} cores, got {len(cores)}"
+    assert len(variants) == expected_core_count, f"{unit_id}: expected {expected_core_count} variants, got {len(variants)}"
+
+    core_by_id = {p.problem_id: p for p in cores}
+    var_by_core = {p.paired_core_id: p for p in variants}
+    assert set(core_by_id.keys()) == set(var_by_core.keys()), f"{unit_id}: core/variant pairing mismatch"
+
+    for p in problems:
+        assert p.problem_id.startswith(id_prefix), f"{p.problem_id} should start with {id_prefix}"
+        assert p.unit_id == unit_id
+        assert p.reference_status == "curated"
+        assert p.skill_category in META_SKILL_CATEGORIES, f"{p.problem_id} invalid skill_category={p.skill_category!r}"
+        assert len(p.mandatory_checks) >= 2, f"{p.problem_id} needs >=2 mandatory_checks"
+        assert len(p.common_misconceptions) >= 2, f"{p.problem_id} needs >=2 common_misconceptions"
+        assert len(p.prerequisite_cards) >= 1, f"{p.problem_id} needs >=1 prerequisite_cards"
+        assert len(p.assumptions) >= 1, f"{p.problem_id} needs >=1 assumptions"
+        assert p.goal.strip(), f"{p.problem_id} needs non-empty goal"
+        assert "$" in p.latex_statement and "$" in p.reference_proof
+        _assert_balanced_latex(p.latex_statement, f"{p.problem_id}.latex_statement")
+        _assert_balanced_latex(p.reference_proof, f"{p.problem_id}.reference_proof")
+        for check in p.mandatory_checks:
+            _assert_balanced_latex(check, f"{p.problem_id}.mandatory_checks")
+        for card in p.prerequisite_cards:
+            _assert_balanced_latex(card.statement_latex, f"{p.problem_id}.card.{card.card_id}")
+
+    for core in cores:
+        variant = var_by_core[core.problem_id]
+        assert len(core.worked_examples) >= 1, f"{core.problem_id} needs >=1 worked_examples"
+        for idx, ex in enumerate(core.worked_examples):
+            assert ex.title.strip()
+            assert ex.statement_latex.strip()
+            assert ex.key_idea.strip()
+            assert ex.short_proof.strip()
+            assert ex.statement_latex.strip() != core.latex_statement.strip()
+            assert ex.statement_latex.strip() != variant.latex_statement.strip()
+            _assert_balanced_latex(ex.statement_latex, f"{core.problem_id}.ex{idx}.statement")
+            _assert_balanced_latex(ex.key_idea, f"{core.problem_id}.ex{idx}.key_idea")
+            _assert_balanced_latex(ex.short_proof, f"{core.problem_id}.ex{idx}.short_proof")
+
+    primer = reg.get_primer(unit_id)
+    assert len(primer.get("definitions", [])) >= 3, f"{unit_id} primer needs >=3 definitions"
+    assert len(primer.get("benchmarks", [])) >= 2, f"{unit_id} primer needs >=2 benchmarks"
+    assert len(primer.get("tool_cards", [])) >= 4, f"{unit_id} primer needs >=4 tool_cards"
+    quiz = primer.get("readiness_quiz", [])
+    assert len(quiz) == 4, f"{unit_id} primer needs 4 readiness_quiz items"
+    for q in quiz:
+        assert 0 <= q["correct_index"] < len(q["options"])
+        assert q.get("blindspot_tag", "").strip()
+        _assert_balanced_latex(q["prompt_latex"], f"{unit_id}.quiz.{q['question_id']}")
+        _assert_balanced_latex(q["explanation"], f"{unit_id}.quiz.{q['question_id']}.exp")
+        for opt in q["options"]:
+            _assert_balanced_latex(opt, f"{unit_id}.quiz.{q['question_id']}.opt")
+
+
+def test_mat139_darboux_and_ftc_units_integrity(tmp_path: Path):
+    reg = UnitRegistry(tmp_path / "data")
+    _assert_curated_unit_integrity(reg, "mat139_darboux", 6, "MAT139H5", "dar_")
+    _assert_curated_unit_integrity(reg, "mat139_ftc_and_inequalities", 6, "MAT139H5", "ftc_")

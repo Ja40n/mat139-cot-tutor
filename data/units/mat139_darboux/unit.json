@@ -1,0 +1,14 @@
+{
+  "unit_id": "mat139_darboux",
+  "title": "MAT139 · 1. Darboux 上下和与可积性证明",
+  "domain": "MAT139H5 · Darboux Integrability",
+  "course": "MAT139H5",
+  "display_order": 10,
+  "description": "UTM MAT139H5 积分理论基础：分划与加细、Darboux 上下和、ε-可积准则、单调/连续函数可积性、不可积反例与有限点修改不变性（6 对 / 12 道配对证明题）。",
+  "default_checks": [
+    "应用 Darboux 定义前显式确认函数在闭区间 [a, b] 上有界",
+    "用 ε-准则证可积时，必须先任取 ε > 0，再构造仅依赖 ε 的分划 P 使 U(f, P) - L(f, P) < ε",
+    "计算子区间上的 m_i = inf 与 M_i = sup 时须说明依据（如单调性或有理/无理数稠密性）"
+  ],
+  "is_builtin": true
+}
