@@ -33,14 +33,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc1_chain",
-        "title": "FTC Part 1 与复合求导",
+        "title": "FTC Part 1 + Chain Rule",
         "kind": "theorem",
-        "statement_latex": "若 $f$ 连续且 $g$ 可微，则 $\\frac{d}{dx}\\int_a^{g(x)} f(t)\\,dt = f(g(x))g'(x)$。",
-        "when_to_use": "变上限（或变下限）定积分求导。",
+        "statement_latex": "If $f$ is continuous and $g$ is differentiable, then $\\frac{d}{dx}\\int_a^{g(x)} f(t)\\,dt = f(g(x))g'(x)$.",
+        "when_to_use": "Differentiating an integral whose upper (or lower) limit is a differentiable function of $x$.",
         "mandatory_hypotheses": [
-          "被积函数 $f$ 连续，上限函数 $g$ 可微"
+          "Integrand $f$ is continuous; limit function $g$ is differentiable"
         ],
-        "common_trap": "漏乘 $g'(x)$ 或试图先求 $\\sin(t^2)$ 的初等原函数。"
+        "common_trap": "Omitting the Chain Rule factor $g'(x)$ or trying to find an elementary antiderivative for $\\sin(t^2)$."
       }
     ],
     "worked_examples": [
@@ -92,14 +92,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc1_two_limits",
-        "title": "双变限积分拆分法",
+        "title": "Splitting Two Variable Limits",
         "kind": "technique",
-        "statement_latex": "$\\int_{h(x)}^{g(x)} f(t)\\,dt = \\int_c^{g(x)} f(t)\\,dt - \\int_c^{h(x)} f(t)\\,dt$。",
-        "when_to_use": "上下限均含自变量 $x$ 时。",
+        "statement_latex": "$\\int_{h(x)}^{g(x)} f(t)\\,dt = \\int_c^{g(x)} f(t)\\,dt - \\int_c^{h(x)} f(t)\\,dt$.",
+        "when_to_use": "When both integration limits depend on $x$.",
         "mandatory_hypotheses": [
-          "选取落在 $f$ 连续域内的固定常数 $c$"
+          "Pick a fixed constant $c$ inside the continuity domain of $f$"
         ],
-        "common_trap": "忘记下限反号产生负号。"
+        "common_trap": "Forgetting the minus sign produced by flipping the lower-limit integral."
       }
     ],
     "worked_examples": [],
@@ -141,14 +141,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc2_hypotheses",
-        "title": "FTC Part 2 的区间完整前提",
+        "title": "Full-Interval Hypotheses of FTC Part 2",
         "kind": "theorem",
-        "statement_latex": "若 $f$ 在 $[a, b]$ 连续且 $F'(x) = f(x)$ 在 $[a, b]$ 成立，则 $\\int_a^b f = F(b) - F(a)$；分段函数需按折点/间断点拆分。",
-        "when_to_use": "核查 FTC II 合法性或计算绝对值、分段函数定积分。",
+        "statement_latex": "If $f$ is continuous on $[a, b]$ and $F'(x) = f(x)$ on $[a, b]$, then $\\int_a^b f = F(b) - F(a)$; split piecewise functions at corners or discontinuities.",
+        "when_to_use": "Auditing whether FTC Part 2 applies or evaluating integrals with absolute values and piecewise branches.",
         "mandatory_hypotheses": [
-          "检查区间内部是否存在奇点或导数间断折点"
+          "Check the entire closed interval $[a, b]$ for interior singularities or corner points"
         ],
-        "common_trap": "只看端点 $a, b$ 有定义，忽略区间内部的奇点。"
+        "common_trap": "Checking only that the integrand is defined at endpoints $a, b$ while missing an interior singularity."
       }
     ],
     "worked_examples": [
@@ -199,14 +199,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc2_jump_split",
-        "title": "有限跳跃点的分段可积性",
+        "title": "Piecewise Integrability Across a Jump",
         "kind": "theorem",
-        "statement_latex": "修改单点函数值不改变可积性与积分值；若 $h$ 在 $[a, c]$ 与 $[c, b]$ 上分别可积，则 $h$ 在 $[a, b]$ 可积且 $\\int_a^b h = \\int_a^c h + \\int_c^b h$。",
-        "when_to_use": "含跳跃间断点的分段函数定积分证明。",
+        "statement_latex": "Changing a function at a single point does not alter integrability or integral value; if $h$ is integrable on $[a, c]$ and $[c, b]$, then $\\int_a^b h = \\int_a^c h + \\int_c^b h$.",
+        "when_to_use": "Evaluating integrals of piecewise functions with finite jump discontinuities.",
         "mandatory_hypotheses": [
-          "交代端点值差异为何不影响子区间积分"
+          "Explain why the single-point value mismatch at the split endpoint does not change the subinterval integral"
         ],
-        "common_trap": "漏写 $[0, 1]$ 上 $h(1) = 3 \\neq 2$ 的单点修改说明。"
+        "common_trap": "Skipping the single-point invariance note on $[0, 1]$ where $h(1) = 3 \\neq 2$."
       }
     ],
     "worked_examples": [],
@@ -250,14 +250,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_evt_ivt",
-        "title": "EVT + IVT 存在性双联",
+        "title": "EVT + IVT Existence Pair",
         "kind": "theorem",
-        "statement_latex": "闭区间连续函数由 EVT 取到 $m = f(x_{\\min}), M = f(x_{\\max})$；再由 IVT 取遍 $[m, M]$ 内一切值。",
-        "when_to_use": "证明积分中值定理及其加权推广。",
+        "statement_latex": "On a closed bounded interval $[a, b]$, a continuous function attains $m = f(x_{\\min})$ and $M = f(x_{\\max})$ (EVT), and takes every value in $[m, M]$ (IVT).",
+        "when_to_use": "Proving the Mean Value Theorem for Integrals and its weighted generalizations.",
         "mandatory_hypotheses": [
-          "闭区间 $[a, b]$ 上连续"
+          "Continuity on the closed bounded interval $[a, b]$"
         ],
-        "common_trap": "漏用 EVT 说明最值被区间内某点取到。"
+        "common_trap": "Applying IVT to $\\inf f$ and $\\sup f$ without invoking EVT to show they are attained in $[a, b]$."
       }
     ],
     "worked_examples": [
@@ -310,14 +310,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_evt_ivt",
-        "title": "加权夹逼与零权退化分支",
+        "title": "Weighted Sandwich & Zero-Weight Degenerate Case",
         "kind": "theorem",
-        "statement_latex": "乘非负权 $g \\ge 0$ 后积分，须分 $\\int_a^b g = 0$ 与 $\\int_a^b g > 0$ 两类讨论。",
-        "when_to_use": "加权积分中值定理或含非负权因子的积分等式证明。",
+        "statement_latex": "Multiply $m \\le f(x) \\le M$ by $g(x) \\ge 0$ before integrating, and split into $\\int_a^b g = 0$ vs $\\int_a^b g > 0$.",
+        "when_to_use": "Proving the Weighted Mean Value Theorem for Integrals.",
         "mandatory_hypotheses": [
-          "$f$ 连续，$g$ 连续且非负"
+          "$f$ is continuous; $g$ is continuous and non-negative"
         ],
-        "common_trap": "直接除以 $\\int_a^b g(x)\\,dx$ 漏掉其为 $0$ 的情况。"
+        "common_trap": "Dividing by $\\int_a^b g(x)\\,dx$ without handling the case $\\int_a^b g(x)\\,dx = 0$."
       }
     ],
     "worked_examples": [],
@@ -360,14 +360,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_monotonicity",
-        "title": "积分单调性与绝对值刻画",
+        "title": "Integral Monotonicity & Absolute-Value Equivalence",
         "kind": "theorem",
-        "statement_latex": "当 $a < b$ 且 $g \\le h$ 在 $[a, b]$ 上可积时，$\\int_a^b g \\le \\int_a^b h$；且 $|A| \\le B \\iff -B \\le A \\le B$。",
-        "when_to_use": "证明积分三角不等式或定积分上下界估计。",
+        "statement_latex": "When $a < b$ and $g \\le h$ are integrable on $[a, b]$, $\\int_a^b g \\le \\int_a^b h$; moreover $|A| \\le B \\iff -B \\le A \\le B$.",
+        "when_to_use": "Proving the integral triangle inequality or two-sided definite integral bounds.",
         "mandatory_hypotheses": [
-          "确认被积函数可积且 $a < b$"
+          "Verify integrability (e.g., continuity of $|f|$) and $a < b$"
         ],
-        "common_trap": "只分 $f$ 恒正和恒负两种情况，漏掉了变号函数。"
+        "common_trap": "Splitting only into '$f \\ge 0$' and '$f \\le 0$' across the whole interval, which misses sign-changing functions."
       }
     ],
     "worked_examples": [
@@ -419,14 +419,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_monotonicity",
-        "title": "单位区间幂次比较与倒数反向",
+        "title": "Unit-Interval Power Order & Reciprocal Reversal",
         "kind": "technique",
-        "statement_latex": "在 $[0, 1]$ 上高次幂更小：$0 \\le x^4 \\le x^2 \\le 1 \\implies \\frac{1}{2} \\le \\frac{1}{1+x^2} \\le \\frac{1}{1+x^4} \\le 1$。",
-        "when_to_use": "估计 $[0, 1]$ 上无初等原函数的定积分范围。",
+        "statement_latex": "On $[0, 1]$, higher powers are smaller: $0 \\le x^4 \\le x^2 \\le 1 \\implies \\frac{1}{2} \\le \\frac{1}{1+x^2} \\le \\frac{1}{1+x^4} \\le 1$.",
+        "when_to_use": "Bounding integrals on $[0, 1]$ that have no elementary antiderivative.",
         "mandatory_hypotheses": [
-          "确认区间在 $[0, 1]$ 内且分母严格为正"
+          "Confirm $x \\in [0, 1]$ and denominators are strictly positive"
         ],
-        "common_trap": "在 $[0, 1]$ 上把 $x^4$ 与 $x^2$ 的大小关系写反。"
+        "common_trap": "Reversing the comparison of $x^4$ and $x^2$ on $[0, 1]$."
       }
     ],
     "worked_examples": [],
@@ -470,14 +470,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_substitution",
-        "title": "定积分换元定理（Substitution Theorem）",
+        "title": "Definite Integral Substitution Theorem",
         "kind": "theorem",
-        "statement_latex": "若 $\\phi'$ 在 $[a, b]$ 连续且 $f$ 在 $\\phi([a, b])$ 上连续，则 $\\int_a^b f(\\phi(x))\\phi'(x)\\,dx = \\int_{\\phi(a)}^{\\phi(b)} f(u)\\,du$。",
-        "when_to_use": "利用区间对称性或平移变换简化定积分证明。",
+        "statement_latex": "If $\\phi'$ is continuous on $[a, b]$ and $f$ is continuous on $\\phi([a, b])$, then $\\int_a^b f(\\phi(x))\\phi'(x)\\,dx = \\int_{\\phi(a)}^{\\phi(b)} f(u)\\,du$.",
+        "when_to_use": "Exploiting reflection or shift symmetries in definite integral proofs.",
         "mandatory_hypotheses": [
-          "$\\phi \\in C^1([a, b])$ 且 $f$ 在像区间上连续"
+          "$\\phi \\in C^1([a, b])$ and $f$ is continuous on the image interval"
         ],
-        "common_trap": "换元后忘记把上下限从 $a, b$ 同步替换成 $\\phi(a), \\phi(b)$。"
+        "common_trap": "Forgetting to transform the limits from $a, b$ to $\\phi(a), \\phi(b)$."
       }
     ],
     "worked_examples": [
@@ -530,14 +530,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_zero_deriv_const",
-        "title": "变限积分求导证恒等式",
+        "title": "Proving Shift-Invariance via Differentiation",
         "kind": "technique",
-        "statement_latex": "定义 $G(a) = \\int_a^{a+T} f(x)\\,dx$，若在区间上 $G'(a) \\equiv 0$，则由 MVT 知 $G(a) \\equiv G(0)$。",
-        "when_to_use": "证明积分值与平移参数 $a$ 无关。",
+        "statement_latex": "Define $G(a) = \\int_a^{a+T} f(x)\\,dx$; if $G'(a) = 0$ on the interval $\\mathbb{R}$, then by MVT $G(a) = G(0)$ for all $a$.",
+        "when_to_use": "Proving an integral is independent of a shift parameter $a$.",
         "mandatory_hypotheses": [
-          "$f$ 连续以应用 FTC I，且参数域为连通区间"
+          "$f$ is continuous (for FTC Part 1) and the parameter domain is a connected interval"
         ],
-        "common_trap": "做区间拆分时默认 $0 < a < T$，遗漏一般实数 $a$。"
+        "common_trap": "Splitting intervals while tacitly assuming $0 < a < T$ instead of arbitrary $a \\in \\mathbb{R}$."
       }
     ],
     "worked_examples": [],
@@ -579,14 +579,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_ibp",
-        "title": "定积分分部积分法 (Integration by Parts)",
+        "title": "Integration by Parts (Definite Form)",
         "kind": "theorem",
-        "statement_latex": "若 $u, v \\in C^1([a, b])$，则 $\\int_a^b u(x)v'(x)\\,dx = [u(x)v(x)]_a^b - \\int_a^b u'(x)v(x)\\,dx$。",
-        "when_to_use": "含幂次参数 $n$ 的定积分递推关系证明。",
+        "statement_latex": "If $u, v \\in C^1([a, b])$, then $\\int_a^b u(x)v'(x)\\,dx = [u(x)v(x)]_a^b - \\int_a^b u'(x)v(x)\\,dx$.",
+        "when_to_use": "Deriving reduction formulas for parameterized integral families $I_n$.",
         "mandatory_hypotheses": [
-          "确认 $u, v$ 在闭区间上连续可微，显式算出边界项"
+          "Verify $u, v \\in C^1([a, b])$ and evaluate the boundary term explicitly"
         ],
-        "common_trap": "忽略 $n \\ge 2$ 在 $\\sin^{n-1}(0) = 0$ 中的作用。"
+        "common_trap": "Overlooking why $n \\ge 2$ is needed for $\\sin^{n-1}(0) = 0$ and $n - 2 \\ge 0$."
       }
     ],
     "worked_examples": [
@@ -638,14 +638,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_ftc_cauchy_quad",
-        "title": "非负二次型判别式法",
+        "title": "Non-Negative Quadratic Discriminant Method",
         "kind": "technique",
-        "statement_latex": "令 $p(t) = \\int_a^b (f + t g)^2\\,dx = At^2 + 2Bt + C \\ge 0$。先单独处理 $A = 0$，再在 $A > 0$ 时由 $\\Delta = 4(B^2 - AC) \\le 0$ 得 $B^2 \\le AC$。",
-        "when_to_use": "证明积分版或求和版 Cauchy-Schwarz 不等式。",
+        "statement_latex": "Set $p(t) = \\int_a^b (f + t g)^2\\,dx = At^2 + 2Bt + C \\ge 0$. Handle $A = 0$ separately; for $A > 0$, $\\Delta = 4(B^2 - AC) \\le 0 \\implies B^2 \\le AC$.",
+        "when_to_use": "Proving the integral (or sum) Cauchy-Schwarz inequality.",
         "mandatory_hypotheses": [
-          "先处理 $A = 0$ 避免二次项退化或除零"
+          "Separate the degenerate case $A = 0$ before dividing by $A$ or using the discriminant"
         ],
-        "common_trap": "未分 $A = 0$ 直接代 $t = -B/A$。"
+        "common_trap": "Plugging in $t = -B/A$ without first checking $A = \\int_a^b g^2 \\neq 0$."
       }
     ],
     "worked_examples": [],

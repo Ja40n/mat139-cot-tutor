@@ -4,6 +4,7 @@ import json
 import re
 from typing import Literal
 
+from mat139_tutor.i18n import get_meta_skill_categories, lang_prompt_instruction, normalize_lang
 from mat139_tutor.llm_client import LLMClient, parse_bool_strict
 from mat139_tutor.schemas import (
     IfThenPatch,
@@ -90,8 +91,12 @@ def build_teaching_item(
     master_cot: str,
     profile: StudentProfile,
     llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> TeachingItem:
     """Convert a trained minimal-edit master CoT into a complete patch-based TeachingItem."""
+    resolved_lang = normalize_lang(lang, default="zh")
+    is_en = resolved_lang == "en"
     allowed_skills = ", ".join(META_SKILL_CATEGORIES.keys())
     system_prompt = (
         f"You build a Thinking Diff and If-Then cognitive patch for a {problem.domain} proof. "
@@ -99,6 +104,7 @@ def build_teaching_item(
         "'minimal_edit' pivots while marking valid intuition as 'keep'. Also provide a two-column "
         "Think-to-Formal breakdown and a short cloze verification prompt. "
         f"Optionally tag if_then_patch.skill_category using one of: [{allowed_skills}]. "
+        f"{lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"thinking_diff": [{"step_index": int, "kind": "keep"|"minimal_edit"|"continuation", '
         '"student_segment": str, "master_segment": str, "rationale": str}], '
         '"if_then_patch": {"patch_id": str, "trigger_when": str, "avoid_habit": str, "do_instead": str, '
@@ -107,6 +113,7 @@ def build_teaching_item(
     )
     user_prompt = json.dumps(
         {
+            "lang": resolved_lang,
             "domain": problem.domain,
             "title": problem.title,
             "problem": problem.latex_statement,
@@ -131,11 +138,31 @@ def build_teaching_item(
     raw_patch = raw.get("if_then_patch")
     if not isinstance(raw_patch, dict):
         raw_patch = {}
+    default_trigger = (
+        f"When encountering {problem.domain} proofs similar to {problem.title}"
+        if is_en
+        else f"遇到 {problem.domain} 中类似 {problem.title} 的证明题时"
+    )
+    default_avoid = (
+        "Skipping definition unfolding, omitting mandatory hypotheses, or invoking an unproven converse"
+        if is_en
+        else "跳过定义展开、遗漏关键前提核验或引入未证明的逆命题"
+    )
+    default_do = (
+        f"Switch to {', '.join(problem.valid_strategies)} and verify every mandatory hypothesis explicitly"
+        if is_en
+        else f"改用 {', '.join(problem.valid_strategies)} 并显式核验必检前提"
+    )
+    default_cloze = (
+        "Fill in the single most critical pivot step in your own words:"
+        if is_en
+        else "请用你自己的话补全刚才最关键的那一步转折："
+    )
     patch = IfThenPatch(
         patch_id=str(raw_patch.get("patch_id") or f"patch_{problem.patch_family or problem.problem_id}"),
-        trigger_when=str(raw_patch.get("trigger_when") or f"遇到 {problem.domain} 中类似 {problem.title} 的证明题时"),
-        avoid_habit=str(raw_patch.get("avoid_habit") or "跳过定义展开、遗漏关键前提核验或引入未证明的逆命题"),
-        do_instead=str(raw_patch.get("do_instead") or f"改用 {', '.join(problem.valid_strategies)} 并显式核验必检前提"),
+        trigger_when=str(raw_patch.get("trigger_when") or default_trigger),
+        avoid_habit=str(raw_patch.get("avoid_habit") or default_avoid),
+        do_instead=str(raw_patch.get("do_instead") or default_do),
         skill_category=_resolve_skill_category(raw_patch.get("skill_category"), problem),
         unit_id=problem.unit_id,
     )
@@ -156,7 +183,7 @@ def build_teaching_item(
         think_column=think_col,
         formal_column=formal_col,
         formal_proof=problem.reference_proof,
-        cloze_prompt=str(raw.get("cloze_prompt") or "请用你自己的话补全刚才最关键的那一步转折："),
+        cloze_prompt=str(raw.get("cloze_prompt") or default_cloze),
         cloze_expected_concept=str(
             raw.get("cloze_expected_concept") or ", ".join(problem.valid_strategies)
         ),
@@ -195,14 +222,24 @@ def render_teaching_view(
 
 
 def evaluate_cloze_and_hint(
-    item: TeachingItem, student_fill: str, llm: LLMClient
+    item: TeachingItem,
+    student_fill: str,
+    llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> dict:
     """Evaluate student cloze/variant attempt; on slip-back return If-Then patch without spoiling proof."""
+    resolved_lang = normalize_lang(lang, default="zh")
+    is_en = resolved_lang == "en"
     cleaned = (student_fill or "").strip()
     if not cleaned:
         return {
             "is_correct": False,
-            "feedback": "先试着用自己的话写一两句关键转折，再提交检查。",
+            "feedback": (
+                "Try writing 1–2 sentences for the key pivot in your own words before submitting."
+                if is_en
+                else "先试着用自己的话写一两句关键转折，再提交检查。"
+            ),
             "patch_hint": item.if_then_patch.model_dump(),
         }
 
@@ -210,10 +247,12 @@ def evaluate_cloze_and_hint(
     system_prompt = (
         f"You grade a student's cloze fill-in for a {domain_label} proof pivot. "
         "Do NOT reveal the full formal proof if incorrect; give a brief encouraging hint. "
+        f"{lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"is_correct": bool, "feedback": str}.'
     )
     user_prompt = json.dumps(
         {
+            "lang": resolved_lang,
             "domain": item.domain,
             "cloze_prompt": item.cloze_prompt,
             "expected_concept": item.cloze_expected_concept,
@@ -226,7 +265,14 @@ def evaluate_cloze_and_hint(
     is_correct = parse_bool_strict(raw.get("is_correct"), default=False)
     feedback = str(raw.get("feedback", "")).strip()
     if not feedback:
-        feedback = "关键转折准确！" if is_correct else "思路还差一步转折，请看下方补丁提示再试一次。"
+        if is_en:
+            feedback = (
+                "Key pivot verified!"
+                if is_correct
+                else "Almost there—review the If-Then patch hint below and try once more."
+            )
+        else:
+            feedback = "关键转折准确！" if is_correct else "思路还差一步转折，请看下方补丁提示再试一次。"
 
     result: dict = {
         "is_correct": is_correct,
@@ -243,16 +289,24 @@ def evaluate_variant_submission(
     student_proof: str,
     mode: Literal["treatment", "control"],
     llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> dict:
     """Strictly verify a student's independent proof attempt on the paired variant problem."""
     from mat139_tutor.judge_and_augment import evaluate_proof_two_stage
 
+    resolved_lang = normalize_lang(lang, default="zh")
+    is_en = resolved_lang == "en"
     cleaned = (student_proof or "").strip()
     if not cleaned:
         resp: dict = {
             "is_rigorous": False,
             "first_error_step": 1,
-            "feedback": "请先尝试写出你的完整证明步骤，再提交检查。",
+            "feedback": (
+                "Write out your complete proof attempt before submitting for verification."
+                if is_en
+                else "请先尝试写出你的完整证明步骤，再提交检查。"
+            ),
         }
         if mode == "treatment":
             resp["patch_hint"] = item.if_then_patch.model_dump()
@@ -263,7 +317,28 @@ def evaluate_variant_submission(
         return {
             "is_rigorous": True,
             "first_error_step": None,
-            "feedback": "太棒了！你在变体迁移题上写出了严谨的证明，说明真正掌握了这一类题的思路。",
+            "feedback": (
+                "Excellent! Your independent proof on the transfer variant is completely rigorous—you have mastered this proof pattern."
+                if is_en
+                else "太棒了！你在变体迁移题上写出了严谨的证明，说明真正掌握了这一类题的思路。"
+            ),
+        }
+
+    if is_en:
+        step_msg = f" (around Step {judge.first_error_step})" if judge.first_error_step else ""
+        reason = judge.error_reason or "Logical gap or missing mandatory hypothesis detected"
+        safe_reason = reason.replace(variant_problem.reference_proof, "[reference proof hidden]")
+        if mode == "treatment":
+            return {
+                "is_rigorous": False,
+                "first_error_step": judge.first_error_step,
+                "feedback": f"Needs one more rigor refinement{step_msg}: {safe_reason}. Revise using the If-Then patch below (no full solution spoiler).",
+                "patch_hint": item.if_then_patch.model_dump(),
+            }
+        return {
+            "is_rigorous": False,
+            "first_error_step": judge.first_error_step,
+            "feedback": f"Proof is not fully rigorous yet{step_msg}: {safe_reason}. Re-check all required hypotheses and proof steps.",
         }
 
     step_msg = f"（第 {judge.first_error_step} 步附近）" if judge.first_error_step else ""
@@ -289,8 +364,10 @@ def build_patchbook(
     *,
     unit_id: str | None = None,
     skill_category: str | None = None,
+    lang: str = "zh",
 ) -> list[dict]:
     """Deduplicate personal If-Then patches into a printable cheat-sheet sorted by frequency."""
+    skill_labels = get_meta_skill_categories(lang)
     filter_unit = (
         unit_id.strip()
         if isinstance(unit_id, str) and unit_id.strip() and unit_id.strip() != "all"
@@ -322,7 +399,7 @@ def build_patchbook(
                 "problem_ids": [item.problem_id],
                 "count": 1,
                 "skill_category": item_skill,
-                "skill_label": META_SKILL_CATEGORIES.get(item_skill, item_skill),
+                "skill_label": skill_labels.get(item_skill, item_skill),
                 "unit_ids": [item_unit],
             }
         else:

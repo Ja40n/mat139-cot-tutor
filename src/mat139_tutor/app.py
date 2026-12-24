@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
@@ -32,6 +32,12 @@ from mat139_tutor.capture_service import (
     transcribe_scratchpad_image,
 )
 from mat139_tutor.colab_pipeline import run_colab_pipeline_dry_run
+from mat139_tutor.i18n import (
+    SUPPORTED_LANGS,
+    get_default_lang,
+    get_meta_skill_categories,
+    normalize_lang,
+)
 from mat139_tutor.llm_client import LLMClient, OfflineMockLLMClient, OpenAICompatLLMClient
 from mat139_tutor.problem_intake import (
     InvalidProblemInputError,
@@ -207,6 +213,17 @@ def create_app(
             active_llm = OfflineMockLLMClient()
             api_mode = "offline_mock"
 
+    def _resolve_lang(
+        lang_param: str | None,
+        header_lang: str | None,
+        *,
+        fallback: str = "zh",
+    ) -> str:
+        raw = (lang_param or "").strip() or (header_lang or "").strip()
+        if raw:
+            return normalize_lang(raw, default="en" if fallback == "en" else "zh")
+        return fallback
+
     def _normalize_unit_filter(unit_id: str | None) -> str | None:
         if isinstance(unit_id, str):
             cleaned = unit_id.strip()
@@ -310,20 +327,35 @@ def create_app(
             "unit_count": len(units),
             "custom_problem_count": len(custom_probs),
             "default_unit_id": default_unit_id,
+            "default_lang": get_default_lang(),
+            "supported_langs": list(SUPPORTED_LANGS),
             "meta_skill_categories": META_SKILL_CATEGORIES,
+            "meta_skill_categories_by_lang": {
+                "en": get_meta_skill_categories("en"),
+                "zh": get_meta_skill_categories("zh"),
+            },
             "unit": "UTM MAT137H5 & MAT139H5 Proof-Based Calculus",
         }
 
     # --- Universal Unit Registry Endpoints ---
     @app.get("/api/units")
-    def list_units() -> list[dict]:
-        return registry.list_units()
+    def list_units(
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> list[dict]:
+        explicit = (lang or "").strip() or (x_app_lang or "").strip()
+        return registry.list_units(lang=normalize_lang(explicit) if explicit else None)
 
     @app.get("/api/units/{unit_id}/primer")
-    def get_unit_primer(unit_id: str) -> dict:
+    def get_unit_primer(
+        unit_id: str,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
         resolved_unit = _validate_existing_unit(unit_id)
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
-            primer_raw = registry.get_primer(resolved_unit)
+            primer_raw = registry.get_primer(resolved_unit, lang=resolved_lang)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown unit_id: {resolved_unit}") from exc
         return _sanitize_primer(primer_raw, resolved_unit)
@@ -382,7 +414,12 @@ def create_app(
             ) from exc
 
     @app.post("/api/problems/intake")
-    def intake_custom_problem(req: ProblemIntakeRequest) -> dict:
+    def intake_custom_problem(
+        req: ProblemIntakeRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             core, variant = synthesize_custom_problem(
                 req.latex_statement,
@@ -391,13 +428,18 @@ def create_app(
                 domain_hint=req.domain_hint,
                 title_hint=req.title_hint,
                 created_by_student_id=req.created_by_student_id,
+                lang=resolved_lang,
             )
         except InvalidProblemInputError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"上游自由录题合成服务暂时不可用，请稍后重试或使用 BYO-Chat：{exc}",
+                detail=(
+                    f"Problem intake service temporarily unavailable. Please retry or use BYO-Chat: {exc}"
+                    if resolved_lang == "en"
+                    else f"上游自由录题合成服务暂时不可用，请稍后重试或使用 BYO-Chat：{exc}"
+                ),
             ) from exc
         try:
             saved_core, saved_variant = registry.add_custom_problem_pair(core, variant)
@@ -406,31 +448,50 @@ def create_app(
         return {"core": saved_core.model_dump(), "variant": saved_variant.model_dump()}
 
     @app.post("/api/problems/intake/byo-prompt")
-    def byo_intake_prompt(req: ByoIntakePromptRequest) -> dict:
+    def byo_intake_prompt(
+        req: ByoIntakePromptRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             prompt = build_byo_intake_prompt(
                 req.latex_statement,
                 reference_proof=req.reference_proof,
                 domain_hint=req.domain_hint,
+                lang=resolved_lang,
             )
         except InvalidProblemInputError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"prompt": prompt}
 
     @app.post("/api/problems/intake/byo-import")
-    def byo_intake_import(req: ByoIntakeImportRequest) -> dict:
+    def byo_intake_import(
+        req: ByoIntakeImportRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             core, variant = import_byo_intake_json(
                 req.raw_json,
                 req.latex_statement,
                 reference_proof=req.reference_proof,
                 created_by_student_id=req.created_by_student_id,
+                lang=resolved_lang,
             )
             saved_core, saved_variant = registry.add_custom_problem_pair(core, variant)
         except InvalidProblemInputError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except (UnitValidationError, json.JSONDecodeError, ValueError) as exc:
-            raise HTTPException(status_code=400, detail=f"自由录题 JSON 校验失败：{exc}") from exc
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Custom intake JSON validation failed: {exc}"
+                    if resolved_lang == "en"
+                    else f"自由录题 JSON 校验失败：{exc}"
+                ),
+            ) from exc
         return {"core": saved_core.model_dump(), "variant": saved_variant.model_dump()}
 
     @app.patch("/api/problems/{problem_id}/verify-reference")
@@ -449,7 +510,12 @@ def create_app(
         return updated.model_dump()
 
     @app.post("/api/problems/{problem_id}/similar")
-    def create_similar_problem(problem_id: str) -> dict:
+    def create_similar_problem(
+        problem_id: str,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         source = registry.get_problem(problem_id)
         if source is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {problem_id}")
@@ -460,11 +526,16 @@ def create_app(
                 active_llm,
                 existing_statements=existing_statements,
                 unit_id=CUSTOM_INTAKE_UNIT_ID,
+                lang=resolved_lang,
             )
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"举一反三出题服务暂不可用，请稍后重试：{exc}",
+                detail=(
+                    f"Similar problem generation service unavailable: {exc}"
+                    if resolved_lang == "en"
+                    else f"举一反三出题服务暂不可用，请稍后重试：{exc}"
+                ),
             ) from exc
         try:
             saved_core, saved_variant = registry.add_custom_problem_pair(sim_core, sim_variant)
@@ -490,11 +561,16 @@ def create_app(
         return [p.model_dump() for p in registry.list_problems(resolved_unit)]
 
     @app.get("/api/primer")
-    def get_primer(unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID)) -> dict:
+    def get_primer(
+        unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
         """Return zero-background primer & open-book tool cards without leaking quiz answers."""
         resolved_unit = _validate_existing_unit(unit_id)
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
-            primer_raw = registry.get_primer(resolved_unit)
+            primer_raw = registry.get_primer(resolved_unit, lang=resolved_lang)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown unit_id: {resolved_unit}") from exc
         return _sanitize_primer(primer_raw, resolved_unit)
@@ -537,18 +613,35 @@ def create_app(
         student_id: str,
         req: ReadinessCheckRequest,
         unit_id: str = Query(default=BUILTIN_SERIES_UNIT_ID),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> dict:
         resolved_unit = _validate_existing_unit(unit_id)
-        primer_raw = registry.get_primer(resolved_unit)
+        resolved_lang = _resolve_lang(lang, x_app_lang)
+        primer_raw = registry.get_primer(resolved_unit, lang=resolved_lang)
         quiz = primer_raw.get("readiness_quiz", [])
         # Strict validation: every quiz question must be answered with an in-range integer index
         for q in quiz:
             qid = q["question_id"]
             if qid not in req.answers:
-                raise HTTPException(status_code=422, detail=f"请完成所有热身题（缺少 {qid}）")
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        f"Please answer all readiness questions (missing {qid})"
+                        if resolved_lang == "en"
+                        else f"请完成所有热身题（缺少 {qid}）"
+                    ),
+                )
             chosen = req.answers[qid]
             if not isinstance(chosen, int) or isinstance(chosen, bool) or not (0 <= chosen < len(q["options"])):
-                raise HTTPException(status_code=422, detail=f"题目 {qid} 的选项索引越界：{chosen}")
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        f"Option index out of range for {qid}: {chosen}"
+                        if resolved_lang == "en"
+                        else f"题目 {qid} 的选项索引越界：{chosen}"
+                    ),
+                )
 
         score = 0
         blindspots: list[str] = []
@@ -591,16 +684,25 @@ def create_app(
         }
 
     @app.post("/api/ocr-scratchpad")
-    def ocr_scratchpad(req: OCRScratchpadRequest) -> dict:
+    def ocr_scratchpad(
+        req: OCRScratchpadRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
         try:
-            return transcribe_scratchpad_image(problem, req.image_data_url, active_llm)
+            return transcribe_scratchpad_image(problem, req.image_data_url, active_llm, lang=resolved_lang)
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"上游视觉识图服务暂时不可用，请稍后重试或检查 .env 配置：{exc}",
+                detail=(
+                    f"Scratchpad OCR service unavailable: {exc}"
+                    if resolved_lang == "en"
+                    else f"上游视觉识图服务暂时不可用，请稍后重试或检查 .env 配置：{exc}"
+                ),
             ) from exc
 
     @app.get("/api/students/{student_id}/traces/summary")
@@ -617,7 +719,13 @@ def create_app(
         }
 
     @app.post("/api/students/{student_id}/traces")
-    def submit_trace(student_id: str, req: SubmitTraceRequest) -> dict:
+    def submit_trace(
+        student_id: str,
+        req: SubmitTraceRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
@@ -643,13 +751,22 @@ def create_app(
         hotspots = extract_hotspots(req.events)
         try:
             recall_qs = generate_cued_recall_questions(
-                problem, combined_draft, req.events, active_llm, req.crossed_out_notes
+                problem,
+                combined_draft,
+                req.events,
+                active_llm,
+                req.crossed_out_notes,
+                lang=resolved_lang,
             )
-            micro_probes = generate_micro_probes(problem, combined_draft, active_llm)
+            micro_probes = generate_micro_probes(problem, combined_draft, active_llm, lang=resolved_lang)
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"上游追问与探针生成服务暂时不可用，草稿已安全保存：{exc}",
+                detail=(
+                    f"Follow-up generation service unavailable (draft safely saved): {exc}"
+                    if resolved_lang == "en"
+                    else f"上游追问与探针生成服务暂时不可用，草稿已安全保存：{exc}"
+                ),
             ) from exc
         return {
             "trace_id": trace.trace_id,
@@ -678,7 +795,10 @@ def create_app(
     def export_bundle(
         student_id: str,
         unit_id: str | None = Query(default=None),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> Response:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             traces = store.list_traces(student_id)
         except ValueError as exc:
@@ -711,13 +831,17 @@ def create_app(
         # Graceful degradation: never lose student drafts if upstream LLM is down
         try:
             profile = distill_student_profile(
-                student_id, scoped_traces, active_llm, readiness=readiness
+                student_id, scoped_traces, active_llm, readiness=readiness, lang=resolved_lang
             )
         except Exception:  # noqa: BLE001
             profile = store.load_profile(student_id) or StudentProfile(
                 student_id=student_id,
                 common_blindspots=list(readiness.detected_blindspots) if readiness else [],
-                summary="(上游模型暂不可用，已导出原始采集数据与热身盲区基线)",
+                summary=(
+                    "(Upstream model temporarily unavailable; exported raw traces and readiness baseline.)"
+                    if resolved_lang == "en"
+                    else "(上游模型暂不可用，已导出原始采集数据与热身盲区基线)"
+                ),
                 sample_count=len(scoped_traces),
             )
         store.save_profile(student_id, profile)
@@ -745,8 +869,11 @@ def create_app(
         student_id: str,
         unit_id: str | None = Query(default=None),
         max_problems: int = Query(default=4, ge=1, le=24),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> dict:
         """Local zero-GPU demo shortcut: simulates Colab pipeline and auto-imports teaching bundle."""
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             traces = store.list_traces(student_id)
         except ValueError as exc:
@@ -759,7 +886,11 @@ def create_app(
             if not snapshot:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"单元 {scoped_unit} 暂无题目，请先录入或导入题目。",
+                    detail=(
+                        f"Unit {scoped_unit} currently has no problems. Please add or import problems first."
+                        if resolved_lang == "en"
+                        else f"单元 {scoped_unit} 暂无题目，请先录入或导入题目。"
+                    ),
                 )
             scoped_traces = [
                 t for t in traces if _resolve_problem_unit(t.problem_id) == scoped_unit
@@ -779,7 +910,7 @@ def create_app(
 
         try:
             profile = distill_student_profile(
-                student_id, scoped_traces, active_llm, readiness=readiness
+                student_id, scoped_traces, active_llm, readiness=readiness, lang=resolved_lang
             )
             store.save_profile(student_id, profile)
 
@@ -799,12 +930,17 @@ def create_app(
                     llm=active_llm,
                     max_problems=max_problems,
                     teaching_item_builder=build_teaching_item,
+                    lang=resolved_lang,
                 )
                 items = store.import_teaching_bundle(student_id, t_zip)
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"生成教学包失败（上游模型服务异常或不可用）：{exc}",
+                detail=(
+                    f"Failed to generate teaching bundle (upstream model unavailable): {exc}"
+                    if resolved_lang == "en"
+                    else f"生成教学包失败（上游模型服务异常或不可用）：{exc}"
+                ),
             ) from exc
         return {"imported_count": len(items), "student_id": student_id}
 
@@ -827,7 +963,10 @@ def create_app(
     def byo_profile_prompt(
         student_id: str,
         unit_id: str | None = Query(default=None),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             traces = store.list_traces(student_id)
         except ValueError as exc:
@@ -858,6 +997,7 @@ def create_app(
                 traces,
                 readiness=readiness,
                 domains=domains or None,
+                lang=resolved_lang,
             ),
             "trace_count": len(traces),
         }
@@ -869,11 +1009,17 @@ def create_app(
             profile = import_byo_profile_json(student_id, req.raw_json, sample_count=len(traces))
             store.save_profile(student_id, profile)
         except Exception as exc:  # noqa: BLE001
-            raise HTTPException(status_code=400, detail=f"画像 JSON 解析失败: {exc}") from exc
+            raise HTTPException(status_code=400, detail=f"Profile JSON parse error: {exc}") from exc
         return profile.model_dump()
 
     @app.post("/api/students/{student_id}/byo/teaching-prompt")
-    def byo_teaching_prompt(student_id: str, req: ByoTeachingPromptRequest) -> dict:
+    def byo_teaching_prompt(
+        student_id: str,
+        req: ByoTeachingPromptRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
@@ -898,10 +1044,16 @@ def create_app(
             if matching_trace
             else ""
         )
-        return {"prompt": build_byo_teaching_prompt(problem, variant, draft, profile)}
+        return {"prompt": build_byo_teaching_prompt(problem, variant, draft, profile, lang=resolved_lang)}
 
     @app.post("/api/students/{student_id}/byo/import-teaching")
-    def byo_import_teaching(student_id: str, req: ByoImportTeachingRequest) -> dict:
+    def byo_import_teaching(
+        student_id: str,
+        req: ByoImportTeachingRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         problem = registry.get_problem(req.problem_id)
         if problem is None:
             raise HTTPException(status_code=404, detail=f"Unknown problem_id: {req.problem_id}")
@@ -923,10 +1075,17 @@ def create_app(
                 if matching_trace
                 else ""
             )
-            item = import_byo_teaching_json(req.raw_json, problem, variant, draft)
+            item = import_byo_teaching_json(req.raw_json, problem, variant, draft, lang=resolved_lang)
             store.upsert_teaching_item(student_id, item)
         except Exception as exc:  # noqa: BLE001
-            raise HTTPException(status_code=400, detail=f"教学 JSON 解析失败: {exc}") from exc
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Teaching JSON parse error: {exc}"
+                    if resolved_lang == "en"
+                    else f"教学 JSON 解析失败: {exc}"
+                ),
+            ) from exc
         return {"saved": True, "item_id": item.item_id}
 
     # --- Audit Endpoints ---
@@ -1015,7 +1174,10 @@ def create_app(
         student_id: str,
         item_id: str,
         mode: Literal["treatment", "control"] = Query(default="treatment"),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             items = store.list_teaching_items(student_id)
             decisions = store.get_audit_decisions(student_id)
@@ -1029,7 +1191,11 @@ def create_app(
         if audit_status == "rejected_fallacy":
             raise HTTPException(
                 status_code=403,
-                detail="该题项已被主导者抽检标记为存在伪证，已拦截不向学生展示。请重新生成或通过 BYO-Chat 修正后再审。",
+                detail=(
+                    "This teaching item was rejected for a mathematical fallacy during audit and is blocked from student view. Regenerate or repair it via BYO-Chat before re-approving."
+                    if resolved_lang == "en"
+                    else "该题项已被主导者抽检标记为存在伪证，已拦截不向学生展示。请重新生成或通过 BYO-Chat 修正后再审。"
+                ),
             )
 
         prob = registry.get_problem(item.problem_id)
@@ -1086,7 +1252,14 @@ def create_app(
         return payload
 
     @app.post("/api/students/{student_id}/teaching/{item_id}/cloze")
-    def submit_cloze(student_id: str, item_id: str, req: ClozeSubmitRequest) -> dict:
+    def submit_cloze(
+        student_id: str,
+        item_id: str,
+        req: ClozeSubmitRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             items = store.list_teaching_items(student_id)
         except ValueError as exc:
@@ -1095,15 +1268,26 @@ def create_app(
         if item is None:
             raise HTTPException(status_code=404, detail=f"TeachingItem not found: {item_id}")
         try:
-            return evaluate_cloze_and_hint(item, req.student_fill, active_llm)
+            return evaluate_cloze_and_hint(item, req.student_fill, active_llm, lang=resolved_lang)
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"上游判分服务暂时不可用，请稍后重试：{exc}",
+                detail=(
+                    f"Grading service temporarily unavailable: {exc}"
+                    if resolved_lang == "en"
+                    else f"上游判分服务暂时不可用，请稍后重试：{exc}"
+                ),
             ) from exc
 
     @app.post("/api/students/{student_id}/teaching/{item_id}/variant-submit")
-    def submit_variant_proof(student_id: str, item_id: str, req: VariantSubmitRequest) -> dict:
+    def submit_variant_proof(
+        student_id: str,
+        item_id: str,
+        req: VariantSubmitRequest,
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> dict:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             items = store.list_teaching_items(student_id)
         except ValueError as exc:
@@ -1117,12 +1301,16 @@ def create_app(
 
         try:
             result = evaluate_variant_submission(
-                var_prob, item, req.student_proof, mode=req.mode, llm=active_llm
+                var_prob, item, req.student_proof, mode=req.mode, llm=active_llm, lang=resolved_lang
             )
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(
                 status_code=502,
-                detail=f"变体证明判题服务暂不可用，请稍后重试：{exc}",
+                detail=(
+                    f"Variant proof verifier unavailable: {exc}"
+                    if resolved_lang == "en"
+                    else f"变体证明判题服务暂不可用，请稍后重试：{exc}"
+                ),
             ) from exc
 
         sub_id = f"sub_{uuid.uuid4().hex[:16]}"
@@ -1167,12 +1355,17 @@ def create_app(
         student_id: str,
         unit_id: str | None = Query(default=None),
         skill_category: str | None = Query(default=None),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
     ) -> list[dict]:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         try:
             items = store.list_teaching_items(student_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return build_patchbook(items, unit_id=unit_id, skill_category=skill_category)
+        return build_patchbook(
+            items, unit_id=unit_id, skill_category=skill_category, lang=resolved_lang
+        )
 
     # --- Experiment Analytics & Export Endpoints ---
     @app.get("/api/analytics/metrics")
@@ -1197,11 +1390,17 @@ def create_app(
         )
 
     @app.get("/api/analytics/export.md", response_class=PlainTextResponse)
-    def download_analytics_md(unit_id: str | None = Query(default=None)) -> Response:
+    def download_analytics_md(
+        unit_id: str | None = Query(default=None),
+        lang: str | None = Query(default=None),
+        x_app_lang: str | None = Header(default=None, alias="X-App-Lang"),
+    ) -> Response:
+        resolved_lang = _resolve_lang(lang, x_app_lang)
         md_text = export_experiment_markdown(
             store,
             unit_id=unit_id,
             problem_unit_map=_problem_unit_map(),
+            lang=resolved_lang,
         )
         return Response(
             content=md_text.encode("utf-8"),

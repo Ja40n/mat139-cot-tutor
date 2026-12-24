@@ -124,3 +124,173 @@ def test_all_7_units_english_metadata_primers_and_worked_examples_have_zero_cjk(
                     _assert_no_cjk(ex.short_proof, f"{prob.problem_id}.ex{idx}.short_proof")
                     _assert_balanced_latex(ex.title_en, f"{prob.problem_id}.ex{idx}.title_en")
                     _assert_balanced_latex(ex.key_idea_en, f"{prob.problem_id}.ex{idx}.key_idea_en")
+
+
+def test_full_english_api_workflow_has_zero_cjk_across_all_endpoints(tmp_path: Path):
+    app = create_app(data_dir=tmp_path / "data", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+    en_headers = {"X-App-Lang": "en"}
+
+    # 1. Status exposes bilingual config
+    st = client.get("/api/status").json()
+    assert st["default_lang"] in ("en", "zh")
+    assert set(st["supported_langs"]) == {"en", "zh"}
+    assert set(st["meta_skill_categories_by_lang"].keys()) == {"en", "zh"}
+    _assert_no_cjk(json.dumps(st["meta_skill_categories_by_lang"]["en"], ensure_ascii=False), "status.skills.en")
+
+    # 2. Units & Primers in English
+    units = client.get("/api/units?lang=en").json()
+    for u in units:
+        _assert_no_cjk(u["title"], f"api.units.{u['unit_id']}.title")
+        _assert_no_cjk(u["description"], f"api.units.{u['unit_id']}.description")
+
+    primer = client.get("/api/units/mat139_darboux/primer?lang=en").json()
+    _assert_no_cjk(json.dumps(primer, ensure_ascii=False), "api.primer.darboux.en")
+
+    # 3. Readiness check in English
+    answers = {q["question_id"]: 0 for q in primer["readiness_quiz"]}
+    rc = client.post(
+        "/api/students/en_stu/readiness-check?unit_id=mat139_darboux",
+        json={"answers": answers},
+        headers=en_headers,
+    )
+    assert rc.status_code == 200
+    _assert_no_cjk(json.dumps(rc.json(), ensure_ascii=False), "api.readiness_check.en")
+
+    # 4. Trace submission (cued recall + micro-probes) in English
+    probs = client.get("/api/units/mat139_darboux/problems").json()
+    core = next(p for p in probs if p["role"] == "core")
+    tr = client.post(
+        "/api/students/en_stu/traces",
+        json={
+            "trace_id": "tr_en_1",
+            "problem_id": core["problem_id"],
+            "draft_text": "I want to use Darboux upper and lower sums with a partition P.",
+            "events": [{"timestamp_ms": 9500, "kind": "pause", "payload": "9500ms"}],
+        },
+        headers=en_headers,
+    )
+    assert tr.status_code == 200
+    _assert_no_cjk(json.dumps(tr.json(), ensure_ascii=False), "api.traces.en")
+
+    # 5. Dry-run generation + Audit + Teaching view + Cloze + Variant + Patchbook in English
+    dr = client.post(
+        "/api/students/en_stu/dry-run-generate?unit_id=mat139_darboux&max_problems=2",
+        headers=en_headers,
+    )
+    assert dr.status_code == 200
+    assert dr.json()["imported_count"] == 2
+
+    items = client.get("/api/students/en_stu/teaching-items?unit_id=mat139_darboux").json()
+    item_id = items[0]["item_id"]
+
+    tv = client.get(f"/api/students/en_stu/teaching/{item_id}?mode=treatment", headers=en_headers)
+    assert tv.status_code == 200
+    _assert_no_cjk(json.dumps(tv.json(), ensure_ascii=False), "api.teaching_view.en")
+
+    cloze_bad = client.post(
+        f"/api/students/en_stu/teaching/{item_id}/cloze",
+        json={"student_fill": "not sure"},
+        headers=en_headers,
+    )
+    assert cloze_bad.status_code == 200
+    _assert_no_cjk(json.dumps(cloze_bad.json(), ensure_ascii=False), "api.cloze_bad.en")
+
+    cloze_ok = client.post(
+        f"/api/students/en_stu/teaching/{item_id}/cloze",
+        json={"student_fill": "Use Darboux criterion with partition P so U(f,P) - L(f,P) < epsilon"},
+        headers=en_headers,
+    )
+    assert cloze_ok.status_code == 200
+    assert cloze_ok.json()["is_correct"] is True
+    _assert_no_cjk(json.dumps(cloze_ok.json(), ensure_ascii=False), "api.cloze_ok.en")
+
+    var_fail = client.post(
+        f"/api/students/en_stu/teaching/{item_id}/variant-submit",
+        json={"mode": "treatment", "student_proof": "stuck"},
+        headers=en_headers,
+    )
+    assert var_fail.status_code == 200
+    _assert_no_cjk(json.dumps(var_fail.json(), ensure_ascii=False), "api.variant_fail.en")
+
+    var_ok = client.post(
+        f"/api/students/en_stu/teaching/{item_id}/variant-submit",
+        json={
+            "mode": "treatment",
+            "student_proof": "Since f is bounded on [a,b], given epsilon > 0 choose a Darboux partition P so U(f,P) - L(f,P) < epsilon.",
+        },
+        headers=en_headers,
+    )
+    assert var_ok.status_code == 200
+    assert var_ok.json()["is_rigorous"] is True
+    _assert_no_cjk(json.dumps(var_ok.json(), ensure_ascii=False), "api.variant_ok.en")
+
+    pb = client.get("/api/students/en_stu/patchbook?lang=en")
+    assert pb.status_code == 200
+    assert len(pb.json()) >= 1
+    _assert_no_cjk(json.dumps(pb.json(), ensure_ascii=False), "api.patchbook.en")
+
+    # 6. Similar problem + Custom intake + BYO prompts + Markdown report in English
+    sim = client.post(f"/api/problems/{core['problem_id']}/similar", headers=en_headers)
+    assert sim.status_code == 200
+    _assert_no_cjk(json.dumps(sim.json(), ensure_ascii=False), "api.similar.en")
+
+    intake = client.post(
+        "/api/problems/intake",
+        json={
+            "latex_statement": "Prove that for every invertible matrix $A$, $(A^{-1})^{-1} = A$.",
+            "domain_hint": "Linear Algebra",
+        },
+        headers=en_headers,
+    )
+    assert intake.status_code == 200
+    _assert_no_cjk(json.dumps(intake.json(), ensure_ascii=False), "api.intake.en")
+
+    byo_intake = client.post(
+        "/api/problems/intake/byo-prompt",
+        json={"latex_statement": "Prove that $\\sqrt{2}$ is irrational."},
+        headers=en_headers,
+    )
+    assert byo_intake.status_code == 200
+    _assert_no_cjk(byo_intake.json()["prompt"], "api.byo_intake_prompt.en")
+
+    byo_prof = client.post("/api/students/en_stu/byo/profile-prompt", headers=en_headers)
+    assert byo_prof.status_code == 200
+    _assert_no_cjk(byo_prof.json()["prompt"], "api.byo_profile_prompt.en")
+
+    byo_teach = client.post(
+        "/api/students/en_stu/byo/teaching-prompt",
+        json={"problem_id": core["problem_id"]},
+        headers=en_headers,
+    )
+    assert byo_teach.status_code == 200
+    _assert_no_cjk(byo_teach.json()["prompt"], "api.byo_teaching_prompt.en")
+
+    md = client.get("/api/analytics/export.md?lang=en")
+    assert md.status_code == 200
+    assert "Controlled Experiment Report" in md.text
+    _assert_no_cjk(md.text, "api.analytics_md.en")
+
+    ocr = client.post(
+        "/api/ocr-scratchpad",
+        json={"problem_id": core["problem_id"], "image_data_url": "data:image/png;base64,AA=="},
+        headers=en_headers,
+    )
+    assert ocr.status_code == 200
+    _assert_no_cjk(json.dumps(ocr.json(), ensure_ascii=False), "api.ocr_scratchpad.en")
+
+
+def test_all_7_units_english_dry_run_produces_zero_cjk(tmp_path: Path):
+    app = create_app(data_dir=tmp_path / "data", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+    for uid in BUILTIN_UNITS:
+        sid = f"stu_{uid}"
+        dr = client.post(
+            f"/api/students/{sid}/dry-run-generate?unit_id={uid}&max_problems=2&lang=en"
+        )
+        assert dr.status_code == 200
+        items = client.get(f"/api/students/{sid}/teaching-items?unit_id={uid}").json()
+        assert len(items) == 2
+        for row in items:
+            tv = client.get(f"/api/students/{sid}/teaching/{row['item_id']}?lang=en").json()
+            _assert_no_cjk(json.dumps(tv, ensure_ascii=False), f"{uid}.{row['item_id']}.en")

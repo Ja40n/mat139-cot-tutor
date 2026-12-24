@@ -51,3 +51,10 @@ def normalize_lang(lang: str | None, default: SupportedLang | None = None) -> Su
 def get_meta_skill_categories(lang: str | None = "en") -> dict[str, str]:
     resolved = normalize_lang(lang, default="en")
     return dict(META_SKILL_CATEGORIES_EN if resolved == "en" else META_SKILL_CATEGORIES_ZH)
+
+
+def lang_prompt_instruction(lang: str | None = "zh") -> str:
+    resolved = normalize_lang(lang, default="zh")
+    if resolved == "en":
+        return "Respond in English (natural university mathematics style; zero Chinese characters)."
+    return "Respond in Simplified Chinese (keep mathematical notation and LaTeX accurate)."

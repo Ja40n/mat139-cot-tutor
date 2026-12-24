@@ -7,6 +7,8 @@ from typing import Literal, Protocol
 
 from openai import OpenAI
 
+from mat139_tutor.mock_en_templates import EN_DIFF_TEMPLATES, EN_REPAIRS, EN_STRATEGY_LABELS
+
 _FENCE_ALL_RE = re.compile(r"```([a-zA-Z0-9_-]*)\s*(.*?)\s*```", re.DOTALL)
 _UNSET_API_KEYS = {"", "your-api-key-here", "replace_with_your_api_key"}
 # Double-escape single backslashes before explicit LaTeX commands starting with JSON control letters (b,f,n,r,t)
@@ -348,10 +350,31 @@ def _extract_non_calculus_context(user_prompt: str) -> dict | None:
     return _extract_non_series_context(user_prompt)
 
 
-def _humanize_strategy_label(raw: str) -> str:
+def _extract_mock_lang(system_prompt: str, user_prompt: str) -> str:
+    data = _parse_json_dict_safe(user_prompt)
+    if data is not None:
+        raw_lang = str(data.get("lang") or "").strip().lower()
+        if raw_lang.startswith("en"):
+            return "en"
+        if raw_lang.startswith("zh"):
+            return "zh"
+    sp_low = (system_prompt or "").lower()
+    if "respond in english" in sp_low or "output in english" in sp_low:
+        return "en"
+    return "zh"
+
+
+def _humanize_strategy_label(raw: str, lang: str = "zh") -> str:
     cleaned = (raw or "").strip()
+    is_en = (lang or "").lower().startswith("en")
     if not cleaned:
-        return "按定义逐步展开推导"
+        return "Unfold definitions step by step" if is_en else "按定义逐步展开推导"
+    if is_en:
+        if cleaned.lower() in EN_STRATEGY_LABELS:
+            return EN_STRATEGY_LABELS[cleaned.lower()]
+        if "_" in cleaned and cleaned.isascii():
+            return cleaned.replace("_", " ").title()
+        return cleaned
     mapping = {
         "single_point_refinement_induction": "单点加细与归纳构造 (Partition Refinement)",
         "darboux_criterion": "Darboux ε-可积准则 (U(f,P) - L(f,P) < ε)",
@@ -472,7 +495,7 @@ def _infer_mock_domain_and_skill(statement: str, domain_hint: str) -> tuple[str,
     return domain, skill
 
 
-def _build_mock_intake_payload(user_prompt: str) -> dict:
+def _build_mock_intake_payload(user_prompt: str, *, is_en: bool = False) -> dict:
     req = _parse_json_dict_safe(user_prompt) or {}
     statement = str(req.get("latex_statement") or user_prompt).strip()
     domain_hint = str(req.get("domain_hint") or "").strip()
@@ -599,36 +622,86 @@ def _build_mock_intake_payload(user_prompt: str) -> dict:
                 "Justify each step cleanly without circular reasoning",
             ],
         },
-        "worked_examples": [
-            {
-                "title": f"{domain} 例题 1：最小原型示范",
-                "statement_latex": f"先看基础原型（{domain}）：在简单参数下证明核心结论成立。",
-                "key_idea": "第一步先写清定义与前提，避免直接跳结论。",
-                "short_proof": f"设题设条件成立。按 {domain} 核心定义展开并核验边界条件，逐步推导出目标结论，证毕。",
-            },
-            {
-                "title": f"{domain} 例题 2：常见陷阱对照",
-                "statement_latex": f"再看进阶示例（{domain}）：当条件带有额外约束时证明命题成立。",
-                "key_idea": "注意量词顺序或前提约束不可省略。",
-                "short_proof": "先显式验证全部前提条件与变量作用域，再复用同一主干策略完成推导，证毕。",
-            },
-        ],
+        "worked_examples": (
+            [
+                {
+                    "title": f"{domain} Worked Example 1: Minimal Prototype",
+                    "statement_latex": f"Warm-up prototype ({domain}): prove the core claim under simplified parameters.",
+                    "key_idea": "State all definitions and hypotheses explicitly before manipulating expressions.",
+                    "short_proof": f"Assume the given hypotheses hold. Unfold the core {domain} definitions, verify boundary conditions, and deduce the target claim step by step.",
+                },
+                {
+                    "title": f"{domain} Worked Example 2: Common Trap Contrast",
+                    "statement_latex": f"Follow-up example ({domain}): prove the claim when an extra domain or boundary constraint is present.",
+                    "key_idea": "Do not omit quantifier order or boundary-case checks.",
+                    "short_proof": "Explicitly verify every hypothesis and variable domain, then reuse the same main proof structure to conclude rigorously.",
+                },
+            ]
+            if is_en
+            else [
+                {
+                    "title": f"{domain} 例题 1：最小原型示范",
+                    "statement_latex": f"先看基础原型（{domain}）：在简单参数下证明核心结论成立。",
+                    "key_idea": "第一步先写清定义与前提，避免直接跳结论。",
+                    "short_proof": f"设题设条件成立。按 {domain} 核心定义展开并核验边界条件，逐步推导出目标结论，证毕。",
+                },
+                {
+                    "title": f"{domain} 例题 2：常见陷阱对照",
+                    "statement_latex": f"再看进阶示例（{domain}）：当条件带有额外约束时证明命题成立。",
+                    "key_idea": "注意量词顺序或前提约束不可省略。",
+                    "short_proof": "先显式验证全部前提条件与变量作用域，再复用同一主干策略完成推导，证毕。",
+                },
+            ]
+        ),
     }
 
 
-def _build_mock_similar_payload(user_prompt: str) -> dict:
+def _build_mock_similar_payload(user_prompt: str, *, is_en: bool = False) -> dict:
     payload = _parse_json_dict_safe(user_prompt) or {}
-    title = str(payload.get("title") or "数学证明").strip()
+    title = str(payload.get("title") or ("Math Proof" if is_en else "数学证明")).strip()
     domain = str(payload.get("domain") or "General Mathematics").strip()
     stmt = str(payload.get("latex_statement") or "").strip()
     existing_count = len(payload.get("existing_statements") or [])
     idx = existing_count + 1
     strategies = _mock_str_list(payload.get("valid_strategies")) or ["direct_proof"]
-    checks = _mock_str_list(payload.get("mandatory_checks")) or [
-        "显式核验所有题设前提与变量定义域",
-        "每步推导均给出明确数学依据",
-    ]
+    checks = _mock_str_list(payload.get("mandatory_checks")) or (
+        [
+            "Explicitly verify all given hypotheses and variable domains",
+            "Justify every step with a clear mathematical reason",
+        ]
+        if is_en
+        else [
+            "显式核验所有题设前提与变量定义域",
+            "每步推导均给出明确数学依据",
+        ]
+    )
     skill = str(payload.get("skill_category") or "general_proof_strategy")
+    if is_en:
+        return {
+            "title": f"Similar Problem #{idx}: {title}",
+            "domain": domain,
+            "latex_statement": f"(Similar Practice #{idx} · {domain}) Prove the analogous statement after rescaling the parameter to $k = {idx + 1}$ while preserving the structure of: {stmt}",
+            "assumptions": _mock_str_list(payload.get("assumptions")) or [f"Parameter $k = {idx + 1} > 0$ satisfies all original hypotheses"],
+            "goal": str(payload.get("goal") or "Prove the analogous conclusion rigorously"),
+            "proof_methods": strategies,
+            "valid_strategies": strategies,
+            "mandatory_checks": checks,
+            "common_misconceptions": _mock_str_list(payload.get("common_misconceptions")) or ["Overlooking hypothesis checks after rescaling parameters"],
+            "skill_category": skill,
+            "ai_reference_proof": (
+                f"Step 1: State all hypotheses and verify domain/boundary conditions for $k = {idx + 1}$. "
+                f"Step 2: Apply `{strategies[0]}` to develop the core proof chain. "
+                "Step 3: Conclude the target statement rigorously."
+            ),
+            "variant": {
+                "title": f"Similar Problem #{idx} · Transfer Variant",
+                "latex_statement": f"(Transfer Variant #{idx} · {domain}) Replace the constant by a general integer $m \\ge 2$ and prove the analogous result using the same framework.",
+                "assumptions": ["$m \\ge 2$ is an integer satisfying the stated hypotheses"],
+                "goal": "Prove the statement holds for general $m \\ge 2$",
+                "reference_proof": f"Verify all mandatory hypotheses for $m \\ge 2$, then apply `{strategies[0]}` step by step to conclude.",
+                "mandatory_checks": checks,
+            },
+        }
     return {
         "title": f"举一反三 #{idx}：{title}",
         "domain": domain,
@@ -824,10 +897,12 @@ class OfflineMockLLMClient:
         self, tier: Literal["fast", "strong"], system_prompt: str, user_prompt: str
     ) -> dict:
         sp = system_prompt.lower()
+        lang = _extract_mock_lang(system_prompt, user_prompt)
+        is_en = lang == "en"
         if "similar problem" in sp:
-            return _build_mock_similar_payload(user_prompt)
+            return _build_mock_similar_payload(user_prompt, is_en=is_en)
         if "problem intake" in sp:
-            return _build_mock_intake_payload(user_prompt)
+            return _build_mock_intake_payload(user_prompt, is_en=is_en)
         if "rewrite proof" in sp:
             payload = _parse_json_dict_safe(user_prompt) or {}
             prev = str(payload.get("previous_proof") or "").strip()
@@ -844,17 +919,35 @@ class OfflineMockLLMClient:
                 "dominant_intuitions": ["prefers_direct_algebraic_bound", "checks_dominant_term"],
                 "common_blindspots": ["forgets_positivity_hypothesis", "inequality_direction_flip"],
                 "preferred_tone": "intuitive_step_by_step",
-                "summary": "倾向先直接放缩或看主导项，但容易忽略正项/单调性前提及分母减项后的不等号方向。",
+                "summary": (
+                    "Tends to jump to direct algebraic estimates or dominant-term intuition, while occasionally skipping positivity/continuity hypotheses or reversing inequality directions."
+                    if is_en
+                    else "倾向先直接放缩或看主导项，但容易忽略正项/单调性前提及分母减项后的不等号方向。"
+                ),
             }
         non_series = _extract_non_series_context(user_prompt)
         if "cued recall" in sp:
             if non_series is not None:
                 domain = str(non_series.get("domain") or "General Mathematics")
                 title = str(non_series.get("title") or domain)
+                if is_en:
+                    return {
+                        "questions": [
+                            f"While working on this {domain} proof ({title}), which definition or strategy were you planning to use where you paused or edited?",
+                            "When you erased or hesitated on that step, were you unsure whether a hypothesis held or stuck on the next logical transition?",
+                        ]
+                    }
                 return {
                     "questions": [
                         f"在解这道 {domain} 题（{title}）时，你刚才停顿或修改的地方原本想用哪一条定义或策略？",
                         "删掉或犹豫那一步，是因为不确定某个前提条件是否满足，还是推导方向卡住了？",
+                    ]
+                }
+            if is_en:
+                return {
+                    "questions": [
+                        "At the place where you paused or edited your draft, which convergence test were you considering first?",
+                        "Did you erase that step because the inequality reversed direction, or because you were unsure about a hypothesis?",
                     ]
                 }
             return {
@@ -866,17 +959,46 @@ class OfflineMockLLMClient:
         if "micro-probe" in sp:
             if non_series is not None:
                 domain = str(non_series.get("domain") or "General Mathematics")
-                strategies = _mock_str_list(non_series.get("valid_strategies")) or ["展开定义直接推导"]
-                checks = _mock_str_list(non_series.get("mandatory_checks")) or ["显式核验题设前提"]
+                strategies = _mock_str_list(non_series.get("valid_strategies")) or (
+                    ["Unfold definitions directly"] if is_en else ["展开定义直接推导"]
+                )
+                checks = _mock_str_list(non_series.get("mandatory_checks")) or (
+                    ["Explicitly verify every hypothesis"] if is_en else ["显式核验题设前提"]
+                )
                 misconceptions = _mock_str_list(non_series.get("common_misconceptions"))
-                trap = misconceptions[0] if misconceptions else "直接跳步，暂不专门核验前提"
+                trap = misconceptions[0] if misconceptions else (
+                    "Jump ahead without explicitly verifying hypotheses" if is_en else "直接跳步，暂不专门核验前提"
+                )
+                if is_en:
+                    return {
+                        "probes": [
+                            {
+                                "probe_id": "probe_strategy",
+                                "question": f"Facing this {domain} proof, which opening step matches your first instinct?",
+                                "options": [
+                                    f"Try first: {_humanize_strategy_label(strategies[0], 'en')}",
+                                    "Unfold every given definition and the target goal line by line",
+                                    "Try proof by contradiction or contrapositive",
+                                ],
+                            },
+                            {
+                                "probe_id": "probe_condition",
+                                "question": f"Before finalizing a {domain} proof, what do you usually check first?",
+                                "options": [
+                                    checks[0],
+                                    trap,
+                                    "Verify variable domains, quantifier order, and edge cases",
+                                ],
+                            },
+                        ]
+                    }
                 return {
                     "probes": [
                         {
                             "probe_id": "probe_strategy",
                             "question": f"面对这道 {domain} 证明题，你第一直觉更倾向哪一步？",
                             "options": [
-                                f"优先尝试：{_humanize_strategy_label(strategies[0])}",
+                                f"优先尝试：{_humanize_strategy_label(strategies[0], 'zh')}",
                                 "先逐条展开已知定义和待证目标",
                                 "尝试反证法或逆否命题",
                             ],
@@ -888,6 +1010,29 @@ class OfflineMockLLMClient:
                                 checks[0],
                                 trap,
                                 "先补全变量作用域与边界情形",
+                            ],
+                        },
+                    ]
+                }
+            if is_en:
+                return {
+                    "probes": [
+                        {
+                            "probe_id": "probe_strategy",
+                            "question": "Seeing this series proof, what is your natural first instinct?",
+                            "options": [
+                                "Inspect dominant powers and apply the Limit Comparison Test (LCT)",
+                                "Construct an explicit inequality for the Direct Comparison Test (DCT)",
+                                "Check the nth-term limit or apply the Ratio Test",
+                            ],
+                        },
+                        {
+                            "probe_id": "probe_condition",
+                            "question": "Before invoking a comparison test, what do you usually verify first?",
+                            "options": [
+                                "Explicitly verify that all terms are eventually positive",
+                                "Bound directly without writing positivity conditions",
+                                "Check whether the terms are eventually decreasing",
                             ],
                         },
                     ]
@@ -999,8 +1144,22 @@ class OfflineMockLLMClient:
                 domain = str(non_calc.get("domain") or "General Mathematics")
                 title = str(non_calc.get("title") or domain)
                 strategies = _mock_str_list(non_calc.get("valid_strategies")) or ["direct proof"]
-                checks = _mock_str_list(non_calc.get("mandatory_checks")) or ["显式核验题设前提与定义作用域"]
+                checks = _mock_str_list(non_calc.get("mandatory_checks")) or (
+                    ["Explicitly verify given hypotheses and variable domains"]
+                    if is_en
+                    else ["显式核验题设前提与定义作用域"]
+                )
                 ref_proof = str(non_calc.get("reference_proof") or "Verified formal proof.").strip()
+                if is_en:
+                    check_line = "; ".join(checks[:2])
+                    return {
+                        "repaired_cot": (
+                            f"Step 1 (Keep Intuition): You already identified the core structure of {domain} ({title}).\n"
+                            f"Step 2 (Minimal Edit): Follow '{strategies[0]}' and explicitly verify the mandatory checks: {check_line}.\n"
+                            "Step 3: Justify each step clearly and conclude the target statement."
+                        ),
+                        "formal_proof": ref_proof or "Verified formal proof.",
+                    }
                 check_line = "；".join(checks[:2])
                 return {
                     "repaired_cot": (
@@ -1098,11 +1257,17 @@ class OfflineMockLLMClient:
             }
             payload = _parse_json_dict_safe(user_prompt) or {}
             ref_proof = str(payload.get("reference_proof") or "Verified formal proof.").strip()
+            chosen_repair = EN_REPAIRS[strat] if is_en else repairs[strat]
             return {
-                "repaired_cot": repairs[strat],
+                "repaired_cot": chosen_repair,
                 "formal_proof": ref_proof or "Verified formal proof.",
             }
         if "augment" in sp:
+            if is_en:
+                return {
+                    "draft_cot": "Identified the dominant structure and attempted a direct bound, then got stuck on hypotheses or inequality direction.",
+                    "aligned_correct_cot": "Retained the opening intuition, explicitly verified every required hypothesis, and completed the proof rigorously.",
+                }
             return {
                 "draft_cot": "先看最高次项猜测收敛，试着直接放缩但卡在前提或方向上。",
                 "aligned_correct_cot": "保留起手直觉，补齐判别法硬前提后严谨证毕。",
@@ -1113,11 +1278,52 @@ class OfflineMockLLMClient:
                 domain = str(non_calc.get("domain") or "General Mathematics")
                 title = str(non_calc.get("title") or domain)
                 strategies = _mock_str_list(non_calc.get("valid_strategies")) or ["direct_proof"]
-                checks = _mock_str_list(non_calc.get("mandatory_checks")) or ["显式核验题设前提"]
+                checks = _mock_str_list(non_calc.get("mandatory_checks")) or (
+                    ["Explicitly verify all hypotheses"] if is_en else ["显式核验题设前提"]
+                )
                 misconceptions = _mock_str_list(non_calc.get("common_misconceptions"))
                 skill = str(non_calc.get("skill_category") or "general_proof_strategy").strip()
                 patch_family = str(non_calc.get("patch_family") or skill).strip()
                 patch_slug = re.sub(r"[^a-zA-Z0-9_]+", "_", patch_family.lower()).strip("_") or "general_proof"
+                if is_en:
+                    avoid = misconceptions[0] if misconceptions else "Skipping definition unfolding or omitting mandatory hypotheses"
+                    do_instead = f"Use '{strategies[0]}' and first verify: {'; '.join(checks[:2])}"
+                    return {
+                        "thinking_diff": [
+                            {
+                                "step_index": 1,
+                                "kind": "keep",
+                                "student_segment": f"Identified the core objects and structure in {title}",
+                                "master_segment": "Keep your opening intuition: it already targets the right proof entry point",
+                                "rationale": "Solid opening direction—no need to restart from scratch",
+                            },
+                            {
+                                "step_index": 2,
+                                "kind": "minimal_edit",
+                                "student_segment": avoid,
+                                "master_segment": do_instead,
+                                "rationale": f"Explicitly verifying mandatory checks in {domain} closes the logical gap",
+                            },
+                        ],
+                        "if_then_patch": {
+                            "patch_id": f"patch_{patch_slug}",
+                            "trigger_when": f"When solving {domain} proof problems like '{title}'",
+                            "avoid_habit": avoid,
+                            "do_instead": do_instead,
+                        },
+                        "think_column": [
+                            f"Draft intuition: identify the hypotheses and target structure in {domain}",
+                            f"Minimal pivot: {do_instead}",
+                            "Check every quantifier, domain, and logical transition before concluding",
+                        ],
+                        "formal_column": [
+                            f"State the given assumptions and core definitions in {domain}.",
+                            f"Verify explicitly: {'; '.join(checks[:2])}.",
+                            "Complete the rigorous chain of implications and state the final conclusion.",
+                        ],
+                        "cloze_prompt": f"When completing this {domain} proof, which mandatory hypothesis check must be stated explicitly?",
+                        "cloze_expected_concept": f"{strategies[0]}; {checks[0]}",
+                    }
                 avoid = misconceptions[0] if misconceptions else "跳过定义展开或遗漏关键前提核验"
                 do_instead = f"沿用「{strategies[0]}」并先核验：{'；'.join(checks[:2])}"
                 return {
@@ -1346,7 +1552,7 @@ class OfflineMockLLMClient:
                     "concept": "极限比较判别法 (LCT) 且先验证 a_n > 0, b_n > 0",
                 },
             }
-            tpl = templates[strat]
+            tpl = EN_DIFF_TEMPLATES[strat] if is_en else templates[strat]
             is_series_strat = strat in {
                 "dct_oscillation",
                 "dct_lower_bound",
@@ -1359,7 +1565,31 @@ class OfflineMockLLMClient:
             }
             payload_obj = _parse_json_dict_safe(user_prompt) or {}
             checks = _mock_str_list(payload_obj.get("mandatory_checks"))
-            if is_series_strat:
+            if is_en:
+                if is_series_strat:
+                    keep_student = "Inspected the dominant term structure and convergence behavior"
+                    keep_master = "Keep this intuition: it immediately identifies the right comparison benchmark"
+                    think_open = "Draft intuition: identify dominant growth or sign structure"
+                    think_close = "Verify all hypotheses and state the final convergence conclusion"
+                    formal_col = [
+                        "Explicitly verify every required hypothesis of the chosen test.",
+                        "Compute the required limit, inequality, or improper integral and compare against the threshold.",
+                        "Cite the theorem by name and state the final convergence/divergence conclusion.",
+                    ]
+                else:
+                    domain_label = str(payload_obj.get("domain") or "Calculus Proof").strip()
+                    keep_student = f"Identified the core objects, definitions, and target goal in {domain_label}"
+                    keep_master = "Keep this opening intuition: it already locks onto the right proof entry point"
+                    think_open = f"Draft intuition: unfold {domain_label} definitions and quantifiers"
+                    think_close = "Verify all edge cases and theorem hypotheses, then close the argument"
+                    formal_col = [
+                        f"State the given assumptions and core definitions in {domain_label}.",
+                        *(checks[:2] if checks else ["Verify every theorem hypothesis and complete the key bound/construction."]),
+                        "Link each verified step clearly to the target conclusion.",
+                    ]
+                keep_rationale = "Your opening direction is solid and worth keeping"
+                pivot_prefix = "Minimal pivot: "
+            elif is_series_strat:
                 keep_student = "先观察通项主导结构与收敛趋势"
                 keep_master = "保留这个直觉：它帮你锁定了核心比较对象"
                 think_open = "草稿直觉：先识别主导结构或符号特征"
@@ -1369,6 +1599,8 @@ class OfflineMockLLMClient:
                     "计算所需极限/不等式/积分，并明确与临界值比较。",
                     "引用定理名称写出最终敛散结论。",
                 ]
+                keep_rationale = "起手方向准确，无需推翻重来"
+                pivot_prefix = "最小转折："
             else:
                 domain_label = str(payload_obj.get("domain") or "微积分证明").strip()
                 keep_student = f"先识别 {domain_label} 中的核心对象、定义与待证目标结构"
@@ -1380,6 +1612,8 @@ class OfflineMockLLMClient:
                     *(checks[:2] if checks else ["逐条验证所用定理的硬前提并完成关键放缩/构造。"]),
                     "将各步衔接起来，明确写出最终待证结论。",
                 ]
+                keep_rationale = "起手方向准确，无需推翻重来"
+                pivot_prefix = "最小转折："
             return {
                 "thinking_diff": [
                     {
@@ -1387,7 +1621,7 @@ class OfflineMockLLMClient:
                         "kind": "keep",
                         "student_segment": keep_student,
                         "master_segment": keep_master,
-                        "rationale": "起手方向准确，无需推翻重来",
+                        "rationale": keep_rationale,
                     },
                     {
                         "step_index": 2,
@@ -1405,7 +1639,7 @@ class OfflineMockLLMClient:
                 },
                 "think_column": [
                     think_open,
-                    f"最小转折：{tpl['master_seg']}",
+                    f"{pivot_prefix}{tpl['master_seg']}",
                     think_close,
                 ],
                 "formal_column": formal_col,
@@ -1446,6 +1680,15 @@ class OfflineMockLLMClient:
             ok = any(k in student_fill for k in keywords) or _cloze_matches_expected_concept(
                 raw_fill, expected_concept
             )
+            if is_en:
+                return {
+                    "is_correct": ok,
+                    "feedback": (
+                        "Spot on! You nailed the key proof pivot."
+                        if ok
+                        else "Almost there—review the If-Then patch below and fill in the key strategy and mandatory hypothesis."
+                    ),
+                }
             fail_label = "关键策略与前提" if non_series is not None else "关键判别法与前提"
             return {
                 "is_correct": ok,
@@ -1456,11 +1699,18 @@ class OfflineMockLLMClient:
     def complete_vision_json(
         self, image_data_url: str, system_prompt: str, user_prompt: str
     ) -> dict:
-        if "problem statement ocr" in system_prompt.lower():
+        sp_low = (system_prompt or "").lower()
+        if "problem statement ocr" in sp_low:
             return {
                 "latex_statement": "Prove that for every integer $n$, if $n^2$ is even then $n$ is even.",
                 "extracted_reference_proof": "",
                 "domain_hint": "Number Theory",
+            }
+        if "respond in english" in sp_low or "output in english" in sp_low:
+            return {
+                "transcription": "[Offline mock OCR] Tried direct comparison with 1/n^2, then got stuck on the subtracted term in the denominator.",
+                "crossed_out_notes": ["(n+1)/(n^3-n) <= (n+1)/n^3 (crossed out)"],
+                "hesitation_clues": ["Visible erasure around the inequality sign"],
             }
         return {
             "transcription": "[离线模拟草稿识别] 试着直接比较 1/n^2，但在分母减项处卡住。",

@@ -262,8 +262,9 @@ def run_colab_pipeline_dry_run(
     llm: LLMClient,
     config: ColabTrainConfig | None = None,
     max_problems: int = 4,
-    teaching_item_builder: Callable[[ProofProblem, ProofProblem, str, str, StudentProfile, LLMClient], TeachingItem]
-    | None = None,
+    teaching_item_builder: Callable[..., TeachingItem] | None = None,
+    *,
+    lang: str = "zh",
 ) -> Path:
     """CPU-safe end-to-end simulation of the Colab SFT -> DPO -> batch teaching bundle pipeline."""
     cfg = config or ColabTrainConfig.for_gpu_tier("T4_16G")
@@ -297,6 +298,7 @@ def run_colab_pipeline_dry_run(
         llm=llm,
         target_size=min(cfg.sft_target_size, max(8, len(cores) * 4)),
         min_correct_ratio=cfg.min_correct_ratio,
+        lang=lang,
     )
 
     # Stage 2: Simulated staggered sampling + two-stage judge + cold-start fallback + beta schedule
@@ -306,7 +308,7 @@ def run_colab_pipeline_dry_run(
     for core in cores:
         trace = trace_by_problem.get(core.problem_id)
         draft = _extract_trace_draft(trace) or "Attempted initial proof step and paused."
-        repair = generate_minimal_edit_repair(core, draft, profile, llm)
+        repair = generate_minimal_edit_repair(core, draft, profile, llm, lang=lang)
         repair.prompt = format_proof_prompt(core.latex_statement, core.domain)
         candidates = [repair.chosen, draft]
         judges = [evaluate_proof_two_stage(core, cand, draft, llm) for cand in candidates]
@@ -319,7 +321,10 @@ def run_colab_pipeline_dry_run(
 
         variant = variant_by_core.get(core.problem_id, core)
         if teaching_item_builder is not None:
-            item = teaching_item_builder(core, variant, draft, chosen_cot, profile, llm)
+            try:
+                item = teaching_item_builder(core, variant, draft, chosen_cot, profile, llm, lang=lang)
+            except TypeError:
+                item = teaching_item_builder(core, variant, draft, chosen_cot, profile, llm)
             item.kl_score = chosen_kl
         else:
             item = _default_teaching_item(core, variant, draft, chosen_cot, chosen_kl)

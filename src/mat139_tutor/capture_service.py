@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 
+from mat139_tutor.i18n import lang_prompt_instruction, normalize_lang
 from mat139_tutor.llm_client import LLMClient
 from mat139_tutor.schemas import (
     ProofProblem,
@@ -75,14 +76,20 @@ def extract_hotspots(
 
 
 def transcribe_scratchpad_image(
-    problem: ProofProblem, image_data_url: str, llm: LLMClient
+    problem: ProofProblem,
+    image_data_url: str,
+    llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> dict:
     """Use a vision-capable LLM to transcribe handwritten math drafts and crossed-out attempts."""
+    resolved_lang = normalize_lang(lang, default="zh")
     checks_text = "; ".join(problem.mandatory_checks) if problem.mandatory_checks else "none specified"
     system_prompt = (
         f"You are a university mathematics proof scratchpad vision transcriber specializing in {problem.domain}. "
         "Transcribe handwritten equations, logical steps, and definitions into clean LaTeX/text, and explicitly list any "
         "crossed-out attempts, arrows, or erasures that reveal rejected thoughts. "
+        f"{lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"transcription": str, "crossed_out_notes": [str], "hesitation_clues": [str]}.'
     )
     user_prompt = (
@@ -105,13 +112,22 @@ def generate_cued_recall_questions(
     events: list[TraceEvent],
     llm: LLMClient,
     crossed_out_notes: list[str] | None = None,
+    *,
+    lang: str = "zh",
 ) -> list[str]:
     """Layer 2: Generate 1-3 cued recall questions from hotspots, with empty-draft fallback."""
+    resolved_lang = normalize_lang(lang, default="zh")
+    is_en = resolved_lang == "en"
     hotspots = extract_hotspots(events)
     cleaned_draft = (draft or "").strip()
     crossed = [c for c in (crossed_out_notes or []) if c.strip()]
 
     if not cleaned_draft and not hotspots and not crossed:
+        if is_en:
+            return [
+                "When you first saw this proof problem, what intuition, definition, or opening step came to mind?",
+                "What made it hardest to start writing (e.g., which definition to unfold, which proof method to choose, or checking a hypothesis)?",
+            ]
         return [
             "看到这道证明题的第一眼，你脑子里最先闪过的直觉、定义或想试的第一步是什么？",
             "是什么地方让你觉得第一步下不去笔（比如不确定从哪条定义展开、如何选证明方法，还是卡在某个前提条件）？",
@@ -120,10 +136,12 @@ def generate_cued_recall_questions(
     system_prompt = (
         f"You are conducting retrospective cued recall for a university mathematics student working on a {problem.domain} proof. "
         "Ask 1 to 3 concise, non-judgmental questions about their pauses, deletions, theorem peeks, or crossed-out work "
-        'to surface unspoken thoughts. Return JSON: {"questions": [str]}.'
+        f"to surface unspoken thoughts. {lang_prompt_instruction(resolved_lang)} "
+        'Return JSON: {"questions": [str]}.'
     )
     user_prompt = json.dumps(
         {
+            "lang": resolved_lang,
             "domain": problem.domain,
             "title": problem.title,
             "problem": problem.latex_statement,
@@ -145,6 +163,11 @@ def generate_cued_recall_questions(
     except Exception:  # noqa: BLE001
         questions = []
     if not questions:
+        if is_en:
+            return [
+                "When you first read this proof problem, what definition, theorem, or opening step came to mind?",
+                "Where you paused or edited, which logical step or hypothesis felt uncertain?",
+            ]
         return [
             "看到这道证明题的第一眼，你脑子里最先闪过的直觉、定义或想试的第一步是什么？",
             "你刚才卡住或涂改的地方，当时是觉得哪一步推导或前提走不通？",
@@ -153,12 +176,36 @@ def generate_cued_recall_questions(
 
 
 def generate_micro_probes(
-    problem: ProofProblem, draft: str, llm: LLMClient
+    problem: ProofProblem,
+    draft: str,
+    llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> list[dict]:
     """Layer 3: Generate 1-2 diagnostic multiple-choice micro-probes to surface tacit assumptions."""
+    resolved_lang = normalize_lang(lang, default="zh")
+    is_en = resolved_lang == "en"
     cleaned_draft = (draft or "").strip()
     if not cleaned_draft:
         methods = problem.proof_methods or problem.valid_strategies
+        if is_en:
+            fourth_option = (
+                f"Try candidate strategy first: {', '.join(methods[:2])}"
+                if methods
+                else "Test a concrete small example to build the proof skeleton"
+            )
+            return [
+                {
+                    "probe_id": f"{problem.problem_id}_init_probe",
+                    "question": f"If you had to pick one opening move to test on this {problem.domain} proof, which would you try first?",
+                    "options": [
+                        "Unfold every given definition, variable domain, and target goal step by step",
+                        "Look for a theorem to apply and explicitly verify all of its hypotheses first",
+                        "Try a structured proof tactic such as contradiction, contrapositive, or induction",
+                        fourth_option,
+                    ],
+                }
+            ]
         fourth_option = (
             f"优先尝试候选思路：{', '.join(methods[:2])}"
             if methods
@@ -180,11 +227,12 @@ def generate_micro_probes(
     system_prompt = (
         f"You are generating 1 to 2 short diagnostic micro-probe multiple-choice questions for a {problem.domain} proof attempt. "
         "Design counterfactual or next-step recognition probes that reveal hidden assumptions, quantifier confusion, "
-        "missing hypotheses, or preferred proof heuristics. "
+        f"missing hypotheses, or preferred proof heuristics. {lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"probes": [{"probe_id": str, "question": str, "options": [str]}]}.'
     )
     user_prompt = json.dumps(
         {
+            "lang": resolved_lang,
             "domain": problem.domain,
             "title": problem.title,
             "problem": problem.latex_statement,
@@ -217,6 +265,17 @@ def generate_micro_probes(
                 }
             )
     if not valid:
+        if is_en:
+            return [
+                {
+                    "probe_id": f"{problem.problem_id}_fallback_probe",
+                    "question": "Building on your current draft, which check would you rather inspect first?",
+                    "options": [
+                        "Verify the mandatory hypotheses, quantifier order, and edge cases of your definitions/theorems",
+                        "Switch to an alternative proof method or decompose the target claim differently",
+                    ],
+                }
+            ]
         return [
             {
                 "probe_id": f"{problem.problem_id}_fallback_probe",
@@ -235,12 +294,15 @@ def distill_student_profile(
     traces: list[RawTrace],
     llm: LLMClient,
     readiness: ReadinessAttempt | None = None,
+    *,
+    lang: str = "zh",
 ) -> StudentProfile:
     """Distill a structured StudentProfile from 3-10 rich student traces and readiness signals."""
+    resolved_lang = normalize_lang(lang, default="zh")
     system_prompt = (
         "You are an expert cognitive modeler creating a Student Profile from a small sample (3-10 problems) "
         "of university mathematics proof attempts across domains, including pause/deletion/theorem_peek hotspots, "
-        "readiness diagnostic blindspots, cued recall, and micro-probes. "
+        f"readiness diagnostic blindspots, cued recall, and micro-probes. {lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"dominant_intuitions": [str], "common_blindspots": [str], '
         '"preferred_tone": str, "summary": str}.'
     )
@@ -255,7 +317,7 @@ def distill_student_profile(
         }
         for t in traces
     ]
-    payload: dict = {"student_id": student_id, "traces": condensed}
+    payload: dict = {"lang": resolved_lang, "student_id": student_id, "traces": condensed}
     if readiness is not None:
         payload["readiness_baseline"] = readiness.model_dump()
     raw = llm.complete_json("strong", system_prompt, json.dumps(payload, ensure_ascii=False))

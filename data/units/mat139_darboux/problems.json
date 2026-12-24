@@ -34,14 +34,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_subset_inf_sup",
-        "title": "子集上确界/下确界单调性",
+        "title": "Subset Monotonicity of Infimum & Supremum",
         "kind": "theorem",
-        "statement_latex": "若 $\\emptyset \\neq A \\subseteq B$ 且 $B$ 有界，则 $\\inf B \\le \\inf A \\le \\sup A \\le \\sup B$。",
-        "when_to_use": "在分划加细中比较大区间与切分后子区间上的 $m_k, M_k$。",
+        "statement_latex": "If $\\emptyset \\neq A \\subseteq B$ and $B$ is bounded, then $\\inf B \\le \\inf A \\le \\sup A \\le \\sup B$.",
+        "when_to_use": "Comparing $m_k, M_k$ on an interval against its split subintervals during partition refinement.",
         "mandatory_hypotheses": [
-          "集合非空且 $f$ 有界"
+          "Both sets are non-empty and $f$ is bounded"
         ],
-        "common_trap": "把子集下确界方向写反（误写成 $\\inf A \\le \\inf B$）。"
+        "common_trap": "Reversing subset infimum monotonicity (writing $\\inf A \\le \\inf B$ instead of $\\inf B \\le \\inf A$)."
       }
     ],
     "worked_examples": [
@@ -94,14 +94,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_common_refinement",
-        "title": "共同加细桥接法",
+        "title": "Common Refinement Bridge",
         "kind": "technique",
-        "statement_latex": "对任意两分划 $P_1, P_2$，令 $Q = P_1 \\cup P_2$，则 $L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2)$。",
-        "when_to_use": "比较两个无关分划的上下和，进而比较下积分与上积分。",
+        "statement_latex": "For any two partitions $P_1, P_2$, let $Q = P_1 \\cup P_2$; then $L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2)$.",
+        "when_to_use": "Comparing lower and upper sums across two unrelated partitions, and deducing $\\underline{\\int} f \\le \\overline{\\int} f$.",
         "mandatory_hypotheses": [
-          "$f$ 有界，且分划并集仍为有限点集"
+          "$f$ is bounded and the union of two finite partitions is still a finite partition"
         ],
-        "common_trap": "漏掉固定一个变量再取 $\\sup$ / $\\inf$ 的两步量词论证。"
+        "common_trap": "Skipping the two-step quantifier argument (fix $P_2$ to take $\\sup_{P_1}$, then let $P_2$ vary to take $\\inf_{P_2}$)."
       }
     ],
     "worked_examples": [],
@@ -145,14 +145,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_regular_sum_formulas",
-        "title": "等分划与求和公式",
+        "title": "Uniform Partitions & Summation Identities",
         "kind": "benchmark",
-        "statement_latex": "$\\sum_{i=1}^n i = \\frac{n(n+1)}{2}$，$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$；单调递增时 $m_i = f(x_{i-1}),\\; M_i = f(x_i)$。",
-        "when_to_use": "用定义证明多项式在闭区间上的可积性与积分值。",
+        "statement_latex": "$\\sum_{i=1}^n i = \\frac{n(n+1)}{2}$, $\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$; for increasing $f$, $m_i = f(x_{i-1})$ and $M_i = f(x_i)$.",
+        "when_to_use": "Proving integrability and exact integral values of polynomials directly from Darboux sums.",
         "mandatory_hypotheses": [
-          "验证 $f$ 在子区间上的单调性以确定极值在端点取到"
+          "Verify monotonicity of $f$ on each subinterval so extrema occur at endpoints"
         ],
-        "common_trap": "把 $\\sum_{i=1}^n (i-1)$ 错算成 $\\frac{n(n+1)}{2}$。"
+        "common_trap": "Computing $\\sum_{i=1}^n (i - 1)$ as $\\frac{n(n+1)}{2}$ instead of $\\frac{n(n-1)}{2}$."
       }
     ],
     "worked_examples": [
@@ -204,14 +204,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_regular_sum_formulas",
-        "title": "等分划与平方和公式",
+        "title": "Uniform Partitions & Sum-of-Squares Formula",
         "kind": "benchmark",
-        "statement_latex": "$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$，$\\sum_{j=0}^{n-1} j^2 = \\frac{(n-1)n(2n-1)}{6}$。",
-        "when_to_use": "计算 $x^2$ 在等分划上的 Darboux 上下和。",
+        "statement_latex": "$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$ and $\\sum_{j=0}^{n-1} j^2 = \\frac{(n-1)n(2n-1)}{6}$.",
+        "when_to_use": "Evaluating Darboux upper and lower sums of $x^2$ on uniform partitions.",
         "mandatory_hypotheses": [
-          "需先确认在 $[0, 1]$ 上递增"
+          "Confirm $x^2$ is increasing on $[0, 1]$"
         ],
-        "common_trap": "在负区间上误以为 $x^2$ 依然递增。"
+        "common_trap": "Assuming $x^2$ is also increasing on negative subintervals."
       }
     ],
     "worked_examples": [],
@@ -255,14 +255,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_density_q",
-        "title": "有理数与无理数的稠密性",
+        "title": "Density of Rationals and Irrationals in $\\mathbb{R}$",
         "kind": "theorem",
-        "statement_latex": "对任意实数 $u < v$，开区间 $(u, v)$ 内既存在有理数 $q \\in \\mathbb{Q}$，也存在无理数 $r \\in \\mathbb{R} \\setminus \\mathbb{Q}$。",
-        "when_to_use": "在分段有理/无理函数上计算任意分划子区间的 $m_i$ 与 $M_i$。",
+        "statement_latex": "For every $u < v$, the open interval $(u, v)$ contains both a rational $q \\in \\mathbb{Q}$ and an irrational $r \\in \\mathbb{R} \\setminus \\mathbb{Q}$.",
+        "when_to_use": "Computing $m_i$ and $M_i$ on arbitrary partition subintervals for rational/irrational piecewise functions.",
         "mandatory_hypotheses": [
-          "子区间端点严格满足 $x_{i-1} < x_i$"
+          "Subinterval endpoints satisfy $x_{i-1} < x_i$"
         ],
-        "common_trap": "忘记说明 $P$ 是任意分划导致只排除了某一列分划。"
+        "common_trap": "Testing only uniform partitions $P_n$ instead of an arbitrary partition $P$."
       }
     ],
     "worked_examples": [
@@ -314,14 +314,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_density_q",
-        "title": "稠密性与上确界逼近",
+        "title": "Density & Supremum Approximation",
         "kind": "theorem",
-        "statement_latex": "即便右端点 $x_i$ 为无理数，由 $\\mathbb{Q}$ 的稠密性存在有理数任意逼近 $x_i$，故 $\\sup_{[x_{i-1}, x_i]} g = x_i$。",
-        "when_to_use": "非恒定有理/无理分段函数在任意分划上求 $M_i$。",
+        "statement_latex": "Even if the right endpoint $x_i$ is irrational, density of $\\mathbb{Q}$ yields rationals arbitrarily close to $x_i$, so $\\sup_{[x_{i-1}, x_i]} g = x_i$.",
+        "when_to_use": "Finding $M_i$ on arbitrary partitions for non-constant rational/irrational indicator functions.",
         "mandatory_hypotheses": [
-          "注意不可假设端点 $x_i$ 本身是有理数"
+          "Do not assume partition endpoints $x_i$ are themselves rational"
         ],
-        "common_trap": "误写 $g(x_i) = x_i$ 当作上确界被端点取到。"
+        "common_trap": "Claiming $g(x_i) = x_i$ as if the supremum were always attained at $x_i$."
       }
     ],
     "worked_examples": [],
@@ -364,14 +364,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_epsilon_crit",
-        "title": "Darboux $\\varepsilon$-可积准则",
+        "title": "Darboux $\\varepsilon$-Integrability Criterion",
         "kind": "theorem",
-        "statement_latex": "有界函数 $f$ 在 $[a, b]$ 上可积 $\\iff \\forall \\varepsilon > 0,\\; \\exists$ 分划 $P$ 使 $U(f, P) - L(f, P) < \\varepsilon$。",
-        "when_to_use": "证明一类函数（单调、Lipschitz、连续等）可积而无需知道具体积分值。",
+        "statement_latex": "A bounded function $f$ is integrable on $[a, b]$ $\\iff \\forall \\varepsilon > 0,\\; \\exists$ partition $P$ such that $U(f, P) - L(f, P) < \\varepsilon$.",
+        "when_to_use": "Proving integrability of a class of functions (monotone, Lipschitz, continuous) without knowing the integral value.",
         "mandatory_hypotheses": [
-          "$f$ 有界；先任取 $\\varepsilon > 0$ 再构造 $P$"
+          "$f$ is bounded; fix arbitrary $\\varepsilon > 0$ before choosing $P$"
         ],
-        "common_trap": "忘记处理 $f(b) = f(a)$ 导致分母为零。"
+        "common_trap": "Forgetting to handle the constant case $f(b) = f(a)$ when dividing by $f(b) - f(a)$."
       }
     ],
     "worked_examples": [
@@ -423,14 +423,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_oscillation_bound",
-        "title": "子区间振幅估计 $M_i - m_i$",
+        "title": "Subinterval Oscillation Bound $M_i - m_i$",
         "kind": "technique",
-        "statement_latex": "若对任意 $u, v \\in I$ 有 $f(u) - f(v) \\le C$，则 $\\sup_I f - \\inf_I f \\le C$。",
-        "when_to_use": "非单调函数（如 Lipschitz 或一致连续函数）在子区间上控制 $M_i - m_i$。",
+        "statement_latex": "If $f(u) - f(v) \\le C$ for all $u, v \\in I$, then $\\sup_I f - \\inf_I f \\le C$.",
+        "when_to_use": "Controlling $M_i - m_i$ for non-monotone functions (Lipschitz or uniformly continuous).",
         "mandatory_hypotheses": [
-          "对子区间内任意两点 $u, v$ 均成立"
+          "Bound holds for every pair $u, v$ in the subinterval"
         ],
-        "common_trap": "漏用 $K+1$ 导致 $K=0$ 时除零。"
+        "common_trap": "Dividing by $K$ without guarding against $K = 0$ (use $K + 1$ or separate $K = 0$)."
       }
     ],
     "worked_examples": [],
@@ -473,14 +473,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_cage_technique",
-        "title": "窄区间“关笼子”分划法",
+        "title": "Narrow-Cage Partition Technique",
         "kind": "technique",
-        "statement_latex": "将异常点 $c$ 罩在宽度 $< \\frac{\\varepsilon}{2M}$ 的小区间 $[c-\\delta, c+\\delta] \\subset (a, b)$ 内，其余区间振幅为 $0$。",
-        "when_to_use": "有限个间断点或阶跃函数的 Darboux 可积性证明。",
+        "statement_latex": "Trap an outlier point $c$ inside a tiny subinterval $[c - \\delta, c + \\delta] \\subset (a, b)$ of width $< \\frac{\\varepsilon}{2M}$ while keeping zero oscillation outside.",
+        "when_to_use": "Proving Darboux integrability of functions with finitely many discontinuities or spikes.",
         "mandatory_hypotheses": [
-          "必须确保 $a < c - \\delta < c + \\delta < b$，不越出闭区间边界"
+          "Ensure $a < c - \\delta < c + \\delta < b$ so the partition stays strictly inside $[a, b]$"
         ],
-        "common_trap": "直接写 $P = \\{0, c - \\varepsilon/2, c + \\varepsilon/2, 1\\}$，当 $\\varepsilon$ 很大时端点顺序颠倒甚至越出 $[0, 1]$！"
+        "common_trap": "Writing $P = \\{0, c - \\varepsilon/2, c + \\varepsilon/2, 1\\}$ without capping $\\delta$, which breaks endpoint ordering when $\\varepsilon$ is large."
       }
     ],
     "worked_examples": [
@@ -533,14 +533,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_cage_technique",
-        "title": "跳跃点左邻域隔离",
+        "title": "Left-Neighborhood Jump Isolation",
         "kind": "technique",
-        "statement_latex": "因为闭区间 $[0, 1]$ 包含右端点 $1$，直接取 $P=\\{0,1,2\\}$ 会让 $[0, 1]$ 上 $M_1=3$；需插入 $1-\\delta$ 将跳变压在长度 $\\delta$ 内。",
-        "when_to_use": "证明阶跃函数在闭区间上的可积性与积分值。",
+        "statement_latex": "Since the closed subinterval $[0, 1]$ includes $x = 1$, $P = \\{0, 1, 2\\}$ gives $M_1 = 3$; insert $1 - \\delta$ to confine the jump to a width-$\\delta$ interval.",
+        "when_to_use": "Proving integrability and exact integral value of step functions on closed intervals.",
         "mandatory_hypotheses": [
-          "取 $\\delta = \\min\\{1/2, \\varepsilon/6\\}$ 保证 $0 < 1 - \\delta < 1$"
+          "Choose $\\delta = \\min\\{1/2, \\varepsilon/6\\}$ so $0 < 1 - \\delta < 1$"
         ],
-        "common_trap": "误以为 $[0, 1]$ 不含点 $1$ 而错算 $M_1 = 0$。"
+        "common_trap": "Treating $[0, 1]$ as open at $1$ and erroneously computing $M_1 = 0$."
       }
     ],
     "worked_examples": [],
@@ -584,14 +584,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_sign_preservation",
-        "title": "连续函数的局部保号性",
+        "title": "Local Sign Preservation of Continuous Functions",
         "kind": "theorem",
-        "statement_latex": "若 $f$ 在 $c \\in [a, b]$ 处连续且 $f(c) > 0$，则存在闭子区间 $[u, v] \\subseteq [a, b]$（$u < v$）使 $f(x) \\ge \\frac{f(c)}{2}$ 在 $[u, v]$ 上恒成立。",
-        "when_to_use": "由连续函数在某点严格为正推出其积分严格大于 $0$。",
+        "statement_latex": "If $f$ is continuous at $c \\in [a, b]$ with $f(c) > 0$, then there is a closed subinterval $[u, v] \\subseteq [a, b]$ ($u < v$) on which $f(x) \\ge \\frac{f(c)}{2}$.",
+        "when_to_use": "Deducing a strictly positive integral from a single strictly positive value of a continuous non-negative function.",
         "mandatory_hypotheses": [
-          "必须有连续性前提，并对端点 $c=a$ 或 $c=b$ 取与 $[a, b]$ 的交集"
+          "Continuity at $c$, plus intersecting $[c - \\delta/2, c + \\delta/2]$ with $[a, b]$ in case $c \\in \\{a, b\\}$"
         ],
-        "common_trap": "直接写 $[c-\\delta, c+\\delta] \\subseteq [a, b]$，忽略了 $c$ 恰好是端点 $a$ 或 $b$ 的情况。"
+        "common_trap": "Writing $[c - \\delta, c + \\delta] \\subseteq [a, b]$ directly, which fails when $c = a$ or $c = b$."
       }
     ],
     "worked_examples": [
@@ -643,14 +643,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_dar_sign_preservation",
-        "title": "作差化归非负连续函数",
+        "title": "Reduction to Non-Negative Difference Function",
         "kind": "technique",
-        "statement_latex": "令 $h = g - f \\ge 0$，由 $h$ 连续且 $h(c) > 0$ 导出 $\\int_a^b h > 0$，再用积分线性性拆回。",
-        "when_to_use": "将两个连续函数的严格积分不等式转化为单函数正积分问题。",
+        "statement_latex": "Set $h = g - f \\ge 0$; continuity of $h$ and $h(c) > 0$ yield $\\int_a^b h > 0$, then split back by linearity.",
+        "when_to_use": "Converting a strict integral inequality between two continuous functions into a single-function positive-bump proof.",
         "mandatory_hypotheses": [
-          "$f, g$ 连续（从而 $h = g - f$ 连续且可积）"
+          "Both $f$ and $g$ are continuous (so $h = g - f$ is continuous and integrable)"
         ],
-        "common_trap": "漏处理 $c$ 为端点时的区间交集。"
+        "common_trap": "Forgetting to intersect the neighborhood with $[a, b]$ when $c$ is an endpoint."
       }
     ],
     "worked_examples": [],

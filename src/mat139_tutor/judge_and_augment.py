@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 
+from mat139_tutor.i18n import lang_prompt_instruction, normalize_lang
 from mat139_tutor.llm_client import LLMClient, parse_bool_strict
 from mat139_tutor.schemas import (
     JudgeResult,
@@ -168,17 +169,22 @@ def generate_minimal_edit_repair(
     student_draft: str,
     profile: StudentProfile,
     llm: LLMClient,
+    *,
+    lang: str = "zh",
 ) -> PreferencePair:
     """Generate a minimal-edit master CoT from a stuck student draft for cold-start DPO."""
+    resolved_lang = normalize_lang(lang, default="zh")
     system_prompt = (
         f"You are a minimal-edit repair specialist for {problem.domain} proofs. "
         "Multiple valid master proof paths exist. Starting from the student's draft and cognitive profile, "
         "find the rigorous proof path that modifies the student's thinking the LEAST, unfolding every "
         "implicit expert leap into transparent steps and explicitly satisfying every mandatory check. "
+        f"{lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"repaired_cot": str, "formal_proof": str}.'
     )
     user_prompt = json.dumps(
         {
+            "lang": resolved_lang,
             "domain": problem.domain,
             "title": problem.title,
             "problem": problem.latex_statement,
@@ -214,8 +220,11 @@ def build_sft_dataset(
     llm: LLMClient,
     target_size: int = 80,
     min_correct_ratio: float = 0.5,
+    *,
+    lang: str = "zh",
 ) -> list[dict]:
     """Build style-preserving SFT dataset with anti-degradation ratio (>=50% correct aligned)."""
+    resolved_lang = normalize_lang(lang, default="zh")
     if target_size <= 0 or not bank:
         return []
     effective_ratio = max(0.5, min(0.9, min_correct_ratio))
@@ -248,6 +257,7 @@ def build_sft_dataset(
     aug_system = (
         "You augment university mathematics proof training data matching a student's cognitive style "
         "while preserving strict logical rigor and verifying mandatory checks. "
+        f"{lang_prompt_instruction(resolved_lang)} "
         'Return JSON: {"draft_cot": str, "aligned_correct_cot": str}.'
     )
     idx = 0
@@ -259,6 +269,7 @@ def build_sft_dataset(
             aug_system,
             json.dumps(
                 {
+                    "lang": resolved_lang,
                     "domain": prob.domain,
                     "title": prob.title,
                     "problem": prob.latex_statement,

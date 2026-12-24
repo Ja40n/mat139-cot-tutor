@@ -5,6 +5,7 @@ import io
 from collections import defaultdict
 from statistics import mean
 
+from mat139_tutor.i18n import normalize_lang
 from mat139_tutor.schemas import ProofProblem, TeachingItem
 from mat139_tutor.storage import StudentStorage
 
@@ -449,8 +450,10 @@ def export_experiment_markdown(
     *,
     unit_id: str | None = None,
     problem_unit_map: dict[str, str] | None = None,
+    lang: str = "zh",
 ) -> str:
     """Generate a concise Markdown pilot experiment report comparing Treatment vs Control."""
+    resolved_lang = normalize_lang(lang, default="zh")
     target_unit = _normalize_unit_filter(unit_id)
     m = compute_experiment_metrics(
         storage,
@@ -466,6 +469,46 @@ def export_experiment_markdown(
 
     t = m["transfer"]["treatment"]
     c = m["transfer"]["control"]
+    if resolved_lang == "en":
+        lines = [
+            "# UTM MAT137 / MAT139 Proof Studio — Controlled Experiment Report",
+            "",
+        ]
+        if target_unit is not None:
+            lines.extend([f"> Scope: Unit `{target_unit}`", ""])
+        lines.extend([
+            f"- Participating Students: **{m['total_students']}**",
+            f"- Captured Raw Traces: **{m['total_traces']}**",
+            f"- Generated Teaching Items: **{m['total_teaching_items']}**",
+            "",
+            "## 1. Transfer Variant Performance (Treatment vs Control)",
+            "",
+            "| Group | Items | First-Attempt Pass | Eventual Pass | Avg Attempts | Avg Time (s) | Feels-Like-My-Thinking (1-5) |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            f"| **Treatment (Thinking Diff + If-Then Patch)** | {t['unique_item_count']} | {_pct(t['first_attempt_pass_rate'])} | {_pct(t['eventual_pass_rate'])} | {_num(t['avg_attempts'])} | {_num(t['avg_time_sec'])} | {_num(m['alignment']['treatment_mean_feels_like_my_thinking'])} |",
+            f"| **Control (Reference Proof Only)** | {c['unique_item_count']} | {_pct(c['first_attempt_pass_rate'])} | {_pct(c['eventual_pass_rate'])} | {_num(c['avg_attempts'])} | {_num(c['avg_time_sec'])} | {_num(m['alignment']['control_mean_feels_like_my_thinking'])} |",
+            "",
+            f"- **First-Attempt Lift**: **{_pct(m['transfer']['first_attempt_lift'])}**",
+            f"- **Eventual Transfer Lift**: **{_pct(m['transfer']['transfer_lift'])}**",
+            "",
+            "## 2. Rigor & Minimal-Edit Alignment",
+            "",
+            f"- Human-Audited Items: {m['audit']['total_reviewed']} (Approved {m['audit']['approved_count']} / Rejected Fallacy {m['audit']['rejected_fallacy_count']} / Rejected Off-Style {m['audit']['rejected_off_style_count']})",
+            f"- **Zero-Fallacy Rate**: **{_pct(m['audit']['zero_fallacy_rate'])}**",
+            f"- **Mean KL Score**: {_num(m['alignment']['mean_kl_score'])}",
+            f"- **Mean Clarity Score**: {_num(m['alignment']['mean_clarity_score'])} / 5",
+            "",
+            "## 3. Per-Student Breakdown",
+            "",
+            "| Student ID | Group | Traces | Teaching Items | Treatment Pass | Control Pass | Ratings |",
+            "| :--- | :---: | ---: | ---: | :---: | :---: | ---: |",
+        ])
+        for row in m["per_student"]:
+            lines.append(
+                f"| `{row['student_id']}` | {row['experiment_group']} | {row['trace_count']} | {row['teaching_item_count']} | {row['treatment_pass']} | {row['control_pass']} | {row['rating_count']} |"
+            )
+        return "\n".join(lines) + "\n"
+
     lines = [
         "# 通用数学证明思维蒸馏受控实验报告",
         "",

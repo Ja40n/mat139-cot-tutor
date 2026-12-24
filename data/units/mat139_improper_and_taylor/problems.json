@@ -34,14 +34,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_type1_def",
-        "title": "Type I 反常积分极限定义",
+        "title": "Type I Improper Integral Limit Definition",
         "kind": "definition",
-        "statement_latex": "$\\int_a^{\\infty} f(x)\\,dx := \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$；仅当极限为有限实数时称收敛。",
-        "when_to_use": "证明或计算无界区间反常积分的敛散性与精确值。",
+        "statement_latex": "$\\int_a^{\\infty} f(x)\\,dx := \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$; it converges iff this limit exists as a finite real number.",
+        "when_to_use": "Proving convergence, divergence, or exact values of improper integrals on unbounded intervals.",
         "mandatory_hypotheses": [
-          "对每个 $t > a$ 确认 $f$ 在 $[a, t]$ 上可积，且求幂函数原函数时单列 $p=1$"
+          "Verify $f$ is integrable on $[a, t]$ for every $t > a$, and separate $p = 1$ for power rules"
         ],
-        "common_trap": "把 $\\infty$ 直接代入原函数或漏掉 $p = 1$ 分支。"
+        "common_trap": "Plugging $\\infty$ directly into an antiderivative or forgetting the $p = 1$ branch."
       }
     ],
     "worked_examples": [
@@ -93,14 +93,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_type2_def",
-        "title": "Type II 单侧极限定义",
+        "title": "Type II One-Sided Limit Definition",
         "kind": "definition",
-        "statement_latex": "若 $f$ 在 $(a, b]$ 连续而在 $a^+$ 无界，则 $\\int_a^b f(x)\\,dx := \\lim_{t \\to a^+} \\int_t^b f(x)\\,dx$。",
-        "when_to_use": "端点存在垂直渐近线的反常积分判定。",
+        "statement_latex": "If $f$ is continuous on $(a, b]$ and unbounded near $a^+$, then $\\int_a^b f(x)\\,dx := \\lim_{t \\to a^+} \\int_t^b f(x)\\,dx$.",
+        "when_to_use": "Testing improper integrals with a vertical asymptote at an endpoint.",
         "mandatory_hypotheses": [
-          "写明单侧极限方向 $t \\to a^+$ 并单独讨论 $p=1$"
+          "Write the one-sided limit $t \\to a^+$ explicitly and treat $p = 1$ separately"
         ],
-        "common_trap": "把 $t \\to 0^+$ 时 $t^{1-p}$ 的收敛方向和 $t \\to \\infty$ 搞反。"
+        "common_trap": "Confusing the Type II convergence threshold ($p < 1$) with the Type I threshold ($p > 1$)."
       }
     ],
     "worked_examples": [],
@@ -143,14 +143,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_interior_split",
-        "title": "内部奇点独立拆分准则",
+        "title": "Independent Split at an Interior Singularity",
         "kind": "definition",
-        "statement_latex": "若 $c \\in (a, b)$ 为奇点，则 $\\int_a^b f = \\lim_{s \\to c^-}\\int_a^s f + \\lim_{t \\to c^+}\\int_t^b f$，须**两个独立极限都存在且有限**。",
-        "when_to_use": "积分区间内部存在分母为零或无界点。",
+        "statement_latex": "If $c \\in (a, b)$ is a singularity, $\\int_a^b f = \\lim_{s \\to c^-}\\int_a^s f + \\lim_{t \\to c^+}\\int_t^b f$, requiring BOTH independent limits to exist and be finite.",
+        "when_to_use": "Whenever the integrand is unbounded at an interior point $c \\in (a, b)$.",
         "mandatory_hypotheses": [
-          "使用相互独立的两个极限参数 $s \\to c^-$ 与 $t \\to c^+$"
+          "Use two independent limit parameters $s \\to c^-$ and $t \\to c^+$"
         ],
-        "common_trap": "未拆分直接套 FTC 或用对称极限 $\\lim_{t\\to 0^+}$ 互相抵消发散项。"
+        "common_trap": "Applying FTC across the singularity or canceling symmetric infinities (Cauchy principal value)."
       }
     ],
     "worked_examples": [
@@ -201,14 +201,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_interior_split",
-        "title": "内部奇点检测",
+        "title": "Interior Singularity Detection",
         "kind": "definition",
-        "statement_latex": "计算 $\\int_a^b f$ 前先查分母零点是否落入 $(a, b)$；若在内部，按奇点拆为两段独立求单侧极限。",
-        "when_to_use": "有理函数分母在积分区间内部取零时。",
+        "statement_latex": "Before applying FTC on $[a, b]$, check if any denominator root lies in $(a, b)$; if so, split into two independent one-sided improper integrals.",
+        "when_to_use": "When a rational integrand's denominator vanishes inside the integration interval.",
         "mandatory_hypotheses": [
-          "只要任一侧极限为无穷即宣告整体发散"
+          "If either one-sided limit diverges, the full improper integral diverges"
         ],
-        "common_trap": "直接代原函数算出负值 $-2$。"
+        "common_trap": "Applying FTC blindly across $x = 1$ to get a nonsensical negative value $-2$."
       }
     ],
     "worked_examples": [],
@@ -250,14 +250,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_dct",
-        "title": "反常积分直接比较判别法 (DCT)",
+        "title": "Improper Integral Direct Comparison Test (DCT)",
         "kind": "theorem",
-        "statement_latex": "若 $f, g$ 在 $[a, \\infty)$ 上连续且 $0 \\le f(x) \\le g(x)$，则 $\\int_a^{\\infty} g$ 收敛 $\\implies \\int_a^{\\infty} f$ 收敛。",
-        "when_to_use": "无初等原函数的正值反常积分。",
+        "statement_latex": "If $f, g$ are continuous on $[a, \\infty)$ with $0 \\le f(x) \\le g(x)$, then $\\int_a^{\\infty} g$ converges $\\implies \\int_a^{\\infty} f$ converges.",
+        "when_to_use": "Positive improper integrals with no elementary antiderivative.",
         "mandatory_hypotheses": [
-          "连续性 + 非负性 $0 \\le f(x) \\le g(x)$ 在整个 $[a, \\infty)$ 成立"
+          "Continuity and $0 \\le f(x) \\le g(x)$ across the entire interval $[a, \\infty)$"
         ],
-        "common_trap": "把仅在 $x \\ge 1$ 成立的放缩误写成对 $x \\ge 0$ 成立。"
+        "common_trap": "Claiming an inequality that only holds for $x \\ge 1$ holds for all $x \\ge 0$."
       }
     ],
     "worked_examples": [
@@ -310,14 +310,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_split_at_1",
-        "title": "避免在 $0$ 处引入伪奇点：先拆 $[0, 1]$ 与 $[1, \\infty)$",
+        "title": "Avoid Artificial Singularity at $0$: Split $[0, 1]$ and $[1, \\infty)$",
         "kind": "technique",
-        "statement_latex": "对 $\\int_0^{\\infty} f$ 想和 $1/x^p$（$p>1$）比较时，必须先拆出有限定积分 $\\int_0^1 f$，仅在 $[1, \\infty)$ 上比较。",
-        "when_to_use": "下限为 $0$ 但比较基准 $1/x^p$ 在 $0$ 处发散。",
+        "statement_latex": "Before comparing $\\int_0^{\\infty} f$ with $1/x^p$ ($p > 1$), peel off the finite proper integral $\\int_0^1 f$ and compare only on $[1, \\infty)$.",
+        "when_to_use": "When the lower limit is $0$ but the benchmark $1/x^p$ blows up at $0^+$.",
         "mandatory_hypotheses": [
-          "确认 $f$ 在 $[0, 1]$ 连续有界"
+          "Verify $f$ is continuous on $[0, 1]$ so $\\int_0^1 f$ is a finite proper integral"
         ],
-        "common_trap": "直接写 $\\int_0^{\\infty} \\frac{dx}{1+x^3} \\le \\int_0^{\\infty} \\frac{dx}{x^3}$，右边其实发散至 $+\\infty$！"
+        "common_trap": "Writing $\\int_0^{\\infty} \\frac{dx}{1+x^3} \\le \\int_0^{\\infty} \\frac{dx}{x^3}$, where the right-hand side diverges at $0^+$!"
       }
     ],
     "worked_examples": [],
@@ -359,14 +359,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_lct",
-        "title": "反常积分极限比较判别法 (LCT)",
+        "title": "Improper Integral Limit Comparison Test (LCT)",
         "kind": "theorem",
-        "statement_latex": "若 $f, g$ 在 $[a, \\infty)$ 上连续且 $f > 0, g > 0$，$\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = L \\in (0, \\infty)$，则 $\\int_a^{\\infty} f$ 与 $\\int_a^{\\infty} g$ 同敛散。",
-        "when_to_use": "分母带减号或根式导致直接放缩不等号方向别扭时。",
+        "statement_latex": "If $f, g$ are continuous and strictly positive on $[a, \\infty)$ with $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)} = L \\in (0, \\infty)$, then $\\int_a^{\\infty} f$ and $\\int_a^{\\infty} g$ have the same convergence.",
+        "when_to_use": "When subtracted terms or radicals flip the direct comparison inequality direction.",
         "mandatory_hypotheses": [
-          "连续且严格为正，并确认 $0 < L < \\infty$"
+          "Continuous and strictly positive on $[a, \\infty)$, and $0 < L < \\infty$"
         ],
-        "common_trap": "漏查区间起点处分母是否可能为零。"
+        "common_trap": "Forgetting to verify the denominator never vanishes on $[a, \\infty)$."
       }
     ],
     "worked_examples": [
@@ -419,14 +419,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_abs_conv",
-        "title": "反常积分绝对收敛判别法",
+        "title": "Absolute Convergence Test for Improper Integrals",
         "kind": "theorem",
-        "statement_latex": "若 $f$ 在 $[a, \\infty)$ 连续且 $\\int_a^{\\infty} |f(x)|\\,dx$ 收敛，则 $\\int_a^{\\infty} f(x)\\,dx$ 收敛。",
-        "when_to_use": "被积函数含 $\\sin x, \\cos x$ 等变号震荡项。",
+        "statement_latex": "If $f$ is continuous on $[a, \\infty)$ and $\\int_a^{\\infty} |f(x)|\\,dx$ converges, then $\\int_a^{\\infty} f(x)\\,dx$ converges.",
+        "when_to_use": "Sign-changing oscillatory integrands such as $\\frac{\\sin x}{x^2}$ or $\\frac{\\cos x}{x^2}$.",
         "mandatory_hypotheses": [
-          "不可对变号函数直接套正项 DCT，必须先加绝对值"
+          "Never apply positive-term DCT directly to a sign-changing $f$; take $|f|$ first"
         ],
-        "common_trap": "漏加绝对值直接写 $\\frac{\\sin x}{x^2} \\le \\frac{1}{x^2}$。"
+        "common_trap": "Writing $\\frac{\\sin x}{x^2} \\le \\frac{1}{x^2}$ without taking absolute values."
       }
     ],
     "worked_examples": [],
@@ -468,14 +468,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_taylor_lagrange",
-        "title": "Taylor 定理 Lagrange 余项",
+        "title": "Taylor's Theorem with Lagrange Remainder",
         "kind": "theorem",
-        "statement_latex": "$f(x) - P_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$，$c$ 介于 $a$ 与 $x$ 之间。",
-        "when_to_use": "证明光滑函数的多项式近似误差界或超越不等式。",
+        "statement_latex": "$f(x) - P_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$ for some $c$ strictly between $a$ and $x$.",
+        "when_to_use": "Proving sharp polynomial approximation error bounds or transcendental inequalities.",
         "mandatory_hypotheses": [
-          "验证 $f$ 在含 $a, x$ 区间上 $(n+1)$ 阶可微，并注明 $c$ 位置"
+          "Verify $f$ is $(n+1)$-times differentiable on the interval containing $a$ and $x$, and state where $c$ lies"
         ],
-        "common_trap": "忘记偶次项为 $0$ 时可升级到 $P_4$ 拿到 $5! = 120$ 的更紧界。"
+        "common_trap": "Missing that a vanishing $(n+1)$-th term lets you bump the order (e.g., $P_4 = P_3$ for $\\sin x$) to get $5! = 120$."
       }
     ],
     "worked_examples": [
@@ -526,14 +526,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_taylor_lagrange",
-        "title": "单调高阶导数的区间上界",
+        "title": "Bounding a Monotone Higher Derivative on an Interval",
         "kind": "theorem",
-        "statement_latex": "若 $c \\in (0, x) \\subseteq (0, 1)$ 且 $f^{(3)}(t) = e^t$ 递增，则 $1 < e^c < e^1 = e$。",
-        "when_to_use": "在给定区间上界定非周期高阶导数（如 $e^c$、$\\frac{1}{(1+c)^k}$）。",
+        "statement_latex": "If $c \\in (0, x) \\subseteq (0, 1)$ and $f^{(3)}(t) = e^t$ is strictly increasing, then $1 < e^c < e^1 = e$.",
+        "when_to_use": "Bounding non-periodic higher derivatives (such as $e^c$ or $(1 + c)^{-k}$) inside a Lagrange remainder.",
         "mandatory_hypotheses": [
-          "明确给出 $c$ 的区间范围并说明导数的单调性"
+          "State the interval containing $c$ and justify monotonicity of $f^{(n+1)}$"
         ],
-        "common_trap": "把 $e^c$ 的最大值误取在左端点 $c=0$。"
+        "common_trap": "Bounding $e^c$ at the left endpoint $c = 0$ instead of the right endpoint $c = 1$."
       }
     ],
     "worked_examples": [],
@@ -576,14 +576,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_power_series",
-        "title": "幂级数收敛域两步法",
+        "title": "Two-Step Power Series Interval of Convergence",
         "kind": "technique",
-        "statement_latex": "第一步：比值/根值法求 $R$ 与开区间 $(a-R, a+R)$；第二步：分别代入 $x = a - R$ 与 $x = a + R$ 做常数项级数敛散性证明。",
-        "when_to_use": "求幂级数收敛半径与收敛区间。",
+        "statement_latex": "Step 1: Find $R$ and the open interval $(a - R, a + R)$ via Ratio/Root Test. Step 2: Plug in $x = a - R$ and $x = a + R$ separately and prove convergence/divergence of each numerical series.",
+        "when_to_use": "Finding the exact radius and interval of convergence of any power series.",
         "mandatory_hypotheses": [
-          "端点处 $L = 1$ 比值法失效，绝不可省略两端点检验"
+          "Ratio/Root Test gives $L = 1$ (inconclusive) at both endpoints, so endpoint proofs are mandatory"
         ],
-        "common_trap": "漏写 AST 的单调递减前提或直接忘记验端点。"
+        "common_trap": "Omitting AST's decreasing check at an alternating endpoint, or skipping endpoints altogether."
       }
     ],
     "worked_examples": [
@@ -636,14 +636,14 @@
     "prerequisite_cards": [
       {
         "card_id": "card_imp_power_series",
-        "title": "含 $(-1)^n$ 幂级数的端点符号简化",
+        "title": "Sign Simplification at Endpoints with $(-1)^n$",
         "kind": "technique",
-        "statement_latex": "代入左端点 $x = a - R$ 时 $(x-a)^n = (-R)^n$ 会与原 $(-1)^n$ 负负得正消成正项级数。",
-        "when_to_use": "带 $(-1)^n$ 因子的幂级数端点检验。",
+        "statement_latex": "At the left endpoint $x = a - R$, $(x - a)^n = (-R)^n$ multiplies with $(-1)^n$ to cancel signs into a positive-term series.",
+        "when_to_use": "Endpoint verification for power series containing an alternating factor $(-1)^n$.",
         "mandatory_hypotheses": [
-          "分别简化两端点符号后再套用对应级数判别法"
+          "Simplify the sign factor at each endpoint before selecting a convergence test"
         ],
-        "common_trap": "误以为左端点总是交错级数、右端点总是正项级数。"
+        "common_trap": "Assuming the left endpoint is always alternating and the right endpoint is always positive."
       }
     ],
     "worked_examples": [],
