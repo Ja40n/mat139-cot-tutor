@@ -149,3 +149,30 @@ def test_mat139_improper_taylor_and_enriched_series_integrity(tmp_path: Path):
     reg = UnitRegistry(tmp_path / "data")
     _assert_curated_unit_integrity(reg, "mat139_improper_and_taylor", 6, "MAT139H5", "imp_")
     _assert_curated_unit_integrity(reg, "mat139_series", 12, "MAT139H5", "ser_")
+
+
+def test_mat137_all_three_units_integrity_and_global_order(tmp_path: Path):
+    reg = UnitRegistry(tmp_path / "data")
+    _assert_curated_unit_integrity(reg, "mat137_logic_and_limits", 6, "MAT137H5", "lim_")
+    _assert_curated_unit_integrity(reg, "mat137_continuity_and_bounds", 6, "MAT137H5", "con_")
+    _assert_curated_unit_integrity(reg, "mat137_derivatives_and_mvt", 6, "MAT137H5", "der_")
+
+    expected_order = [
+        "mat139_darboux",
+        "mat139_ftc_and_inequalities",
+        "mat139_improper_and_taylor",
+        "mat139_series",
+        "mat137_logic_and_limits",
+        "mat137_continuity_and_bounds",
+        "mat137_derivatives_and_mvt",
+    ]
+    units = reg.list_units()
+    builtin_ids = [u["unit_id"] for u in units if u["is_builtin"] and u["unit_id"] != "universal_showcase"]
+    assert builtin_ids == expected_order
+
+    all_curated_problems = []
+    for uid in expected_order:
+        all_curated_problems.extend(reg.list_problems(uid))
+    assert len(all_curated_problems) == 96
+    assert len({p.problem_id for p in all_curated_problems}) == 96
+

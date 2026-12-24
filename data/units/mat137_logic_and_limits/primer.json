@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_logic_and_limits",
+  "title": "MAT137 · 量词、归纳与极限证明起跑线",
+  "subtitle": "5 分钟掌握 epsilon-delta 量词顺序、delta=min{1,...} 控界、夹逼定理与非 1 起点数学归纳法",
+  "definitions": [
+    {
+      "id": "epsilon_delta_limit",
+      "title": "1. 极限的 $\\varepsilon$-$\\delta$ 精确定义",
+      "intuition": "无论对手把目标误差带 $\\varepsilon$ 缩得多窄，你总能给出一个只看 $\\varepsilon$ 的邻域半径 $\\delta$，保证 $x$ 落进去（不含 $a$ 本身）时 $f(x)$ 全都乖乖落进 $L$ 的 $\\varepsilon$ 误差带里。",
+      "formal_latex": "$\\lim_{x \\to a} f(x) = L \\iff \\forall \\varepsilon > 0,\\ \\exists \\delta > 0\\ \\text{s.t.}\\ \\forall x,\\ 0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$.",
+      "example_latex": "证明 $\\lim_{x\\to 2}(3x-1)=5$ 时，任意给定 $\\varepsilon>0$，取 $\\delta = \\varepsilon/3 > 0$，则 $0 < |x-2| < \\delta \\implies |3x-6| = 3|x-2| < \\varepsilon$。",
+      "common_trap": "把草稿里的倒推方向直接当证明，或者让 $\\delta$ 依赖未知变量 $x$（例如写 $\\delta = \\frac{\\varepsilon}{|x+3|}$ 是彻底违法的！）。"
+    },
+    {
+      "id": "sequence_limit_mct",
+      "title": "2. 数列 $\\varepsilon$-$N$ 极限与单调有界定理 (MCT)",
+      "intuition": "数列收敛要求从某个足够大的下标 $N$ 之后所有项都紧贴 $L$；而当你算不出通项公式时，只要证明它单调递增且有上界（或递减且有下界），单调有界定理就保证极限一定存在。",
+      "formal_latex": "$\\lim_{n\\to\\infty} a_n = L \\iff \\forall \\varepsilon > 0,\\ \\exists N \\in \\mathbb{N}\\ \\text{s.t.}\\ \\forall n \\ge N,\\ |a_n - L| < \\varepsilon$. 若 $(a_n)$ 单调递增且有上界，则 $\\lim_{n\\to\\infty} a_n = \\sup_n a_n$ 存在。",
+      "example_latex": "递推数列 $a_{n+1} = \\sqrt{2 + a_n}$ 必须先证递增且有上界 $2$，得到极限 $L$ 存在之后，才能两边取极限解 $L = \\sqrt{2 + L}$。",
+      "common_trap": "尚未证明极限存在就先令 $L = \\lim a_n$ 两边取极限（典型的循环论证！）。"
+    },
+    {
+      "id": "mathematical_induction",
+      "title": "3. 数学归纳法与非 1 起点边界",
+      "intuition": "多米诺骨牌想从第 $n_0$ 张之后全部倒下，只需要保证两件事：第 $n_0$ 张真的倒了（Base Case），以及任一张倒下都能推倒下一张（Inductive Step）。",
+      "formal_latex": "欲证 $\\forall n \\ge n_0,\\ P(n)$：先验证基例 $P(n_0)$；再固定任意 $k \\ge n_0$，假设 $P(k)$ 成立，推导 $P(k+1)$ 成立。",
+      "example_latex": "证明 $2^n < n!$ 对 $n \\ge 4$ 成立：基例 $n=4$ 时 $16 < 24$；归纳步用 $k \\ge 4 > 2$ 得 $2^{k+1} = 2\\cdot 2^k < 2\\cdot k! < (k+1)k! = (k+1)!$。",
+      "common_trap": "把归纳假设错写成“假设对所有 $k$ 成立”（直接假设结论），或忽略归纳步实际依赖 $k \\ge n_0$ 的下界条件。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "delta_min_bounding",
+      "title": "技巧标尺 A：非线性极限的 $\\delta = \\min\\{1, \\dots\\}$ 两步控界",
+      "formula_latex": "先限制 $|x - a| < 1$（或 $a/2$ 避开分母 $0$），把多余因子 $|g(x)|$ 压成一个纯常数 $M$，再取 $\\delta = \\min\\{1, \\varepsilon / M\\}$。",
+      "converges_when": "先控住 $|g(x)| \\le M$，从而 $|x - a| < \\delta$ 同时保证 $|g(x)| \\le M$ 与 $|x - a| < \\varepsilon / M$",
+      "diverges_when": "把含 $x$ 的式子直接塞进 $\\delta$ 的定义里，或者取 $\\max$ 而不是 $\\min$",
+      "memory_hook": "先锁小邻域把 $x$ 换常数 $M$，再取 $\\min$ 让两个不等式同时生效。"
+    },
+    {
+      "id": "limit_dne_and_squeeze",
+      "title": "技巧标尺 B：证极限不存在 vs 夹逼定理",
+      "formula_latex": "证不存在：找两列 $x_n, y_n \\to a$（$x_n, y_n \\neq a$）使 $f(x_n) \\to L_1 \\neq L_2 \\leftarrow f(y_n)$，或取具体 $\\varepsilon_0 > 0$ 反证；夹逼：$g(x) \\le f(x) \\le h(x)$ 且 $\\lim g = \\lim h = L$。",
+      "converges_when": "夹逼定理适用于有界震荡乘以趋零因子（如 $x^2 \\cos(1/x)$），显式写明 $x \\neq 0$",
+      "diverges_when": "不能只说“$\\sin(1/x)$ 震荡所以不存在”而不构造具体序列或具体 $\\varepsilon_0$",
+      "memory_hook": "不存在要给反例两列或具体 $\\varepsilon_0$；夹逼要给左右两堵同极限的墙。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "epsilon_delta_protocol",
+      "name": "$\\varepsilon$-$\\delta$ 证明四步协议",
+      "when_to_look_at_it": "题目要求直接按定义（by definition）证明函数极限 $\\lim_{x\\to a} f(x) = L$",
+      "mandatory_hypotheses": ["第一步固定写 Let $\\varepsilon > 0$；第二步给出只依赖 $\\varepsilon$ 的显式 $\\delta > 0$；第三步从 $0 < |x - a| < \\delta$ 正向推得 $|f(x) - L| < \\varepsilon$"],
+      "conclusion_latex": "完成正向推导即严格证明 $\\lim_{x\\to a} f(x) = L$。",
+      "watch_out": "分式函数（如 $1/x$）要先用 $|x - a| < a/2$ 把分母 $|x|$ 托离 $0$，防止除零。"
+    },
+    {
+      "card_id": "sequential_dne",
+      "name": "序列判别法证极限不存在 (Sequential Criterion)",
+      "when_to_look_at_it": "高频震荡（$\\sin(1/x)$）或跳跃间断（$|x|/x$）需要证明极限不存在",
+      "mandatory_hypotheses": ["构造满足 $x_n \\neq a, x_n \\to a$ 和 $y_n \\neq a, y_n \\to a$ 的两列，并严格算出 $\\lim f(x_n) \\neq \\lim f(y_n)$"],
+      "conclusion_latex": "由极限的序列刻画，若存在两列趋于不同值，则 $\\lim_{x\\to a} f(x)$ 不存在。",
+      "watch_out": "若用反证法直接否定 $\\varepsilon$-$\\delta$，必须对任意假定极限 $L$ 和任意 $\\delta > 0$ 给出明确的 $\\varepsilon_0$（如 $\\frac{1}{2}$）和具体点 $x_1, x_2$。"
+    },
+    {
+      "card_id": "squeeze_theorem",
+      "name": "夹逼定理 (Squeeze Theorem)",
+      "when_to_look_at_it": "含 $\\sin(1/x), \\cos(1/x^2)$ 等无极限有界因子乘以趋零因子",
+      "mandatory_hypotheses": ["在 $a$ 的去心邻域（$x \\neq a$）上证明双边不等式 $g(x) \\le f(x) \\le h(x)$，并验证 $\\lim_{x\\to a} g(x) = \\lim_{x\\to a} h(x) = L$"],
+      "conclusion_latex": "$\\lim_{x\\to a} f(x) = L$。",
+      "watch_out": "严禁拆分写 $\\lim(x^2 \\cos(1/x)) = (\\lim x^2)(\\lim \\cos(1/x))$——乘积法则要求两个极限都存在！"
+    },
+    {
+      "card_id": "mct_and_induction",
+      "name": "单调有界定理 (MCT) + 数学归纳法",
+      "when_to_look_at_it": "递推数列求极限或整数不等式证明（含 $n \\ge n_0$ 起点）",
+      "mandatory_hypotheses": ["递推数列先用归纳法证有界与单调，再由 MCT 断言极限 $L$ 存在，最后对递推式取极限并舍去不合区间的根"],
+      "conclusion_latex": "单调递增有上界 $\\implies \\lim a_n = L$ 存在有限。",
+      "watch_out": "解二次方程得两个根（如 $L = 2$ 与 $L = -1$）时，必须用数列正性/下界说明为何排除 $L = -1$。"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_lim_delta_dep",
+      "prompt_latex": "在证明 $\\lim_{x \\to 3} x^2 = 9$ 时，下列哪一个 $\\delta$ 的选取是**合法且严谨**的？",
+      "options": [
+        "取 $\\delta = \\frac{\\varepsilon}{|x + 3|}$",
+        "取 $\\delta = \\min\\{1, \\frac{\\varepsilon}{7}\\}$",
+        "取 $\\delta = \\max\\{1, \\frac{\\varepsilon}{7}\\}$"
+      ],
+      "correct_index": 1,
+      "explanation": "$\\delta$ 只能依赖 $\\varepsilon$ 不能依赖 $x$；取 $\\min\\{1, \\varepsilon/7\\}$ 后，$|x-3|<1$ 保证 $|x+3|<7$，同时 $|x-3|<\\varepsilon/7$，两者相乘即得 $< \\varepsilon$。",
+      "blindspot_tag": "delta_depends_on_x"
+    },
+    {
+      "question_id": "q_lim_squeeze_trap",
+      "prompt_latex": "为什么不能用 $\\lim_{x\\to 0}(x^2 \\cos(1/x)) = (\\lim_{x\\to 0} x^2)(\\lim_{x\\to 0} \\cos(1/x)) = 0$ 来证明？",
+      "options": [
+        "因为 $\\lim_{x\\to 0} x^2$ 不存在",
+        "因为极限乘法法则要求两个因子的极限都存在，而 $\\lim_{x\\to 0} \\cos(1/x)$ 不存在",
+        "因为 $x^2$ 在 $0$ 处不可微"
+      ],
+      "correct_index": 1,
+      "explanation": "极限乘法法则的前提是两个极限分别有限存在；遇到震荡有界因子必须用夹逼定理 $-x^2 \\le x^2 \\cos(1/x) \\le x^2$。",
+      "blindspot_tag": "splits_nonexistent_limit_product"
+    },
+    {
+      "question_id": "q_lim_mct_order",
+      "prompt_latex": "给定递推数列 $a_1 = 1, a_{n+1} = \\sqrt{2 + a_n}$，为什么不能一开始就令 $L = \\lim_{n\\to\\infty} a_n$ 解 $L = \\sqrt{2+L}$？",
+      "options": [
+        "因为还没证明极限 $L$ 存在，先设它存在属于循环论证",
+        "因为平方根函数不连续",
+        "因为数列第一项必须从 $a_0$ 开始"
+      ],
+      "correct_index": 0,
+      "explanation": "必须先用归纳法证明单调有界，由单调有界定理（MCT）确保极限 $L$ 存在，之后才能两边取极限求解。",
+      "blindspot_tag": "assumes_limit_exists_before_mct"
+    },
+    {
+      "question_id": "q_lim_induction_base",
+      "prompt_latex": "证明对所有整数 $n \\ge 4$ 有 $2^n < n!$ 时，归纳步 $2^{k+1} = 2\\cdot 2^k < 2\\cdot k! < (k+1)k! = (k+1)!$ 用到了哪一个关键条件？",
+      "options": [
+        "用到了 $k \\ge 1$",
+        "用到了 $k \\ge 4$（至少需要 $k + 1 > 2$，即 $k \\ge 2$，而基例 $2^n < n!$ 本身从 $n=4$ 才首次成立）",
+        "不需要任何基例条件"
+      ],
+      "correct_index": 1,
+      "explanation": "$n = 1, 2, 3$ 时不等式 $2^n < n!$ 根本不成立，所以基例必须验证 $n = 4$（$16 < 24$），并在归纳步明写 $k \\ge 4 > 1$。",
+      "blindspot_tag": "wrong_induction_base_case"
+    }
+  ]
+}

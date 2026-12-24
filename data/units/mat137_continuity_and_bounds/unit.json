@@ -1,0 +1,14 @@
+{
+  "unit_id": "mat137_continuity_and_bounds",
+  "title": "MAT137 · 2. 连续性、IVT/EVT 与上确界证明",
+  "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
+  "description": "专注 UTM MAT137H5 实数完备性与连续函数定理：epsilon-delta 连续性、IVT 存在性构造、EVT 闭区间极值、一致连续与非一致连续反证、上确界 epsilon-刻画。",
+  "default_checks": [
+    "应用 IVT 或 EVT 前必须显式检查两件硬前提：函数在**闭区间** $[a, b]$ 上连续，以及（对 IVT）两端点值夹住目标值",
+    "证明一致连续时 $\\delta$ 只能依赖 $\\varepsilon$，严禁依赖 $x$ 或 $y$；证明不一致连续需给出显式 $\\varepsilon_0 > 0$ 与序列对 $(x_n, y_n)$",
+    "证明 $\\sup S = M$ 必须分两步走：（1）$M$ 是上界；（2）$M$ 是最小上界（$\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon$）"
+  ],
+  "is_builtin": true,
+  "course": "MAT137H5",
+  "display_order": 60
+}

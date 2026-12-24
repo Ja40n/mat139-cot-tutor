@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_continuity_and_bounds",
+  "title": "MAT137 · 连续性、IVT/EVT 与上确界起跑线",
+  "subtitle": "5 分钟掌握点态连续 vs 一致连续的量词差别、IVT/EVT 闭区间前提与上确界两步证法",
+  "definitions": [
+    {
+      "id": "pointwise_vs_uniform_continuity",
+      "title": "1. 点态连续 vs 一致连续（量词顺序决定命运）",
+      "intuition": "点态连续允许你先看清站在哪个点 $a$ 再选 $\\delta(a, \\varepsilon)$；一致连续要求你给出一个**全局通用**的 $\\delta(\\varepsilon)$，在定义域的任意两处同时管用。",
+      "formal_latex": "点态连续于 $a$：$\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ |x-a|<\\delta \\implies |f(x)-f(a)|<\\varepsilon$。一致连续于 $I$：$\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in I,\\ |x-y|<\\delta \\implies |f(x)-f(y)|<\\varepsilon$。",
+      "example_latex": "$f(x) = x^2$ 在 $\\mathbb{R}$ 上处处点态连续，但不一致连续（越往右斜率越陡，任意固定 $\\delta$ 在足够远处都会被拉开超过 $1$）。",
+      "common_trap": "在一致连续证明里让 $\\delta$ 含 $x$ 或 $y$；或者以为“每点都连续”就等价于“一致连续”。"
+    },
+    {
+      "id": "ivt_and_evt",
+      "title": "2. 介值定理 (IVT) 与极值定理 (EVT)",
+      "intuition": "闭区间 $[a, b]$ 上的连续曲线既不能瞬移跳越中间高度（IVT），也不能逃向无穷或贴近却摸不到最高/最低点（EVT）。",
+      "formal_latex": "若 $f$ 在**闭区间** $[a, b]$ 上连续：（IVT）对介于 $f(a)$ 与 $f(b)$ 之间的任意 $k$，$\\exists c \\in (a, b)$ 使 $f(c) = k$；（EVT）$\\exists c_{\\min}, c_{\\max} \\in [a, b]$ 使 $f(c_{\\min}) \\le f(x) \\le f(c_{\\max})$ 对一切 $x \\in [a, b]$ 成立。",
+      "example_latex": "证明 $f:[0,1]\\to[0,1]$ 必有不动点，要构造辅助函数 $g(x) = f(x) - x$，先讨论 $g(0)=0$ 或 $g(1)=0$ 的边界情况，再对 $g(0) > 0 > g(1)$ 用 IVT。",
+      "common_trap": "漏检查区间是否**闭**（开区间 $(0,1)$ 上 $f(x)=x$ 连续但无最小值！），或忘了写 $g$ 为何连续。"
+    },
+    {
+      "id": "supremum_epsilon_char",
+      "title": "3. 上确界 (Supremum) 与 $\\varepsilon$-刻画",
+      "intuition": "集合 $S$ 的上确界 $M = \\sup S$ 是“卡得最紧的天花板”：它首先得压住所有元素，其次只要把它稍微往下压一点点（$M - \\varepsilon$），就一定会撞到集合里的某个元素。",
+      "formal_latex": "$M = \\sup S \\iff$ (1) $\\forall s \\in S,\\ s \\le M$（上界）；且 (2) $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon$（最小上界）。",
+      "example_latex": "证明 $\\sup\\{1 - \\frac{1}{n} : n \\in \\mathbb{Z}^+\\} = 1$：上界显然 $1 - \\frac{1}{n} < 1$；对任意 $\\varepsilon > 0$，由阿基米德性质取 $n > \\frac{1}{\\varepsilon}$ 即得 $1 - \\frac{1}{n} > 1 - \\varepsilon$。",
+      "common_trap": "只证了 $M$ 是上界就停笔，忘了证最小性；或误以为 $\\sup S$ 必须属于 $S$。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "non_uniform_witness",
+      "title": "技巧标尺 A：证明不一致连续的序列反证模板",
+      "formula_latex": "欲证 $f$ 在 $I$ 上不一致连续：构造两列 $x_n, y_n \\in I$ 满足 $|x_n - y_n| \\to 0$，但 $|f(x_n) - f(y_n)| \\ge \\varepsilon_0 > 0$（对所有 $n$）。",
+      "converges_when": "对 $f(x)=x^2$ 取 $x_n=n, y_n=n+\\frac{1}{n}$；对 $f(x)=\\frac{1}{x}$ 在 $(0,1)$ 取 $x_n=\\frac{1}{n}, y_n=\\frac{1}{2n}$",
+      "diverges_when": "只说“斜率无界所以不一致连续”而不给出具体 $\\varepsilon_0$ 和 $(x_n, y_n)$",
+      "memory_hook": "找两列越贴越近的 $x_n, y_n$，让函数值差距始终不小于一个正门槛 $\\varepsilon_0$。"
+    },
+    {
+      "id": "supremum_two_inequalities",
+      "title": "技巧标尺 B：证 $\\sup(A+B) = \\sup A + \\sup B$ 的双向夹击",
+      "formula_latex": "方向 1（$\\le$）：由 $a \\le \\sup A, b \\le \\sup B$ 得 $a+b \\le \\sup A + \\sup B$，说明右端是上界，故 $\\sup(A+B) \\le \\sup A + \\sup B$。方向 2（$\\ge$）：用 $\\varepsilon/2$ 刻画分别找 $a \\in A, b \\in B$。",
+      "converges_when": "先确认 $A, B$ 非空有上界，从而 $A+B$ 非空有上界、由完备公理 $\\sup$ 均存在",
+      "diverges_when": "直接假设集合能取到最大值 $a_{\\max} \\in A$（上确界不一定属于集合！）",
+      "memory_hook": "上确界不一定在集合里，千万别写 max；用 $\\varepsilon/2$ 逼近最安全。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "ivt_auxiliary_function",
+      "name": "IVT 辅助函数构造法",
+      "when_to_look_at_it": "证明方程 $f(x) = g(x)$ 或不动点 $f(x) = x$ 在闭区间上至少有一个解",
+      "mandatory_hypotheses": ["定义 $h(x) = f(x) - g(x)$", "说明 $h$ 在闭区间 $[a, b]$ 上连续", "计算并比较 $h(a)$ 与 $h(b)$ 的符号（含端点恰好为 $0$ 的情形）"],
+      "conclusion_latex": "由 IVT 存在 $c \\in [a, b]$ 使得 $h(c) = 0$，即 $f(c) = g(c)$。",
+      "watch_out": "若题目允许 $f(a)=a$ 或 $f(b)=b$，必须先显式处理端点取等情形，再用严格异号套 IVT。"
+    },
+    {
+      "card_id": "evt_compactness",
+      "name": "EVT 闭区间极值与正下界",
+      "when_to_look_at_it": "需要从“处处严格正 $f(x) > 0$”升级到“存在统一正下界 $f(x) \\ge \\delta > 0$”，或寻找全局最小值",
+      "mandatory_hypotheses": ["确认函数连续且作用在**有界闭区间** $[a, b]$ 上（若在 $\\mathbb{R}$ 上，先用无穷远极限截出一个闭区间 $[-R, R]$）"],
+      "conclusion_latex": "由 EVT 存在 $c \\in [a, b]$ 使 $f(c) = \\min_{[a,b]} f > 0$，令 $\\delta = f(c)$ 即可。",
+      "watch_out": "开区间 $(0,1)$ 或无界闭区间 $[0, \\infty)$ 都不能直接套 EVT！"
+    },
+    {
+      "card_id": "uniform_continuity_card",
+      "name": "一致连续证明 vs 反证",
+      "when_to_look_at_it": "判断函数在指定区间 $I$ 上是否一致连续",
+      "mandatory_hypotheses": ["正证：给出仅含 $\\varepsilon$ 的全局 $\\delta$（对 $L$-Lipschitz 取 $\\delta = \\frac{\\varepsilon}{L+1}$ 防 $L=0$ 除零）；反证：给出 $\\varepsilon_0 > 0$ 及 $(x_n, y_n)$ 满足 $|x_n-y_n|\\to 0$ 而 $|f(x_n)-f(y_n)| \\ge \\varepsilon_0$"],
+      "conclusion_latex": "严格区分 $\\delta(\\varepsilon)$（一致）与 $\\delta(a, \\varepsilon)$（点态）。",
+      "watch_out": "用 Lipschitz 常数 $L$ 构造 $\\delta = \\varepsilon / L$ 时，若题目仅给 $L \\ge 0$ 而未排除 $L = 0$，写 $\\frac{\\varepsilon}{L+1}$ 更稳妥。"
+    },
+    {
+      "card_id": "supremum_card",
+      "name": "上确界两步证法与 $\\varepsilon$-刻画",
+      "when_to_look_at_it": "求证具体集合的上确界或证明 $\\sup(A+B) = \\sup A + \\sup B$ 等实数完备性恒等式",
+      "mandatory_hypotheses": ["验证集合非空且有上界以保证 $\\sup$ 存在", "同时证明“是上界”与“是最小上界（$\\varepsilon$-刻画或任意上界 $u \\ge M$）”"],
+      "conclusion_latex": "$M$ 是上界且 $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon \\iff M = \\sup S$。",
+      "watch_out": "严禁假设存在 $a^* \\in A$ 使 $a^* = \\sup A$（例如 $A = (0, 1)$ 没有最大元）。"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_con_evt_open",
+      "prompt_latex": "若 $f$ 在开区间 $(0, 1)$ 上连续且满足 $f(x) > 0$ 对一切 $x \\in (0, 1)$ 成立，是否一定存在 $\\delta > 0$ 使得 $f(x) \\ge \\delta$？",
+      "options": [
+        "一定存在，因为连续且恒正",
+        "不一定，例如 $f(x) = x$ 在 $(0, 1)$ 上连续且恒正，但下确界为 $0$（EVT 需要闭区间 $[a, b]$）",
+        "只要 $f$ 可微就一定存在"
+      ],
+      "correct_index": 1,
+      "explanation": "EVT 的核心前提是**闭区间** $[a, b]$；在开区间 $(0, 1)$ 上 $f(x) = x$ 找不到任何正下界 $\\delta > 0$。",
+      "blindspot_tag": "ignores_closed_interval_for_evt"
+    },
+    {
+      "question_id": "q_con_uc_quantifier",
+      "prompt_latex": "在证明 $f$ 在区间 $I$ 上**一致连续**时，以下关于 $\\delta$ 依赖关系的说法哪项正确？",
+      "options": [
+        "$\\delta$ 可以同时依赖 $\\varepsilon$ 和 $x$",
+        "$\\delta$ 只能依赖 $\\varepsilon$（以及函数本身的固定常数），绝对不能依赖 $x$ 或 $y$",
+        "$\\delta$ 必须是一个与 $\\varepsilon$ 无关的固定常数"
+      ],
+      "correct_index": 1,
+      "explanation": "一致连续的量词顺序是 $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in I$，因此 $\\delta$ 在 $x, y$ 之前选定，不能依赖它们。",
+      "blindspot_tag": "uniform_continuity_delta_depends_on_x"
+    },
+    {
+      "question_id": "q_con_ivt_endpoint",
+      "prompt_latex": "设 $f: [0, 1] \\to [0, 1]$ 连续，欲用 $g(x) = f(x) - x$ 和 IVT 证明存在不动点 $c \\in [0, 1]$ 使 $f(c) = c$，哪一步最容易被漏掉？",
+      "options": [
+        "漏掉验证 $f$ 可微",
+        "漏掉单独处理端点恰好相等的情形（$f(0) = 0$ 或 $f(1) = 1$）以及显式说明 $g(x)$ 在 $[0, 1]$ 上连续",
+        "漏掉证明 $f$ 单调递增"
+      ],
+      "correct_index": 1,
+      "explanation": "IVT 需要目标值 $0$ 严格夹在 $g(0)$ 与 $g(1)$ 之间，因此先讨论 $g(0)=0$ 或 $g(1)=0$，剩下情况必然有 $g(0) > 0 > g(1)$。",
+      "blindspot_tag": "skips_ivt_boundary_cases"
+    },
+    {
+      "question_id": "q_con_sup_max",
+      "prompt_latex": "证明 $\\sup(A + B) = \\sup A + \\sup B$ 时，下面哪一步是**严重逻辑错误**？",
+      "options": [
+        "对任意 $\\varepsilon > 0$，取 $a \\in A$ 使 $a > \\sup A - \\varepsilon/2$，取 $b \\in B$ 使 $b > \\sup B - \\varepsilon/2$",
+        "取 $a^* \\in A$ 满足 $a^* = \\sup A$，取 $b^* \\in B$ 满足 $b^* = \\sup B$，然后说 $a^* + b^* \\in A + B$",
+        "先由 $a \\le \\sup A, b \\le \\sup B$ 得 $\\sup(A + B) \\le \\sup A + \\sup B$"
+      ],
+      "correct_index": 1,
+      "explanation": "非空有上界集合的上确界不一定属于该集合（如 $A = (0, 1)$），因此绝不能假设最大元 $a^* \\in A$ 存在！",
+      "blindspot_tag": "confuses_supremum_with_maximum"
+    }
+  ]
+}

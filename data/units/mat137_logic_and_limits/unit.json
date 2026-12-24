@@ -1,0 +1,14 @@
+{
+  "unit_id": "mat137_logic_and_limits",
+  "title": "MAT137 · 1. 量词、归纳与极限证明",
+  "domain": "MAT137H5 · Logic, Induction & Limits",
+  "description": "专注 UTM MAT137H5 基础证明引擎：epsilon-delta 极限证明与控界、极限不存在、夹逼定理、序列 epsilon-N 与单调有界、数学归纳法。",
+  "default_checks": [
+    "在 epsilon-delta 证明中严格遵守量词顺序：先任意取 $\\varepsilon > 0$，再给出仅依赖 $\\varepsilon$（不依赖 $x$）的 $\\delta > 0$",
+    "非线性极限使用 $\\delta = \\min\\{1, \\dots\\}$ 时，先用 $|x - a| < 1$ 控界再放缩余项因子",
+    "数学归纳法必须明确写出基例起始值 $n_0$、归纳假设与归纳步的精确推导"
+  ],
+  "is_builtin": true,
+  "course": "MAT137H5",
+  "display_order": 50
+}

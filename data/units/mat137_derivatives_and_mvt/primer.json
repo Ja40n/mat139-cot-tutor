@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_derivatives_and_mvt",
+  "title": "MAT137 · 导数、Rolle/MVT 与单调凸性起跑线",
+  "subtitle": "5 分钟掌握差商极限、存在+唯一两步证法、MVT 放缩、零导数连通性前提与 L'Hopital 陷阱",
+  "definitions": [
+    {
+      "id": "derivative_definition",
+      "title": "1. 导数定义与“可微必连续”",
+      "intuition": "导数 $f'(a)$ 是割线斜率 $\\frac{f(x)-f(a)}{x-a}$ 在 $x\\to a$ 时的极限；只有分子 $f(x)-f(a)$ 必须跟着分母 $x-a$ 一起趋近于 $0$，这个商才可能有有限极限，所以可微必然连续（反之不成立，如 $|x|$ 在 $0$ 处有尖角）。",
+      "formal_latex": "$f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a} = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$。若 $f'(a)$ 存在，则 $\\lim_{x\\to a}[f(x)-f(a)] = \\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}\\cdot(x-a) = f'(a)\\cdot 0 = 0$。",
+      "example_latex": "$f(x) = |x|$ 在 $0$ 处连续，但右导数为 $+1$、左导数为 $-1$，左右差商极限不相等，故不可微。",
+      "common_trap": "把 $f(x) - f(a) = \\frac{f(x)-f(a)}{x-a}(x-a)$ 写成含 $x = a$ 的恒等式（它只在 $x \\neq a$ 时成立，取 $x \\to a$ 极限时恰不需要 $x = a$）。"
+    },
+    {
+      "id": "rolle_and_mvt",
+      "title": "2. Rolle 定理与拉格朗日中值定理 (MVT)",
+      "intuition": "在一段不间断且光滑的旅途中，必然存在某一瞬间你的瞬时速度恰好等于全程平均速度（MVT）；如果起点终点高度相同，必有一瞬间速度为 $0$（Rolle）。",
+      "formal_latex": "若 $f$ 在 $[a, b]$ 连续、在 $(a, b)$ 可微，则 $\\exists c \\in (a, b)$ 使 $f'(c) = \\frac{f(b) - f(a)}{b - a}$。若还满足 $f(a) = f(b)$，则 $\\exists c \\in (a, b)$ 使 $f'(c) = 0$（Rolle）。",
+      "example_latex": "证明 $|\\sin x - \\sin y| \\le |x - y|$：当 $x = y$ 时两边皆为 $0$ 平凡成立；当 $x \\neq y$ 时在 $[x, y]$ 上套 MVT 得 $|\\sin x - \\sin y| = |\\cos c|\\,|x - y| \\le |x - y|$。",
+      "common_trap": "对 $x = y$ 情形未单独处理就直接除 $(x - y)$；或漏写“在闭区间连续、在开区间可微”两前提。"
+    },
+    {
+      "id": "zero_derivative_and_convexity",
+      "title": "3. 零导数常数定理与凸性切线不等式",
+      "intuition": "如果在**一整段连在一起的区间**上速度处处为 $0$，你就一直停在原地（常数函数）；如果加速度处处非负（$f'' \\ge 0$），斜率单调不减，曲线永远弯在任意切线的上方。",
+      "formal_latex": "若 $I$ 为区间且 $\\forall x \\in I,\\ f'(x) = 0$，则 $f$ 在 $I$ 上为常数。若 $f''(x) \\ge 0$ 在区间 $I$ 上成立，则对任意 $x, a \\in I$ 有 $f(x) \\ge f(a) + f'(a)(x - a)$。",
+      "example_latex": "$g(x) = \\arctan(x) + \\arctan(1/x)$ 导数在 $\\mathbb{R}\\setminus\\{0\\}$ 上恒为 $0$，但它有两个连通分支：在 $(0, \\infty)$ 上恒等于 $\\frac{\\pi}{2}$，在 $(-\\infty, 0)$ 上恒等于 $-\\frac{\\pi}{2}$！",
+      "common_trap": "忽略定义域不连通（如 $\\mathbb{R}\\setminus\\{0\\}$），误把跨过 $x=0$ 的函数当成全局同一个常数。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "unique_root_blueprint",
+      "title": "技巧标尺 A：证明“有且仅有一个实根”的标准两步框架",
+      "formula_latex": "Step 1（存在性）：找两点 $a < b$ 使 $f(a) < 0 < f(b)$，由 $f$ 连续 + IVT 得至少一根。Step 2（唯一性）：反设存在两不同根 $r_1 < r_2$，由 Rolle 定理得 $c \\in (r_1, r_2)$ 使 $f'(c) = 0$，与 $f'(x) > 0$ 矛盾。",
+      "converges_when": "清晰拆成“至少一个（IVT）”与“至多一个（Rolle 反证）”两独立模块",
+      "diverges_when": "只用 IVT 证了存在，或只用 $f' > 0$ 说单调却忘了证明图像真的跨过 $0$",
+      "memory_hook": "唯一根 = IVT 锁存在（至少一个）+ Rolle 反证锁唯一（至多一个）。"
+    },
+    {
+      "id": "lhopital_trap",
+      "title": "技巧标尺 B：Fermat 极值定理与 L'Hopital 失效反例",
+      "formula_latex": "Fermat：若 $f$ 在内点 $c$ 取局部极值且 $f'(c)$ 存在，则 $f'(c) = 0$（逆命题不成立，如 $f(x)=x^3$ 在 $0$ 处）。L'Hopital 仅在 $\\lim \\frac{f'}{g'}$ 存在（或为 $\\pm\\infty$）时有效。",
+      "converges_when": "对 $\\lim_{x\\to\\infty} \\frac{x + \\sin x}{x}$ 直接分子分母同除 $x$ 得 $1 + \\frac{\\sin x}{x} \\to 1$",
+      "diverges_when": "看到 $\\infty/\\infty$ 就盲目套 L'Hopital，推出 $\\lim (1 + \\cos x)$ 不存在后误判原极限不存在！",
+      "memory_hook": "L'Hopital 算不出不代表原极限不存在；$f'(c)=0$ 只是内点可微极值的必要非充分条件。"
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "diff_implies_cont",
+      "name": "可微定义与左右差商极限",
+      "when_to_look_at_it": "证明可微必连续、分段函数在衔接点可微性或不可微性",
+      "mandatory_hypotheses": ["从差商极限 $\\lim_{x\\to a} \\frac{f(x)-f(a)}{x-a}$ 出发；证不可微时分别算左、右差商极限并说明不相等"],
+      "conclusion_latex": "可微 $\\implies$ 连续；但连续 $\\not\\implies$ 可微（如 $|x|$ 在 $0$ 处）。",
+      "watch_out": "不能直接拿求导公式套在分段衔接点 $x = 0$，必须回到差商定义！"
+    },
+    {
+      "card_id": "ivt_plus_rolle",
+      "name": "IVT + Rolle 唯一实根双剑合璧",
+      "when_to_look_at_it": "题目要求证明方程有**恰好一个（exactly one / unique）**实根",
+      "mandatory_hypotheses": ["存在性：明写连续性 + 端点异号 + IVT", "唯一性：反设两根 $r_1 < r_2$，验闭连续开可微 + $f(r_1)=f(r_2)=0$，由 Rolle 导出与 $f' \\neq 0$ 的矛盾"],
+      "conclusion_latex": "至少一个 + 至多一个 $\\iff$ 有且仅有一个实根。",
+      "watch_out": "不要把 $f'(x) > 0$ 的结论跳步成“所以有唯一根”——例如 $e^x > 0$ 恒增却根本没有实根！"
+    },
+    {
+      "card_id": "mvt_inequality_tool",
+      "name": "MVT 证明不等式与零导数恒等式",
+      "when_to_look_at_it": "证明 $|f(x)-f(y)| \\le M|x-y|$、$\\frac{x}{1+x} < \\ln(1+x) < x$、或反三角函数恒等式",
+      "mandatory_hypotheses": ["确认区间端点严格有序（$x = y$ 须单独处理）", "验证闭区间连续、开区间可微", "利用 $c \\in (a, b)$ 所在开区间精确放缩 $f'(c)$"],
+      "conclusion_latex": "$f(b) - f(a) = f'(c)(b - a)$ 将函数增量转化为导数乘以区间长度。",
+      "watch_out": "零导数恒等式必须指明每个连通区间上的常数，不能跨过奇点合并！"
+    },
+    {
+      "card_id": "fermat_and_lhopital_guard",
+      "name": "Fermat 局部极值与 L'Hopital 边界审校",
+      "when_to_look_at_it": "证明局部极值处导数为 $0$、证明凸函数切线不等式、或辨析 L'Hopital 失效情形",
+      "mandatory_hypotheses": ["Fermat 证明须用左差商 $\\ge 0$ 与右差商 $\\le 0$（对局部极大）夹出 $f'(c) = 0$", "L'Hopital 失效时须回到代数化简/夹逼定理"],
+      "conclusion_latex": "左、右导数均等于 $f'(c)$ 且异号 $\\implies f'(c) = 0$。",
+      "watch_out": "严禁由“L'Hopital 导数比极限不存在”反推“原极限不存在”！"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_der_unique_root",
+      "prompt_latex": "要证明 $f(x) = x^3 + 3x - 2 = 0$ 有**且仅有**一个实根，只证明 $f'(x) = 3x^2 + 3 > 0$ 对一切 $x \\in \\mathbb{R}$ 成立足够吗？",
+      "options": [
+        "足够，严格递增的函数一定恰好穿过 $x$ 轴一次",
+        "不够，$f' > 0$ 只能保证至多一个根（唯一性）；还必须用 IVT 证明至少存在一个根（例如 $e^x$ 恒增却没有实根）",
+        "不够，还必须证明 $f''(x) > 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "严格单调只锁“至多一个根”，不保证“至少一个根”；完整证明必须同时包含 IVT（存在）+ Rolle（唯一）。",
+      "blindspot_tag": "forgets_existence_in_unique_root"
+    },
+    {
+      "question_id": "q_der_zero_deriv_domain",
+      "prompt_latex": "函数 $g(x) = \\arctan(x) + \\arctan(1/x)$ 对所有 $x \\neq 0$ 都满足 $g'(x) = 0$，能否得出 $g(x)$ 在 $\\mathbb{R} \\setminus \\{0\\}$ 上恒等于 $\\frac{\\pi}{2}$？",
+      "options": [
+        "能，导数处处为 $0$ 就是全局常数",
+        "不能！$\\mathbb{R} \\setminus \\{0\\}$ 不是单个区间，它在 $(0, \\infty)$ 上恒为 $\\frac{\\pi}{2}$，但在 $(-\\infty, 0)$ 上恒为 $-\\frac{\\pi}{2}$",
+        "不能，因为 $\\arctan(x)$ 不可微"
+      ],
+      "correct_index": 1,
+      "explanation": "零导数常数定理依赖 MVT，因此只在**连通区间**上成立；跨越间断点 $x = 0$ 后两侧可以取不同常数。",
+      "blindspot_tag": "ignores_connected_interval_zero_derivative"
+    },
+    {
+      "question_id": "q_der_mvt_equal",
+      "prompt_latex": "用 MVT 证明对任意 $x, y \\in \\mathbb{R}$ 都有 $|\\sin x - \\sin y| \\le |x - y|$ 时，必须单独交代哪种情况？",
+      "options": [
+        "$x = 0$ 的情况",
+        "$x = y$ 的情况（此时没有非退化区间 $[x, y]$ 可套用 MVT，但两边都等于 $0$ 平凡成立）",
+        "$x > \\pi$ 的情况"
+      ],
+      "correct_index": 1,
+      "explanation": "MVT 要求区间 $[a, b]$ 满足 $a < b$；对任意 $x, y \\in \\mathbb{R}$，须先处理 $x = y$，再由对称性设 $x < y$ 套 MVT。",
+      "blindspot_tag": "ignores_degenerate_interval_in_mvt"
+    },
+    {
+      "question_id": "q_der_lhopital_fail",
+      "prompt_latex": "计算 $\\lim_{x\\to\\infty} \\frac{x + \\sin x}{x}$ 时，套用 L'Hopital 得到 $\\lim_{x\\to\\infty} (1 + \\cos x)$ 不存在，由此可以得出什么结论？",
+      "options": [
+        "原极限不存在",
+        "什么都推不出——L'Hopital 在导数比极限不存在时失效，应改写为 $1 + \\frac{\\sin x}{x}$ 用夹逼定理证原极限为 $1$",
+        "原极限等于 $0$"
+      ],
+      "correct_index": 1,
+      "explanation": "L'Hopital 定理是单向充分条件：导数比极限存在才推原极限相等；导数比不存在时定理根本不适用。",
+      "blindspot_tag": "misapplies_lhopital_when_derivative_limit_dne"
+    }
+  ]
+}
