@@ -273,7 +273,7 @@ def create_app(
                 _add(registry.get_problem(prob.paired_core_id))
         return collected
 
-    app = FastAPI(title="UTM MAT139H5 通用数学证明思维蒸馏实验平台")
+    app = FastAPI(title="UTM MAT137H5 / MAT139H5 Proof Studio")
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
@@ -297,16 +297,21 @@ def create_app(
         series_probs = registry.list_problems(BUILTIN_SERIES_UNIT_ID)
         all_probs = registry.list_problems("all")
         custom_probs = registry.list_problems(CUSTOM_INTAKE_UNIT_ID)
+        units = registry.list_units()
+        builtin_units = [u for u in units if u["is_builtin"]]
+        default_unit_id = (
+            builtin_units[0]["unit_id"] if builtin_units else BUILTIN_SERIES_UNIT_ID
+        )
         return {
             "api_mode": api_mode,
             "problem_count": len(series_probs),
             "core_count": sum(1 for p in series_probs if p.role == "core"),
             "total_problem_count": len(all_probs),
-            "unit_count": len(registry.list_units()),
+            "unit_count": len(units),
             "custom_problem_count": len(custom_probs),
-            "default_unit_id": BUILTIN_SERIES_UNIT_ID,
+            "default_unit_id": default_unit_id,
             "meta_skill_categories": META_SKILL_CATEGORIES,
-            "unit": "UTM MAT139H5 Infinite Series Convergence & Divergence Proofs",
+            "unit": "UTM MAT137H5 & MAT139H5 Proof-Based Calculus",
         }
 
     # --- Universal Unit Registry Endpoints ---

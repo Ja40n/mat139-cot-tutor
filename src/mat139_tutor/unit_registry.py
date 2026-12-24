@@ -85,8 +85,8 @@ def _custom_intake_primer() -> dict:
 def _series_meta() -> UnitPackMeta:
     return UnitPackMeta(
         unit_id=BUILTIN_SERIES_UNIT_ID,
-        title="UTM MAT139H5 无穷级数收敛与发散",
-        domain="Calculus / Infinite Series",
+        title="MAT139 · 4. 无穷级数收敛与发散证明",
+        domain="MAT139H5 · Infinite Series",
         description="内置无穷级数收敛与发散核心题库与配对变式题",
         default_checks=[
             "使用比较或积分判别法前显式核验正项/非负性/单调递减",
@@ -94,6 +94,8 @@ def _series_meta() -> UnitPackMeta:
             "避免将 lim a_n = 0 误作收敛充分条件",
         ],
         is_builtin=True,
+        course="MAT139H5",
+        display_order=40,
     )
 
 
@@ -252,15 +254,19 @@ class UnitRegistry:
             loaded_dirs.add(resolved)
 
     def _ordered_unit_ids(self) -> list[str]:
-        builtin_extra = sorted(
-            uid for uid, meta in self._units.items() if meta.is_builtin and uid != BUILTIN_SERIES_UNIT_ID
+        builtins = sorted(
+            (uid for uid, meta in self._units.items() if meta.is_builtin),
+            key=lambda uid: (self._units[uid].display_order, uid),
         )
         imported = sorted(
-            uid
-            for uid, meta in self._units.items()
-            if not meta.is_builtin and uid != CUSTOM_INTAKE_UNIT_ID
+            (
+                uid
+                for uid, meta in self._units.items()
+                if not meta.is_builtin and uid != CUSTOM_INTAKE_UNIT_ID
+            ),
+            key=lambda uid: (self._units[uid].display_order, uid),
         )
-        ordered = [BUILTIN_SERIES_UNIT_ID, *builtin_extra, *imported, CUSTOM_INTAKE_UNIT_ID]
+        ordered = [*builtins, *imported, CUSTOM_INTAKE_UNIT_ID]
         return [uid for uid in ordered if uid in self._units]
 
     def list_units(self) -> list[dict]:
@@ -275,6 +281,8 @@ class UnitRegistry:
                     "domain": meta.domain,
                     "description": meta.description,
                     "is_builtin": meta.is_builtin,
+                    "course": meta.course,
+                    "display_order": meta.display_order,
                     "problem_count": len(probs),
                     "core_count": sum(1 for p in probs if p.role == "core"),
                 }
