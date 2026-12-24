@@ -1,6 +1,6 @@
-# 通用数学证明思维蒸馏实验台（含 UTM MAT139H5 题库）
+# UTM MAT137 / MAT139 · Proof Studio（微积分证明思维蒸馏工作台）
 
-面向**任意大学数学证明题**的 1–5 人受控实验平台（内置 **UTM MAT139H5 无穷级数** 与跨分支示范包）：通过三层主动采集（文本/LaTeX 实时预览 + iPad/鼠标手写画板撤销与擦除前快照 + 真草稿纸拍照/Ctrl+V 截图识别）捕获学生原有思路，支持 **Google Colab 低显存 GPU（T4 16G / L4 24G）4-bit QLoRA + 迭代式 DPO 训练**与 **BYO-Chat 零 API 网页手动桥接**双模式，最终以“思维 Diff + If-Then 补丁 + 双栏对照 + 变体迁移测验 + 跨学科元技能补丁本 + A/B 实验数据报表”形成完整研究闭环。
+面向 **UTM MAT139H5（积分微积分与无穷级数，主战区）** 与 **UTM MAT137H5（微分微积分与极限证明）** 的极简数学证明训练与 1–5 人受控实验平台（内置 **7 大分章证明单元 / 48 对 96 道精选证明题**，同时保留任意学科自由录题与动态单元包导入能力）：通过三层主动采集（文本/LaTeX 快捷符号栏与实时预览 + 手写画板撤销与擦除前快照 + 真草稿纸拍照/Ctrl+V 截图识别）捕获学生原有思路，支持 **Google Colab 低显存 GPU（T4 16G / L4 24G）4-bit QLoRA + 迭代式 DPO 训练**与 **BYO-Chat 零 API 网页手动桥接**双模式，最终以“示范例题不剧透 → 思维 Diff + If-Then 补丁 → 双栏对照 → 变体迁移测验 → 跨单元元技能补丁本 → A/B 实验数据报表”形成完整证明训练闭环。
 
 ## 1. 一键启动（Windows，零独显要求）
 
@@ -27,13 +27,22 @@
 # 浏览器打开 http://127.0.0.1:8000
 ```
 
-## 2. 多单元题库与自由录题（Universal Math Proof Engine）
+## 2. 7 大内置微积分证明单元（96 题）与自由录题
 
-- **顶栏多单元切换器 (`#unitSelect`)**：
-  - `mat139_series`：内置 UTM MAT139H5 无穷级数收敛/发散核心题与配对变体题（12 对 / 24 题）；
-  - `universal_showcase`：通用数学证明泛用示范包，覆盖微积分极限与中值定理、离散数学归纳与反证、线性代数结构证明、初等数论与实分析基础 **4 大数学分支**（8 对 / 16 题）及通用证明起跑线与工具卡；
-  - `custom_intake`：自由录题库，存放所有自由贴题/拍题或 BYO-Chat 导入的任意数学证明题；
-  - 支持点击顶栏 **“导入单元包”** 上传自定义 `.json` / `.zip` 单元包（`POST /api/units/import`），导入后自动刷新并切换。
+- **顶栏课程分组切换器 (`#unitSelect`，`<optgroup>` 分组，默认进入 `mat139_darboux`)**：
+  - **MAT139H5 · 积分与级数证明（4 单元 / 60 题）**：
+    1. `mat139_darboux`：Darboux 上/下和、分划加细与可积性证明（6 对 / 12 题）；
+    2. `mat139_ftc_and_inequalities`：微积分基本定理 FTC I/II、积分中值定理与积分不等式（6 对 / 12 题）；
+    3. `mat139_improper_and_taylor`：Type I/II 反常积分、Taylor Lagrange 余项与幂级数端点检验（6 对 / 12 题）；
+    4. `mat139_series`：无穷级数收敛与发散证明（12 对 / 24 题，完整保留原有 ID 并补齐前提、必检清单与独立示范例题）；
+  - **MAT137H5 · 微分与极限证明（3 单元 / 36 题）**：
+    5. `mat137_logic_and_limits`：$\varepsilon$-$\delta$ / $\varepsilon$-$N$ 极限、夹逼定理、单调有界与数学归纳法（6 对 / 12 题）；
+    6. `mat137_continuity_and_bounds`：连续性、IVT/EVT、一致连续正反证与上确界 $\varepsilon$-刻画（6 对 / 12 题）；
+    7. `mat137_derivatives_and_mvt`：导数定义、IVT+Rolle 唯一实根、MVT 不等式、零导数连通性与 Fermat/L'Hôpital 陷阱（6 对 / 12 题）；
+  - **自由录题与导入**：`custom_intake` 存放自由录题 / 举一反三新题，并支持从顶栏 `⋯` 菜单导入自定义 `.json` / `.zip` 单元包（`POST /api/units/import`）。
+- **证明过程体验增强**：
+  - **Tab 0 示范例题不剧透**：每道核心题均配独立同构示范例题（`worked_examples`），可展开简明证明并一键跳「去做对应练习题」，绝不剧透练习题本身的参考证明；
+  - **Tab 1 LaTeX 快捷符号栏 & 必写前提自查**：草稿箱上方内置 `\int_a^b`、`U(f,P)`、`L(f,P)`、`\sum`、`\lim`、`\varepsilon`、`\delta`、`\forall`、`\exists`、`\frac{}{}` 等一键光标插入按钮，题干下方折叠卡展示已知前提、待证目标与必写前提自查（`mandatory_checks`）。
 - **自由录题 / 拍题弹窗 (`＋ 自由录题 / 拍题`)**：
   - **AI 一键解析 / 拍题 OCR**：上传或直接 `Ctrl+V` 粘贴题目截图（`POST /api/problems/ocr-statement`），自动回填 LaTeX 题干、学科提示与可选参考解答并实时预览；提交后调用 `POST /api/problems/intake`，自动生成结构化已知前提/待证目标、专属前置概念卡片（`prerequisite_cards`）、逻辑核验清单（`mandatory_checks`）与同构配对变体题；
   - **BYO-Chat 零 API 建题**：一键生成并复制建题 Prompt（`POST /api/problems/intake/byo-prompt`），粘贴到 ChatGPT / Gemini 网页版后将返回的 JSON 贴回导入（`POST /api/problems/intake/byo-import`）。
@@ -49,9 +58,9 @@
 - **离线模拟模式**：不填 Key 即可直接打开网页体验完整多单元交互与自由录题流程；
 - **BYO-Chat 零 API 桥接模式**（Tab 2 右侧 & 自由录题弹窗第 2 页）：一键复制 Prompt 粘贴到已有的 ChatGPT / Gemini 网页版，再把返回的 JSON 贴回导入，零额外 API 费用即可跑通小实验。
 
-## 4. 实验主导者 1 小时提前复习手册
+## 4. 实验主导者与审校防伪证速查手册
 
-在开始给朋友做 MAT139H5 实验前，强烈建议先花 45–60 分钟读一遍 [docs/mat139-reviewer-cheat-sheet.md](docs/mat139-reviewer-cheat-sheet.md)，里面整理了 MAT139H5 六大级数判别法全部必写前提与 10 大 AI 伪证陷阱，帮你一眼把关抽检质量。
+在抽检微积分证明思维链前，建议阅读 [docs/mat139-reviewer-cheat-sheet.md](docs/mat139-reviewer-cheat-sheet.md)，里面系统整理了 MAT139 积分（Darboux / FTC / 反常积分 / Taylor / 级数）与 MAT137 微分（$\varepsilon$-$\delta$ / IVT-EVT / 一致连续 / Rolle-MVT）的全部必写硬前提与高频 AI 伪证陷阱。
 
 ## 5. 完整 1–5 位朋友 A/B 受控实验操作流
 
