@@ -6,7 +6,9 @@
     "paired_core_id": null,
     "latex_statement": "Define $H(x) = \\int_0^{x^2} \\sin(t^2)\\,dt$ for $x \\in \\mathbb{R}$. Prove rigorously that $H$ is differentiable on $\\mathbb{R}$ and compute $H'(x)$.",
     "answer_type": "proof",
-    "valid_strategies": ["ftc_part1_and_chain_rule"],
+    "valid_strategies": [
+      "ftc_part1_and_chain_rule"
+    ],
     "reference_proof": "Let $f(t) = \\sin(t^2)$. As a composition of continuous functions on $\\mathbb{R}$, $f$ is continuous on all of $\\mathbb{R}$. Define $F(u) = \\int_0^u \\sin(t^2)\\,dt$ for $u \\in \\mathbb{R}$. By the Fundamental Theorem of Calculus (Part 1), since $f$ is continuous on every closed interval containing $0$ and $u$, $F$ is differentiable on $\\mathbb{R}$ with $F'(u) = \\sin(u^2)$. Let $g(x) = x^2$, which is differentiable on $\\mathbb{R}$ with $g'(x) = 2x$. Observe that $H(x) = (F \\circ g)(x)$. By the Chain Rule, $H$ is differentiable on $\\mathbb{R}$ and $H'(x) = F'(g(x)) g'(x) = \\sin((x^2)^2) \\cdot 2x = 2x \\sin(x^4)$.",
     "common_misconceptions": [
       "Forgetting the Chain Rule factor $g'(x) = 2x$ and writing $\\sin(x^4)$",
@@ -15,7 +17,10 @@
     "patch_family": "ftc1_chain_rule_split",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "chain_rule"],
+    "proof_methods": [
+      "direct",
+      "chain_rule"
+    ],
     "assumptions": [
       "$f(t) = \\sin(t^2)$ is continuous on $\\mathbb{R}$.",
       "$g(x) = x^2$ is differentiable on $\\mathbb{R}$."
@@ -32,16 +37,20 @@
         "kind": "theorem",
         "statement_latex": "若 $f$ 连续且 $g$ 可微，则 $\\frac{d}{dx}\\int_a^{g(x)} f(t)\\,dt = f(g(x))g'(x)$。",
         "when_to_use": "变上限（或变下限）定积分求导。",
-        "mandatory_hypotheses": ["被积函数 $f$ 连续，上限函数 $g$ 可微"],
+        "mandatory_hypotheses": [
+          "被积函数 $f$ 连续，上限函数 $g$ 可微"
+        ],
         "common_trap": "漏乘 $g'(x)$ 或试图先求 $\\sin(t^2)$ 的初等原函数。"
       }
     ],
     "worked_examples": [
       {
         "title": "变上限积分 $\\int_1^{3x} \\frac{dt}{1+t^4}$ 的求导证明",
-        "statement_latex": "设 $K(x) = \\int_1^{3x} \\frac{1}{1 + t^4}\\,dt$，证明 $K$ 在 $\\mathbb{R}$ 上可微并求 $K'(x)$。",
+        "statement_latex": "Let $K(x) = \\int_1^{3x} \\frac{1}{1 + t^4}\\,dt$. Prove that $K$ is differentiable on $\\mathbb{R}$ and find $K'(x)$.",
         "key_idea": "先说明被积函数处处连续，把 $K$ 写成 $F(3x)$，再联用 FTC I 与链式法则。",
-        "short_proof": "令 $f(t) = \\frac{1}{1+t^4}$，分母恒正故 $f$ 在 $\\mathbb{R}$ 上连续。设 $F(u) = \\int_1^u f(t)\\,dt$，由 FTC Part 1 知 $F'(u) = \\frac{1}{1+u^4}$。又 $K(x) = F(3x)$，由链式法则得 $K'(x) = F'(3x) \\cdot 3 = \\frac{3}{1 + 81x^4}$。"
+        "short_proof": "Since $f(t) = \\frac{1}{1 + t^4}$ is continuous on $\\mathbb{R}$, FTC Part 1 implies $F(u) = \\int_1^u f(t)\\,dt$ is differentiable with $F'(u) = \\frac{1}{1 + u^4}$. As $K(x) = F(3x)$ and $u(x) = 3x$ is differentiable, the Chain Rule gives $K'(x) = F'(3x) \\cdot 3 = \\frac{3}{1 + 81x^4}$.",
+        "title_en": "Example: Differentiating $\\int_1^{3x} \\frac{dt}{1 + t^4}$ via FTC I + Chain Rule",
+        "key_idea_en": "State continuity of the integrand everywhere, write $K(x) = F(3x)$, and combine FTC Part 1 with the Chain Rule."
       }
     ],
     "reference_status": "curated",
@@ -56,7 +65,9 @@
     "paired_core_id": "ftc_core_01",
     "latex_statement": "Define $G(x) = \\int_{x}^{x^3} \\frac{1}{1 + t^4}\\,dt$ for $x \\in \\mathbb{R}$. Prove that $G$ is differentiable on $\\mathbb{R}$ and find $G'(x)$.",
     "answer_type": "proof",
-    "valid_strategies": ["ftc_part1_split_and_chain_rule"],
+    "valid_strategies": [
+      "ftc_part1_split_and_chain_rule"
+    ],
     "reference_proof": "Let $f(t) = \\frac{1}{1 + t^4}$. Since $1 + t^4 \\ge 1 > 0$ for all $t \\in \\mathbb{R}$, $f$ is continuous on $\\mathbb{R}$. Define $F(u) = \\int_0^u f(t)\\,dt$. By FTC Part 1, $F$ is differentiable on $\\mathbb{R}$ with $F'(u) = \\frac{1}{1 + u^4}$. Using additivity of the integral at $0$, we rewrite $G(x) = \\int_x^0 f(t)\\,dt + \\int_0^{x^3} f(t)\\,dt = F(x^3) - F(x)$. Since $x \\mapsto x^3$ and $x \\mapsto x$ are differentiable on $\\mathbb{R}$, the Chain Rule and linearity of differentiation show that $G$ is differentiable on $\\mathbb{R}$ with $G'(x) = F'(x^3) \\cdot 3x^2 - F'(x) \\cdot 1 = \\frac{3x^2}{1 + x^{12}} - \\frac{1}{1 + x^4}$.",
     "common_misconceptions": [
       "Forgetting the minus sign on the lower-limit derivative term",
@@ -65,7 +76,10 @@
     "patch_family": "ftc1_chain_rule_split",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "chain_rule"],
+    "proof_methods": [
+      "direct",
+      "chain_rule"
+    ],
     "assumptions": [
       "$f(t) = \\frac{1}{1+t^4}$ is continuous on $\\mathbb{R}$."
     ],
@@ -82,7 +96,9 @@
         "kind": "technique",
         "statement_latex": "$\\int_{h(x)}^{g(x)} f(t)\\,dt = \\int_c^{g(x)} f(t)\\,dt - \\int_c^{h(x)} f(t)\\,dt$。",
         "when_to_use": "上下限均含自变量 $x$ 时。",
-        "mandatory_hypotheses": ["选取落在 $f$ 连续域内的固定常数 $c$"],
+        "mandatory_hypotheses": [
+          "选取落在 $f$ 连续域内的固定常数 $c$"
+        ],
         "common_trap": "忘记下限反号产生负号。"
       }
     ],
@@ -99,7 +115,9 @@
     "paired_core_id": null,
     "latex_statement": "(a) Explain rigorously why FTC Part 2 cannot be applied to evaluate $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$ as $\\left[-\\frac{1}{x}\\right]_{-1}^1 = -2$. (b) Prove using piecewise FTC Part 2 that $\\int_0^3 |x - 1|\\,dx = \\frac{5}{2}$.",
     "answer_type": "proof",
-    "valid_strategies": ["ftc2_hypothesis_audit_and_piecewise_split"],
+    "valid_strategies": [
+      "ftc2_hypothesis_audit_and_piecewise_split"
+    ],
     "reference_proof": "(a) FTC Part 2 requires the integrand to be bounded and continuous (or integrable with a continuous antiderivative $F$ differentiable on $(-1, 1)$) across the entire interval $[-1, 1]$. However, $f(x) = \\frac{1}{x^2}$ is undefined and unbounded at $x = 0 \\in [-1, 1]$, and $F(x) = -\\frac{1}{x}$ is neither defined nor continuous at $x = 0$. Therefore FTC Part 2 does not apply, and the formula $[-1/x]_{-1}^1 = -2$ is invalid (indeed $1/x^2 > 0$ cannot have a negative integral). (b) Let $g(x) = |x - 1|$. Then $g$ is continuous on $[0, 3]$, with $g(x) = 1 - x$ on $[0, 1]$ and $g(x) = x - 1$ on $[1, 3]$. By additivity of the integral, $\\int_0^3 |x - 1|\\,dx = \\int_0^1 (1 - x)\\,dx + \\int_1^3 (x - 1)\\,dx$. On $[0, 1]$, $1 - x$ is continuous with antiderivative $F_1(x) = x - \\frac{x^2}{2}$, so by FTC Part 2 the first integral equals $(1 - \\frac{1}{2}) - 0 = \\frac{1}{2}$. On $[1, 3]$, $x - 1$ is continuous with antiderivative $F_2(x) = \\frac{x^2}{2} - x$, so by FTC Part 2 the second integral equals $(\\frac{9}{2} - 3) - (\\frac{1}{2} - 1) = 2$. Adding both gives $\\int_0^3 |x - 1|\\,dx = \\frac{1}{2} + 2 = \\frac{5}{2}$.",
     "common_misconceptions": [
       "Saying only 'you cannot divide by zero at $x=0$' without naming the violated FTC Part 2 hypotheses (boundedness/continuity on $[-1, 1]$)",
@@ -108,7 +126,10 @@
     "patch_family": "ftc2_domain_and_piecewise_split",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "case_split"],
+    "proof_methods": [
+      "direct",
+      "case_split"
+    ],
     "assumptions": [
       "FTC Part 2 requires continuity of $F$ on $[a, b]$ and $F' = f$ on $(a, b)$ (with $f$ integrable on $[a, b]$)."
     ],
@@ -124,16 +145,20 @@
         "kind": "theorem",
         "statement_latex": "若 $f$ 在 $[a, b]$ 连续且 $F'(x) = f(x)$ 在 $[a, b]$ 成立，则 $\\int_a^b f = F(b) - F(a)$；分段函数需按折点/间断点拆分。",
         "when_to_use": "核查 FTC II 合法性或计算绝对值、分段函数定积分。",
-        "mandatory_hypotheses": ["检查区间内部是否存在奇点或导数间断折点"],
+        "mandatory_hypotheses": [
+          "检查区间内部是否存在奇点或导数间断折点"
+        ],
         "common_trap": "只看端点 $a, b$ 有定义，忽略区间内部的奇点。"
       }
     ],
     "worked_examples": [
       {
         "title": "拆分绝对值函数 $\\int_{-2}^2 |x|\\,dx$ 的严谨计算",
-        "statement_latex": "用分段 FTC Part 2 证明 $\\int_{-2}^2 |x|\\,dx = 4$。",
+        "statement_latex": "Evaluate $\\int_{-2}^2 |x|\\,dx$ rigorously using additivity and FTC Part 2.",
         "key_idea": "在折点 $x = 0$ 拆分区间，使每段上的被积函数都有光滑原函数。",
-        "short_proof": "$|x|$ 在 $[-2, 2]$ 上连续，按 $x = 0$ 拆分为 $\\int_{-2}^0 (-x)\\,dx + \\int_0^2 x\\,dx$。两段上原函数分别为 $-\\frac{x^2}{2}$ 与 $\\frac{x^2}{2}$，由 FTC Part 2 得 $(0 - (-2)) + (2 - 0) = 4$。"
+        "short_proof": "Since $|x|$ is continuous on $[-2, 2]$, split at $x = 0$: $\\int_{-2}^2 |x|\\,dx = \\int_{-2}^0 (-x)\\,dx + \\int_0^2 x\\,dx = \\left[-\\frac{x^2}{2}\\right]_{-2}^0 + \\left[\\frac{x^2}{2}\\right]_0^2 = (0 - (-2)) + (2 - 0) = 4$.",
+        "title_en": "Example: Splitting $\\int_{-2}^2 |x|\\,dx$ at the Corner $x = 0$",
+        "key_idea_en": "Split at $x = 0$ so each subinterval has a smooth polynomial integrand and exact antiderivative for FTC Part 2."
       }
     ],
     "reference_status": "curated",
@@ -148,7 +173,9 @@
     "paired_core_id": "ftc_core_02",
     "latex_statement": "Define $h: [0, 2] \\to \\mathbb{R}$ by $h(x) = 2x$ for $0 \\le x < 1$ and $h(x) = 3x^2$ for $1 \\le x \\le 2$. Prove that $h$ is integrable on $[0, 2]$ and rigorously compute $\\int_0^2 h(x)\\,dx = 8$.",
     "answer_type": "proof",
-    "valid_strategies": ["piecewise_additivity_ftc2"],
+    "valid_strategies": [
+      "piecewise_additivity_ftc2"
+    ],
     "reference_proof": "On $[0, 1]$, define $h_1(x) = 2x$, which is continuous on $[0, 1]$ and agrees with $h(x)$ except at the single endpoint $x = 1$. Since modifying a function at a single point does not affect integrability or the value of the integral, $h$ is integrable on $[0, 1]$ and by FTC Part 2, $\\int_0^1 h(x)\\,dx = \\int_0^1 2x\\,dx = [x^2]_0^1 = 1$. On $[1, 2]$, $h(x) = 3x^2$ is continuous on $[1, 2]$, hence integrable, and by FTC Part 2, $\\int_1^2 h(x)\\,dx = [x^3]_1^2 = 8 - 1 = 7$. Because $h$ is integrable on both $[0, 1]$ and $[1, 2]$, by additivity of the integral $h$ is integrable on $[0, 2]$ and $\\int_0^2 h(x)\\,dx = \\int_0^1 h(x)\\,dx + \\int_1^2 h(x)\\,dx = 1 + 7 = 8$.",
     "common_misconceptions": [
       "Ignoring the jump at $x = 1$ on $[0, 1]$ where $h(1) = 3 \\neq 2(1)$ (failing to mention single-point modification invariance)",
@@ -157,7 +184,10 @@
     "patch_family": "ftc2_domain_and_piecewise_split",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "case_split"],
+    "proof_methods": [
+      "direct",
+      "case_split"
+    ],
     "assumptions": [
       "$h(x) = 2x$ on $[0, 1)$ and $h(x) = 3x^2$ on $[1, 2]$."
     ],
@@ -173,7 +203,9 @@
         "kind": "theorem",
         "statement_latex": "修改单点函数值不改变可积性与积分值；若 $h$ 在 $[a, c]$ 与 $[c, b]$ 上分别可积，则 $h$ 在 $[a, b]$ 可积且 $\\int_a^b h = \\int_a^c h + \\int_c^b h$。",
         "when_to_use": "含跳跃间断点的分段函数定积分证明。",
-        "mandatory_hypotheses": ["交代端点值差异为何不影响子区间积分"],
+        "mandatory_hypotheses": [
+          "交代端点值差异为何不影响子区间积分"
+        ],
         "common_trap": "漏写 $[0, 1]$ 上 $h(1) = 3 \\neq 2$ 的单点修改说明。"
       }
     ],
@@ -190,7 +222,10 @@
     "paired_core_id": null,
     "latex_statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous with $a < b$. Prove that there exists $c \\in [a, b]$ such that $\\int_a^b f(x)\\,dx = f(c)(b - a)$.",
     "answer_type": "proof",
-    "valid_strategies": ["evt_and_ivt", "ftc1_and_mvt"],
+    "valid_strategies": [
+      "evt_and_ivt",
+      "ftc1_and_mvt"
+    ],
     "reference_proof": "Since $f$ is continuous on the closed bounded interval $[a, b]$, the Extreme Value Theorem (EVT) guarantees points $x_{\\min}, x_{\\max} \\in [a, b]$ such that $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$ for all $x \\in [a, b]$. By monotonicity of the integral (since $a < b$), we have $m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a)$. Dividing by $b - a > 0$ gives $f(x_{\\min}) \\le \\frac{1}{b - a} \\int_a^b f(x)\\,dx \\le f(x_{\\max})$. Let $\\mu = \\frac{1}{b - a} \\int_a^b f(x)\\,dx$. Because $f$ is continuous on the closed interval between $x_{\\min}$ and $x_{\\max}$ (which lies inside $[a, b]$) and $\\mu$ lies between $f(x_{\\min})$ and $f(x_{\\max})$, the Intermediate Value Theorem (IVT) guarantees the existence of $c$ between $x_{\\min}$ and $x_{\\max}$ (hence $c \\in [a, b]$) such that $f(c) = \\mu$. Multiplying by $b - a$ yields $\\int_a^b f(x)\\,dx = f(c)(b - a)$.",
     "common_misconceptions": [
       "Applying IVT to $m = \\inf f$ and $M = \\sup f$ without first using EVT to show $m$ and $M$ are actually attained at points in $[a, b]$",
@@ -199,7 +234,10 @@
     "patch_family": "integral_mvt_evt_ivt",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "existence"],
+    "proof_methods": [
+      "direct",
+      "existence"
+    ],
     "assumptions": [
       "$f$ is continuous on the closed bounded interval $[a, b]$ with $a < b$."
     ],
@@ -216,16 +254,20 @@
         "kind": "theorem",
         "statement_latex": "闭区间连续函数由 EVT 取到 $m = f(x_{\\min}), M = f(x_{\\max})$；再由 IVT 取遍 $[m, M]$ 内一切值。",
         "when_to_use": "证明积分中值定理及其加权推广。",
-        "mandatory_hypotheses": ["闭区间 $[a, b]$ 上连续"],
+        "mandatory_hypotheses": [
+          "闭区间 $[a, b]$ 上连续"
+        ],
         "common_trap": "漏用 EVT 说明最值被区间内某点取到。"
       }
     ],
     "worked_examples": [
       {
         "title": "利用微分中值定理 + FTC I 另证积分中值定理",
-        "statement_latex": "设 $f$ 在 $[0, 1]$ 上连续，借助 $F(x) = \\int_0^x f(t)\\,dt$ 证明存在 $c \\in (0, 1)$ 使 $f(c) = \\int_0^1 f(t)\\,dt$。",
+        "statement_latex": "Suppose $f$ is continuous on $[0, 1]$. Use FTC Part 1 and the differential Mean Value Theorem to prove there exists $c \\in (0, 1)$ with $\\int_0^1 f(t)\\,dt = f(c)$.",
         "key_idea": "用 FTC Part 1 得到 $F$ 连续可微且 $F' = f$，再对 $F$ 在 $[0, 1]$ 上套微分 MVT。",
-        "short_proof": "令 $F(x) = \\int_0^x f(t)\\,dt$。因 $f$ 在 $[0, 1]$ 连续，由 FTC Part 1 知 $F$ 在 $[0, 1]$ 连续、在 $(0, 1)$ 可微且 $F'(x) = f(x)$。由微分中值定理，存在 $c \\in (0, 1)$ 使 $f(c) = F'(c) = \\frac{F(1) - F(0)}{1 - 0} = \\int_0^1 f(t)\\,dt$。"
+        "short_proof": "Define $F(x) = \\int_0^x f(t)\\,dt$ on $[0, 1]$. Since $f$ is continuous on $[0, 1]$, FTC Part 1 guarantees $F$ is continuous on $[0, 1]$ and differentiable on $(0, 1)$ with $F'(x) = f(x)$. By the differential MVT, there exists $c \\in (0, 1)$ such that $f(c) = F'(c) = \\frac{F(1) - F(0)}{1 - 0} = \\int_0^1 f(t)\\,dt$.",
+        "title_en": "Example: Alternate Proof of MVT for Integrals via FTC I + Differential MVT",
+        "key_idea_en": "Define $F(x) = \\int_0^x f(t)\\,dt$; FTC Part 1 gives $F' = f$, then apply the differential MVT to $F$ on $[0, 1]$."
       }
     ],
     "reference_status": "curated",
@@ -240,7 +282,9 @@
     "paired_core_id": "ftc_core_03",
     "latex_statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be continuous with $g(x) \\ge 0$ for all $x \\in [a, b]$. Prove that there exists $c \\in [a, b]$ such that $\\int_a^b f(x)g(x)\\,dx = f(c) \\int_a^b g(x)\\,dx$.",
     "answer_type": "proof",
-    "valid_strategies": ["evt_and_ivt_weighted"],
+    "valid_strategies": [
+      "evt_and_ivt_weighted"
+    ],
     "reference_proof": "Since $f$ is continuous on $[a, b]$, by the Extreme Value Theorem there exist $x_{\\min}, x_{\\max} \\in [a, b]$ with $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$ for all $x \\in [a, b]$. Because $g(x) \\ge 0$ on $[a, b]$, multiplying preserves inequalities: $m g(x) \\le f(x) g(x) \\le M g(x)$. Integrating over $[a, b]$ yields $m \\int_a^b g(x)\\,dx \\le \\int_a^b f(x)g(x)\\,dx \\le M \\int_a^b g(x)\\,dx$. Case 1: $\\int_a^b g(x)\\,dx = 0$. Then the sandwich gives $\\int_a^b f(x)g(x)\\,dx = 0$, so any $c \\in [a, b]$ satisfies $0 = f(c) \\cdot 0$. Case 2: $\\int_a^b g(x)\\,dx > 0$. Dividing through gives $f(x_{\\min}) \\le \\frac{\\int_a^b f(x)g(x)\\,dx}{\\int_a^b g(x)\\,dx} \\le f(x_{\\max})$. By the Intermediate Value Theorem applied to the continuous function $f$ between $x_{\\min}$ and $x_{\\max}$, there exists $c \\in [a, b]$ such that $f(c) = \\frac{\\int_a^b f(x)g(x)\\,dx}{\\int_a^b g(x)\\,dx}$, giving the desired identity.",
     "common_misconceptions": [
       "Dividing by $\\int_a^b g(x)\\,dx$ without separately handling the case $\\int_a^b g(x)\\,dx = 0$",
@@ -249,7 +293,11 @@
     "patch_family": "integral_mvt_evt_ivt",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "case_split", "existence"],
+    "proof_methods": [
+      "direct",
+      "case_split",
+      "existence"
+    ],
     "assumptions": [
       "$f, g$ are continuous on $[a, b]$ and $g(x) \\ge 0$."
     ],
@@ -266,7 +314,9 @@
         "kind": "theorem",
         "statement_latex": "乘非负权 $g \\ge 0$ 后积分，须分 $\\int_a^b g = 0$ 与 $\\int_a^b g > 0$ 两类讨论。",
         "when_to_use": "加权积分中值定理或含非负权因子的积分等式证明。",
-        "mandatory_hypotheses": ["$f$ 连续，$g$ 连续且非负"],
+        "mandatory_hypotheses": [
+          "$f$ 连续，$g$ 连续且非负"
+        ],
         "common_trap": "直接除以 $\\int_a^b g(x)\\,dx$ 漏掉其为 $0$ 的情况。"
       }
     ],
@@ -283,7 +333,9 @@
     "paired_core_id": null,
     "latex_statement": "Suppose $f: [a, b] \\to \\mathbb{R}$ is continuous with $a < b$. Prove that $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
     "answer_type": "proof",
-    "valid_strategies": ["pointwise_sandwich_monotonicity"],
+    "valid_strategies": [
+      "pointwise_sandwich_monotonicity"
+    ],
     "reference_proof": "Since $f$ is continuous on $[a, b]$, both $f$ and $|f|$ are continuous and hence integrable on $[a, b]$. For every $x \\in [a, b]$, the definition of absolute value gives $-|f(x)| \\le f(x) \\le |f(x)|$. Because $a < b$, monotonicity and linearity of the integral yield $-\\int_a^b |f(x)|\\,dx = \\int_a^b (-|f(x)|)\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$. For any real numbers $A$ and $B \\ge 0$, the double inequality $-B \\le A \\le B$ is equivalent to $|A| \\le B$. Setting $A = \\int_a^b f(x)\\,dx$ and $B = \\int_a^b |f(x)|\\,dx \\ge 0$, we conclude $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
     "common_misconceptions": [
       "Splitting into cases '$f \\ge 0$' and '$f \\le 0$' across the entire interval, ignoring functions that change sign",
@@ -292,7 +344,10 @@
     "patch_family": "integral_monotonicity_bounds",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "inequality"],
+    "proof_methods": [
+      "direct",
+      "inequality"
+    ],
     "assumptions": [
       "$f$ is continuous on $[a, b]$ with $a < b$."
     ],
@@ -309,16 +364,20 @@
         "kind": "theorem",
         "statement_latex": "当 $a < b$ 且 $g \\le h$ 在 $[a, b]$ 上可积时，$\\int_a^b g \\le \\int_a^b h$；且 $|A| \\le B \\iff -B \\le A \\le B$。",
         "when_to_use": "证明积分三角不等式或定积分上下界估计。",
-        "mandatory_hypotheses": ["确认被积函数可积且 $a < b$"],
+        "mandatory_hypotheses": [
+          "确认被积函数可积且 $a < b$"
+        ],
         "common_trap": "只分 $f$ 恒正和恒负两种情况，漏掉了变号函数。"
       }
     ],
     "worked_examples": [
       {
         "title": "用积分单调性证明 $\\frac{1}{e} \\le \\int_0^1 e^{-x^2}\\,dx \\le 1$",
-        "statement_latex": "不求原函数，证明 $\\frac{1}{e} \\le \\int_0^1 e^{-x^2}\\,dx \\le 1$。",
+        "statement_latex": "Prove that $\\frac{1}{e} \\le \\int_0^1 e^{-x^2}\\,dx \\le 1$.",
         "key_idea": "在 $[0, 1]$ 上 $0 \\le x^2 \\le 1$，取负指数得逐点夹逼 $e^{-1} \\le e^{-x^2} \\le 1$，再积分。",
-        "short_proof": "对所有 $x \\in [0, 1]$，有 $0 \\le x^2 \\le 1$，故 $-1 \\le -x^2 \\le 0$。因 $t \\mapsto e^t$ 严格递增，得 $e^{-1} \\le e^{-x^2} \\le 1$。由于 $e^{-x^2}$ 连续且 $0 < 1$，由积分单调性两边在 $[0, 1]$ 上积分即得 $\\frac{1}{e} \\le \\int_0^1 e^{-x^2}\\,dx \\le 1$。"
+        "short_proof": "For every $x \\in [0, 1]$, $0 \\le x^2 \\le 1$, so $-1 \\le -x^2 \\le 0$. Since $e^u$ is increasing, $e^{-1} \\le e^{-x^2} \\le 1$ on $[0, 1]$. Because all three functions are continuous and $0 < 1$, integral monotonicity gives $\\frac{1}{e} = \\int_0^1 e^{-1}\\,dx \\le \\int_0^1 e^{-x^2}\\,dx \\le \\int_0^1 1\\,dx = 1$.",
+        "title_en": "Example: Bounding $\\int_0^1 e^{-x^2}\\,dx$ via Integral Monotonicity",
+        "key_idea_en": "On $[0, 1]$, $0 \\le x^2 \\le 1$ yields the pointwise sandwich $e^{-1} \\le e^{-x^2} \\le 1$; integrate over $[0, 1]$."
       }
     ],
     "reference_status": "curated",
@@ -333,7 +392,9 @@
     "paired_core_id": "ftc_core_04",
     "latex_statement": "Without evaluating the integral explicitly, prove that $\\frac{\\pi}{4} \\le \\int_0^1 \\frac{1}{1 + x^4}\\,dx \\le 1$ (and also show $\\frac{1}{2} \\le \\int_0^1 \\frac{1}{1 + x^4}\\,dx$).",
     "answer_type": "proof",
-    "valid_strategies": ["pointwise_comparison_monotonicity"],
+    "valid_strategies": [
+      "pointwise_comparison_monotonicity"
+    ],
     "reference_proof": "For all $x \\in [0, 1]$, we have $0 \\le x^4 \\le x^2 \\le 1$, so $1 \\le 1 + x^4 \\le 1 + x^2 \\le 2$. Taking reciprocals of positive quantities reverses the inequalities: $\\frac{1}{2} \\le \\frac{1}{1 + x^2} \\le \\frac{1}{1 + x^4} \\le 1$ for all $x \\in [0, 1]$. Each of these functions is continuous (hence integrable) on $[0, 1]$. By monotonicity of the integral on $[0, 1]$ (since $0 < 1$), we obtain $\\int_0^1 \\frac{1}{2}\\,dx \\le \\int_0^1 \\frac{1}{1 + x^2}\\,dx \\le \\int_0^1 \\frac{1}{1 + x^4}\\,dx \\le \\int_0^1 1\\,dx$. Evaluating the benchmark integrals via FTC Part 2 gives $\\int_0^1 \\frac{1}{1 + x^2}\\,dx = [\\arctan x]_0^1 = \\frac{\\pi}{4}$, hence $\\frac{1}{2} \\le \\frac{\\pi}{4} \\le \\int_0^1 \\frac{1}{1 + x^4}\\,dx \\le 1$.",
     "common_misconceptions": [
       "Writing $x^4 \\ge x^2$ on $[0, 1]$ (reversing power comparison when $0 \\le x \\le 1$)",
@@ -342,7 +403,10 @@
     "patch_family": "integral_monotonicity_bounds",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "inequality"],
+    "proof_methods": [
+      "direct",
+      "inequality"
+    ],
     "assumptions": [
       "$x \\in [0, 1]$ implies $0 \\le x^4 \\le x^2 \\le 1$."
     ],
@@ -359,7 +423,9 @@
         "kind": "technique",
         "statement_latex": "在 $[0, 1]$ 上高次幂更小：$0 \\le x^4 \\le x^2 \\le 1 \\implies \\frac{1}{2} \\le \\frac{1}{1+x^2} \\le \\frac{1}{1+x^4} \\le 1$。",
         "when_to_use": "估计 $[0, 1]$ 上无初等原函数的定积分范围。",
-        "mandatory_hypotheses": ["确认区间在 $[0, 1]$ 内且分母严格为正"],
+        "mandatory_hypotheses": [
+          "确认区间在 $[0, 1]$ 内且分母严格为正"
+        ],
         "common_trap": "在 $[0, 1]$ 上把 $x^4$ 与 $x^2$ 的大小关系写反。"
       }
     ],
@@ -376,7 +442,9 @@
     "paired_core_id": null,
     "latex_statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous. Prove that $\\int_a^b f(x)\\,dx = \\int_a^b f(a + b - x)\\,dx$, and use this identity to prove that $\\int_0^{\\pi/2} \\frac{\\sin x}{\\sin x + \\cos x}\\,dx = \\frac{\\pi}{4}$.",
     "answer_type": "proof",
-    "valid_strategies": ["substitution_symmetry"],
+    "valid_strategies": [
+      "substitution_symmetry"
+    ],
     "reference_proof": "First, let $u = \\phi(x) = a + b - x$ on $[a, b]$. Then $\\phi$ is continuously differentiable with $\\phi'(x) = -1$, $\\phi(a) = b$, and $\\phi(b) = a$. Since $f$ is continuous on $[a, b] = \\phi([a, b])$, the Substitution Theorem gives $\\int_a^b f(a + b - x)\\,dx = -\\int_a^b f(\\phi(x))\\phi'(x)\\,dx = -\\int_b^a f(u)\\,du = \\int_a^b f(u)\\,du = \\int_a^b f(x)\\,dx$. Second, let $I = \\int_0^{\\pi/2} \\frac{\\sin x}{\\sin x + \\cos x}\\,dx$. On $[0, \\pi/2]$, $\\sin x \\ge 0$ and $\\cos x \\ge 0$ do not vanish simultaneously, so $\\sin x + \\cos x > 0$ and the integrand is continuous. Applying the identity with $a = 0, b = \\frac{\\pi}{2}$ and using $\\sin(\\frac{\\pi}{2} - x) = \\cos x$, $\\cos(\\frac{\\pi}{2} - x) = \\sin x$ gives $I = \\int_0^{\\pi/2} \\frac{\\cos x}{\\cos x + \\sin x}\\,dx$. Adding the two expressions for $I$ and using linearity yields $2I = \\int_0^{\\pi/2} \\frac{\\sin x + \\cos x}{\\sin x + \\cos x}\\,dx = \\int_0^{\\pi/2} 1\\,dx = \\frac{\\pi}{2}$, hence $I = \\frac{\\pi}{4}$.",
     "common_misconceptions": [
       "Forgetting to flip the integration bounds from $a \\to b$ to $b \\to a$ when substituting $u = a + b - x$",
@@ -385,7 +453,10 @@
     "patch_family": "ftc_symmetry_substitution",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "substitution"],
+    "proof_methods": [
+      "direct",
+      "substitution"
+    ],
     "assumptions": [
       "$f$ is continuous on $[a, b]$.",
       "$\\sin x + \\cos x > 0$ on $[0, \\pi/2]$."
@@ -403,16 +474,20 @@
         "kind": "theorem",
         "statement_latex": "若 $\\phi'$ 在 $[a, b]$ 连续且 $f$ 在 $\\phi([a, b])$ 上连续，则 $\\int_a^b f(\\phi(x))\\phi'(x)\\,dx = \\int_{\\phi(a)}^{\\phi(b)} f(u)\\,du$。",
         "when_to_use": "利用区间对称性或平移变换简化定积分证明。",
-        "mandatory_hypotheses": ["$\\phi \\in C^1([a, b])$ 且 $f$ 在像区间上连续"],
+        "mandatory_hypotheses": [
+          "$\\phi \\in C^1([a, b])$ 且 $f$ 在像区间上连续"
+        ],
         "common_trap": "换元后忘记把上下限从 $a, b$ 同步替换成 $\\phi(a), \\phi(b)$。"
       }
     ],
     "worked_examples": [
       {
         "title": "证明连续奇函数在对称区间 $[-a, a]$ 上积分为 $0$",
-        "statement_latex": "设 $f: [-a, a] \\to \\mathbb{R}$ 连续且满足 $f(-x) = -f(x)$，证明 $\\int_{-a}^a f(x)\\,dx = 0$。",
+        "statement_latex": "Let $f: [-a, a] \\to \\mathbb{R}$ ($a > 0$) be continuous and odd ($f(-x) = -f(x)$). Prove that $\\int_{-a}^a f(x)\\,dx = 0$.",
         "key_idea": "拆分 $[-a, 0]$ 与 $[0, a]$，在 $[-a, 0]$ 上作换元 $u = -x$。",
-        "short_proof": "由可加性，$\\int_{-a}^a f(x)\\,dx = \\int_{-a}^0 f(x)\\,dx + \\int_0^a f(x)\\,dx$。对前项令 $u = -x$（$du = -dx$，下限 $-a \\to a$，上限 $0 \\to 0$），得 $\\int_{-a}^0 f(x)\\,dx = -\\int_a^0 f(-u)\\,du = \\int_0^a (-f(u))\\,du = -\\int_0^a f(u)\\,du$，与后项抵消为 $0$。"
+        "short_proof": "Split $\\int_{-a}^a f(x)\\,dx = \\int_{-a}^0 f(x)\\,dx + \\int_0^a f(x)\\,dx$. In the first integral set $u = -x$ ($du = -dx$, limits $-a \\to a$ and $0 \\to 0$): $\\int_{-a}^0 f(x)\\,dx = -\\int_a^0 f(-u)\\,du = \\int_0^a (-f(u))\\,du = -\\int_0^a f(u)\\,du$. Adding $\\int_0^a f(x)\\,dx$ gives $0$.",
+        "title_en": "Example: Symmetric Integral of a Continuous Odd Function Vanishes",
+        "key_idea_en": "Split $[-a, a]$ at $0$ and substitute $u = -x$ on $[-a, 0]$ to cancel the two halves."
       }
     ],
     "reference_status": "curated",
@@ -427,7 +502,10 @@
     "paired_core_id": "ftc_core_05",
     "latex_statement": "Let $f: \\mathbb{R} \\to \\mathbb{R}$ be continuous and periodic with period $T > 0$ (i.e., $f(x + T) = f(x)$ for all $x \\in \\mathbb{R}$). Prove that for every $a \\in \\mathbb{R}$, $\\int_a^{a + T} f(x)\\,dx = \\int_0^T f(x)\\,dx$.",
     "answer_type": "proof",
-    "valid_strategies": ["ftc1_zero_derivative", "substitution_periodicity"],
+    "valid_strategies": [
+      "ftc1_zero_derivative",
+      "substitution_periodicity"
+    ],
     "reference_proof": "Define $G(a) = \\int_a^{a + T} f(x)\\,dx$ for $a \\in \\mathbb{R}$. Since $f$ is continuous on $\\mathbb{R}$, splitting at $0$ gives $G(a) = \\int_0^{a + T} f(x)\\,dx - \\int_0^a f(x)\\,dx$. By FTC Part 1 and the Chain Rule, $G$ is differentiable on $\\mathbb{R}$ and $G'(a) = f(a + T) \\cdot 1 - f(a) \\cdot 1 = f(a + T) - f(a)$. Because $f$ has period $T$, $f(a + T) = f(a)$ for every $a \\in \\mathbb{R}$, so $G'(a) = 0$ on the entire interval $\\mathbb{R}$. By the Mean Value Theorem (zero-derivative corollary on an interval), $G$ is constant on $\\mathbb{R}$. Therefore $G(a) = G(0)$ for all $a \\in \\mathbb{R}$, i.e., $\\int_a^{a + T} f(x)\\,dx = \\int_0^T f(x)\\,dx$.",
     "common_misconceptions": [
       "Asserting $G'(a) = 0 \\implies G$ is constant without citing that the domain $\\mathbb{R}$ is an interval",
@@ -436,7 +514,11 @@
     "patch_family": "ftc_symmetry_substitution",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "ftc_part1", "mvt"],
+    "proof_methods": [
+      "direct",
+      "ftc_part1",
+      "mvt"
+    ],
     "assumptions": [
       "$f: \\mathbb{R} \\to \\mathbb{R}$ is continuous and satisfies $f(x + T) = f(x)$ for all $x \\in \\mathbb{R}$."
     ],
@@ -452,7 +534,9 @@
         "kind": "technique",
         "statement_latex": "定义 $G(a) = \\int_a^{a+T} f(x)\\,dx$，若在区间上 $G'(a) \\equiv 0$，则由 MVT 知 $G(a) \\equiv G(0)$。",
         "when_to_use": "证明积分值与平移参数 $a$ 无关。",
-        "mandatory_hypotheses": ["$f$ 连续以应用 FTC I，且参数域为连通区间"],
+        "mandatory_hypotheses": [
+          "$f$ 连续以应用 FTC I，且参数域为连通区间"
+        ],
         "common_trap": "做区间拆分时默认 $0 < a < T$，遗漏一般实数 $a$。"
       }
     ],
@@ -469,7 +553,9 @@
     "paired_core_id": null,
     "latex_statement": "For each integer $n \\ge 0$, define $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$. Using integration by parts, prove rigorously that $I_n = \\frac{n - 1}{n} I_{n - 2}$ for all integers $n \\ge 2$.",
     "answer_type": "proof",
-    "valid_strategies": ["integration_by_parts_reduction"],
+    "valid_strategies": [
+      "integration_by_parts_reduction"
+    ],
     "reference_proof": "Fix an integer $n \\ge 2$. Write $\\sin^n x = \\sin^{n-1} x \\cdot \\sin x$ and set $u(x) = \\sin^{n-1} x$ and $v'(x) = \\sin x$. Since $n \\ge 2$, $n - 1 \\ge 1$, so $u$ and $v(x) = -\\cos x$ are continuously differentiable on $[0, \\pi/2]$, with $u'(x) = (n - 1)\\sin^{n-2} x \\cos x$. By Integration by Parts, $I_n = \\left[-\\sin^{n-1} x \\cos x\\right]_0^{\\pi/2} + (n - 1) \\int_0^{\\pi/2} \\sin^{n-2} x \\cos^2 x\\,dx$. Because $n - 1 \\ge 1$, the boundary term vanishes at both endpoints: $-\\sin^{n-1}(\\pi/2)\\cos(\\pi/2) + \\sin^{n-1}(0)\\cos(0) = 0 + 0 = 0$. Using the Pythagorean identity $\\cos^2 x = 1 - \\sin^2 x$, we obtain $I_n = (n - 1) \\int_0^{\\pi/2} \\sin^{n-2} x (1 - \\sin^2 x)\\,dx = (n - 1)(I_{n-2} - I_n)$. Rearranging gives $n I_n = (n - 1) I_{n-2}$. Since $n \\ge 2 > 0$, dividing by $n$ yields $I_n = \\frac{n - 1}{n} I_{n-2}$.",
     "common_misconceptions": [
       "Forgetting why $n \\ge 2$ is required (so $n - 1 \\ge 1$ makes $\\sin^{n-1}(0) = 0$ and keeps $n - 2 \\ge 0$)",
@@ -478,7 +564,10 @@
     "patch_family": "ftc_ibp_and_cauchy_schwarz",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "integration_by_parts"],
+    "proof_methods": [
+      "direct",
+      "integration_by_parts"
+    ],
     "assumptions": [
       "$n \\ge 2$ is an integer, so $u(x) = \\sin^{n-1} x$ and $v(x) = -\\cos x$ are $C^1$ on $[0, \\pi/2]$."
     ],
@@ -494,16 +583,20 @@
         "kind": "theorem",
         "statement_latex": "若 $u, v \\in C^1([a, b])$，则 $\\int_a^b u(x)v'(x)\\,dx = [u(x)v(x)]_a^b - \\int_a^b u'(x)v(x)\\,dx$。",
         "when_to_use": "含幂次参数 $n$ 的定积分递推关系证明。",
-        "mandatory_hypotheses": ["确认 $u, v$ 在闭区间上连续可微，显式算出边界项"],
+        "mandatory_hypotheses": [
+          "确认 $u, v$ 在闭区间上连续可微，显式算出边界项"
+        ],
         "common_trap": "忽略 $n \\ge 2$ 在 $\\sin^{n-1}(0) = 0$ 中的作用。"
       }
     ],
     "worked_examples": [
       {
         "title": "用分部积分证明 $\\int_0^1 x^n e^x\\,dx$ 的递推关系",
-        "statement_latex": "设 $J_n = \\int_0^1 x^n e^x\\,dx$（$n \\ge 0$），证明对所有 $n \\ge 1$ 有 $J_n = e - n J_{n-1}$。",
+        "statement_latex": "Let $J_n = \\int_0^1 x^n e^x\\,dx$ ($n \\ge 0$). Prove using Integration by Parts that $J_n = e - n J_{n-1}$ for all $n \\ge 1$.",
         "key_idea": "令 $u = x^n, v' = e^x$，分部一次把 $x$ 的次数降 $1$，并显式算边界项 $[x^n e^x]_0^1 = e$。",
-        "short_proof": "对 $n \\ge 1$，取 $u(x) = x^n, v(x) = e^x \\in C^1([0, 1])$。由分部积分得 $J_n = [x^n e^x]_0^1 - \\int_0^1 n x^{n-1} e^x\\,dx$。因 $n \\ge 1$，$0^n = 0$，故边界项为 $1^n e^1 - 0 = e$，即 $J_n = e - n J_{n-1}$。"
+        "short_proof": "For $n \\ge 1$, let $u(x) = x^n$ and $v(x) = e^x$, both in $C^1([0, 1])$. Integration by Parts gives $J_n = [x^n e^x]_0^1 - \\int_0^1 n x^{n-1} e^x\\,dx$. Since $n \\ge 1$, $0^n = 0$, so $[x^n e^x]_0^1 = e - 0 = e$, yielding $J_n = e - n J_{n-1}$.",
+        "title_en": "Example: IBP Reduction Formula for $J_n = \\int_0^1 x^n e^x\\,dx$",
+        "key_idea_en": "Choose $u = x^n, v' = e^x$ to lower the exponent by $1$ and explicitly evaluate $[x^n e^x]_0^1 = e$ for $n \\ge 1$."
       }
     ],
     "reference_status": "curated",
@@ -518,7 +611,9 @@
     "paired_core_id": "ftc_core_06",
     "latex_statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be continuous. Prove the Cauchy-Schwarz inequality: $\\left(\\int_a^b f(x)g(x)\\,dx\\right)^2 \\le \\left(\\int_a^b f(x)^2\\,dx\\right)\\left(\\int_a^b g(x)^2\\,dx\\right)$.",
     "answer_type": "proof",
-    "valid_strategies": ["nonnegative_quadratic_discriminant"],
+    "valid_strategies": [
+      "nonnegative_quadratic_discriminant"
+    ],
     "reference_proof": "Set $A = \\int_a^b g(x)^2\\,dx \\ge 0$, $B = \\int_a^b f(x)g(x)\\,dx$, and $C = \\int_a^b f(x)^2\\,dx \\ge 0$ (all exist since $f, g$ are continuous on $[a, b]$). Case 1: $A = 0$. Since $g^2$ is continuous and non-negative on $[a, b]$ with $\\int_a^b g^2 = 0$, we have $g(x) = 0$ for all $x \\in [a, b]$. Thus $B = 0$, and the inequality $0 \\le 0$ holds trivially. Case 2: $A > 0$. For every $t \\in \\mathbb{R}$, $(f(x) + t g(x))^2 \\ge 0$ on $[a, b]$, so integrating gives $p(t) = \\int_a^b (f(x) + t g(x))^2\\,dx = A t^2 + 2 B t + C \\ge 0$. Evaluating at $t = -\\frac{B}{A}$ (equivalently, noting a non-negative quadratic with $A > 0$ has discriminant $(2B)^2 - 4AC \\le 0$) yields $A\\left(\\frac{B^2}{A^2}\\right) - \\frac{2B^2}{A} + C = C - \\frac{B^2}{A} \\ge 0$. Multiplying by $A > 0$ gives $B^2 \\le AC$, i.e., $\\left(\\int_a^b f(x)g(x)\\,dx\\right)^2 \\le \\left(\\int_a^b f(x)^2\\,dx\\right)\\left(\\int_a^b g(x)^2\\,dx\\right)$.",
     "common_misconceptions": [
       "Substituting $t = -B/A$ or applying the quadratic discriminant without separately handling the degenerate case $A = \\int_a^b g^2 = 0$",
@@ -527,7 +622,11 @@
     "patch_family": "ftc_ibp_and_cauchy_schwarz",
     "unit_id": "mat139_ftc_and_inequalities",
     "domain": "MAT139H5 · FTC & Integral Inequalities",
-    "proof_methods": ["direct", "case_split", "quadratic_form"],
+    "proof_methods": [
+      "direct",
+      "case_split",
+      "quadratic_form"
+    ],
     "assumptions": [
       "$f, g$ are continuous on $[a, b]$."
     ],
@@ -543,7 +642,9 @@
         "kind": "technique",
         "statement_latex": "令 $p(t) = \\int_a^b (f + t g)^2\\,dx = At^2 + 2Bt + C \\ge 0$。先单独处理 $A = 0$，再在 $A > 0$ 时由 $\\Delta = 4(B^2 - AC) \\le 0$ 得 $B^2 \\le AC$。",
         "when_to_use": "证明积分版或求和版 Cauchy-Schwarz 不等式。",
-        "mandatory_hypotheses": ["先处理 $A = 0$ 避免二次项退化或除零"],
+        "mandatory_hypotheses": [
+          "先处理 $A = 0$ 避免二次项退化或除零"
+        ],
         "common_trap": "未分 $A = 0$ 直接代 $t = -B/A$。"
       }
     ],

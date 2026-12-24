@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_continuity_and_bounds",
+  "title": "MAT137 · Continuity, IVT/EVT & Supremum Primer",
+  "subtitle": "5-minute foundations: pointwise vs. uniform continuity, closed-interval hypotheses of IVT/EVT, and the two-step supremum proof",
+  "definitions": [
+    {
+      "id": "pointwise_vs_uniform_continuity",
+      "title": "1. Pointwise vs. Uniform Continuity (Quantifier Order)",
+      "intuition": "Pointwise continuity lets you inspect the point $a$ first before picking $\\delta(a, \\varepsilon)$; uniform continuity demands a single **global** $\\delta(\\varepsilon)$ that works simultaneously for every pair $x, y \\in I$.",
+      "formal_latex": "Pointwise at $a$: $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ |x - a| < \\delta \\implies |f(x) - f(a)| < \\varepsilon$. Uniform on $I$: $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in I,\\ |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$.",
+      "example_latex": "$f(x) = x^2$ is pointwise continuous everywhere on $\\mathbb{R}$ yet NOT uniformly continuous (slopes grow arbitrarily steep as $x \\to \\infty$).",
+      "common_trap": "Letting $\\delta$ depend on $x$ or $y$ inside a uniform continuity proof, or assuming 'continuous everywhere' implies 'uniformly continuous'."
+    },
+    {
+      "id": "ivt_and_evt",
+      "title": "2. Intermediate Value Theorem (IVT) & Extreme Value Theorem (EVT)",
+      "intuition": "A continuous curve on a **closed bounded** interval $[a, b]$ can neither teleport past an intermediate height (IVT) nor escape attaining its highest and lowest points (EVT).",
+      "formal_latex": "If $f$ is continuous on closed bounded $[a, b]$: (IVT) for every $k$ between $f(a)$ and $f(b)$, $\\exists c \\in (a, b)$ with $f(c) = k$; (EVT) $\\exists c_{\\min}, c_{\\max} \\in [a, b]$ with $f(c_{\\min}) \\le f(x) \\le f(c_{\\max})$ for all $x \\in [a, b]$.",
+      "example_latex": "To prove a fixed point for $f: [0, 1] \\to [0, 1]$, define $g(x) = f(x) - x$, handle boundary equality $g(0)=0$ or $g(1)=0$, then apply IVT to $g(0) > 0 > g(1)$.",
+      "common_trap": "Forgetting the **closed bounded** interval requirement (on open $(0, 1)$, $f(x) = x$ is continuous yet has no minimum!), or omitting continuity of the auxiliary function $g$."
+    },
+    {
+      "id": "supremum_epsilon_char",
+      "title": "3. Supremum & Its $\\varepsilon$-Characterization",
+      "intuition": "The supremum $M = \\sup S$ is the tightest possible ceiling for $S$: every element stays $\\le M$, and lowering the ceiling by any tiny $\\varepsilon > 0$ immediately collides with some element of $S$.",
+      "formal_latex": "$M = \\sup S \\iff$ (1) $\\forall s \\in S,\\ s \\le M$ (upper bound), and (2) $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon$ (least upper bound).",
+      "example_latex": "For $S = \\{1 - \\frac{1}{n} : n \\in \\mathbb{Z}^+\\}$, $1 - \\frac{1}{n} < 1$ gives the upper bound; for any $\\varepsilon > 0$, choosing $n > \\frac{1}{\\varepsilon}$ gives $1 - \\frac{1}{n} > 1 - \\varepsilon$.",
+      "common_trap": "Stopping after checking $M$ is an upper bound, or assuming $\\sup S$ must belong to $S$ (treating $\\sup$ as $\\max$!)."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "non_uniform_witness",
+      "title": "Benchmark A: Disproving Uniform Continuity via Sequence Pairs",
+      "formula_latex": "To prove $f$ is NOT uniformly continuous on $I$: construct $x_n, y_n \\in I$ with $|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| \\ge \\varepsilon_0 > 0$ for all $n$.",
+      "converges_when": "For $x^2$ on $\\mathbb{R}$, take $x_n = n, y_n = n + \\frac{1}{n}$; for $\\frac{1}{x}$ on $(0, 1)$, take $x_n = \\frac{1}{n}, y_n = \\frac{1}{2n}$ ($n \\ge 2$)",
+      "diverges_when": "Saying only 'the derivative is unbounded' without a witness (which is mathematically FALSE in general: $\\sqrt{x}$ has unbounded derivative yet IS uniformly continuous!)",
+      "memory_hook": "Find pairs $x_n, y_n \\in I$ getting arbitrarily close whose outputs stay at least $\\varepsilon_0$ apart."
+    },
+    {
+      "id": "supremum_two_inequalities",
+      "title": "Benchmark B: Two-Way Proof of $\\sup(A + B) = \\sup A + \\sup B$",
+      "formula_latex": "Direction 1 ($\\le$): $a \\le \\sup A, b \\le \\sup B \\implies a + b \\le \\sup A + \\sup B$, so $\\sup(A + B) \\le \\sup A + \\sup B$. Direction 2 ($\\ge$): pick $a \\in A, b \\in B$ within $\\varepsilon/2$ of $\\sup A, \\sup B$.",
+      "converges_when": "Verify $A, B$ are nonempty and bounded above so all suprema exist by Completeness",
+      "diverges_when": "Assuming maximum elements $a_{\\max} \\in A, b_{\\max} \\in B$ exist",
+      "memory_hook": "Suprema need not live inside the set—never write $\\max$; split $\\varepsilon$ into $\\varepsilon/2 + \\varepsilon/2$."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "ivt_auxiliary_function",
+      "name": "IVT Auxiliary Function Construction",
+      "when_to_look_at_it": "Proving an equation $f(x) = g(x)$ or fixed point $f(x) = x$ has at least one solution on $[a, b]$",
+      "mandatory_hypotheses": ["Define $h(x) = f(x) - g(x)$", "Justify continuity of $h$ on $[a, b]$", "Check endpoint signs and boundary equalities $h(a) = 0$ or $h(b) = 0$"],
+      "conclusion_latex": "By IVT, $\\exists c \\in [a, b]$ with $h(c) = 0$, i.e., $f(c) = g(c)$.",
+      "watch_out": "Handle $h(a) = 0$ or $h(b) = 0$ explicitly before invoking IVT on strict opposite signs."
+    },
+    {
+      "card_id": "evt_compactness",
+      "name": "EVT Extrema & Positive Lower Bounds",
+      "when_to_look_at_it": "Upgrading pointwise $f(x) > 0$ to a uniform bound $f(x) \\ge \\delta > 0$, or proving global minima on $\\mathbb{R}$",
+      "mandatory_hypotheses": ["Apply EVT ONLY on a **closed bounded** interval $[a, b]$ (on $\\mathbb{R}$, first truncate to $[-R, R]$ using limits at $\\pm\\infty$)"],
+      "conclusion_latex": "EVT yields an attained minimizer $c \\in [a, b]$ with $\\delta := f(c) > 0$.",
+      "watch_out": "EVT does NOT apply directly to open $(0, 1)$ or unbounded $[0, \\infty)$ / $\\mathbb{R}$!"
+    },
+    {
+      "card_id": "uniform_continuity_card",
+      "name": "Uniform Continuity: Direct Proof vs. Negation",
+      "when_to_look_at_it": "Proving or disproving uniform continuity on an interval $I$",
+      "mandatory_hypotheses": ["Direct: construct $\\delta(\\varepsilon) > 0$ independent of $x, y$ (for $L$-Lipschitz use $\\frac{\\varepsilon}{L + 1}$ to cover $L = 0$); Disproof: give $\\varepsilon_0 > 0$ and $(x_n, y_n) \\in I$"],
+      "conclusion_latex": "Keep $\\delta(\\varepsilon)$ (uniform) strictly distinct from $\\delta(a, \\varepsilon)$ (pointwise).",
+      "watch_out": "Dividing by $L$ fails when $L = 0$ is allowed; $\\frac{\\varepsilon}{L + 1}$ handles every $L \\ge 0$ cleanly."
+    },
+    {
+      "card_id": "supremum_card",
+      "name": "Two-Step Supremum Proof & $\\varepsilon$-Characterization",
+      "when_to_look_at_it": "Proving exact suprema of sets or identities like $\\sup(A + B) = \\sup A + \\sup B$",
+      "mandatory_hypotheses": ["Verify set is nonempty and bounded above", "Prove BOTH (1) upper bound and (2) least upper bound ($\\varepsilon$-characterization)"],
+      "conclusion_latex": "$M$ is an upper bound AND $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon \\iff M = \\sup S$.",
+      "watch_out": "Never assume $\\sup A \\in A$ (e.g., $A = (0, 1)$ has no maximum element)."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_con_evt_open",
+      "prompt_latex": "If $f$ is continuous on the **open** interval $(0, 1)$ and $f(x) > 0$ for every $x \\in (0, 1)$, must there exist $\\delta > 0$ such that $f(x) \\ge \\delta$ on $(0, 1)$?",
+      "options": [
+        "Yes, continuity and positivity always give a positive lower bound",
+        "No: for example $f(x) = x$ is continuous and positive on $(0, 1)$, yet has infimum $0$ (EVT requires a closed interval $[a, b]$)",
+        "Yes, provided $f$ is differentiable"
+      ],
+      "correct_index": 1,
+      "explanation": "EVT requires a **closed bounded** interval $[a, b]$; on open $(0, 1)$, $f(x) = x$ approaches $0$ with no positive lower bound $\\delta > 0$.",
+      "blindspot_tag": "ignores_closed_interval_for_evt"
+    },
+    {
+      "question_id": "q_con_uc_quantifier",
+      "prompt_latex": "In a proof that $f$ is **uniformly continuous** on $I$, what may $\\delta$ depend on?",
+      "options": [
+        "Both $\\varepsilon$ and $x$",
+        "Only $\\varepsilon$ (and fixed constants of $f$), NEVER $x$ or $y$",
+        "A single constant independent of $\\varepsilon$"
+      ],
+      "correct_index": 1,
+      "explanation": "Because the quantifier order is $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in I$, $\\delta$ is chosen before $x$ and $y$ and cannot depend on them.",
+      "blindspot_tag": "uniform_continuity_delta_depends_on_x"
+    },
+    {
+      "question_id": "q_con_ivt_endpoint",
+      "prompt_latex": "When proving $f: [0, 1] \\to [0, 1]$ has a fixed point via $g(x) = f(x) - x$ and IVT, which step is most commonly forgotten?",
+      "options": [
+        "Verifying that $f$ is differentiable",
+        "Handling the boundary equalities ($f(0) = 0$ or $f(1) = 1$) separately and explicitly stating continuity of $g$ on $[0, 1]$",
+        "Proving that $f$ is strictly increasing"
+      ],
+      "correct_index": 1,
+      "explanation": "IVT needs $0$ strictly between $g(0)$ and $g(1)$, so handle $g(0) = 0$ or $g(1) = 0$ first, leaving $g(0) > 0 > g(1)$.",
+      "blindspot_tag": "skips_ivt_boundary_cases"
+    },
+    {
+      "question_id": "q_con_sup_max",
+      "prompt_latex": "In a proof of $\\sup(A + B) = \\sup A + \\sup B$, which step is a **critical logical fallacy**?",
+      "options": [
+        "For arbitrary $\\varepsilon > 0$, choosing $a \\in A$ with $a > \\sup A - \\varepsilon/2$ and $b \\in B$ with $b > \\sup B - \\varepsilon/2$",
+        "Choosing $a^* \\in A$ such that $a^* = \\sup A$ and $b^* \\in B$ such that $b^* = \\sup B$, then noting $a^* + b^* \\in A + B$",
+        "Using $a \\le \\sup A$ and $b \\le \\sup B$ to show $\\sup(A + B) \\le \\sup A + \\sup B$"
+      ],
+      "correct_index": 1,
+      "explanation": "A supremum does not necessarily belong to the set (e.g., $A = (0, 1)$), so assuming $a^* \\in A$ attains $\\sup A$ is invalid.",
+      "blindspot_tag": "confuses_supremum_with_maximum"
+    }
+  ]
+}

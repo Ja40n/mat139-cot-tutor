@@ -59,18 +59,35 @@ def _custom_intake_meta() -> UnitPackMeta:
     return UnitPackMeta(
         unit_id=CUSTOM_INTAKE_UNIT_ID,
         title="自由录题库（任意数学证明题）",
+        title_en="Custom Problems (Any Math Proof)",
         domain="All Mathematical Proofs",
         description="用户自由录入的任意数学证明题及其同构变式题库",
+        description_en="User-submitted proof problems and auto-paired isomorphic transfer variants",
         default_checks=[
             "明确量词顺序与变量依赖关系",
             "显式核验所用定理或引理的全部硬前提",
             "结论与题设目标严格对齐",
         ],
+        default_checks_en=[
+            "Verify quantifier order and variable dependencies explicitly",
+            "Check every mandatory hypothesis of any cited theorem or lemma",
+            "Align the final conclusion rigorously with the target goal",
+        ],
         is_builtin=False,
     )
 
 
-def _custom_intake_primer() -> dict:
+def _custom_intake_primer(lang: str = "zh") -> dict:
+    if (lang or "").lower().startswith("en"):
+        return {
+            "unit_id": CUSTOM_INTAKE_UNIT_ID,
+            "title": "Custom Problems: Universal Proof Primer",
+            "subtitle": "General proof checklist across mathematical domains (definitions, quantifiers, hypotheses, counterexamples)",
+            "definitions": [],
+            "benchmarks": [],
+            "tool_cards": [],
+            "readiness_quiz": [],
+        }
     return {
         "unit_id": CUSTOM_INTAKE_UNIT_ID,
         "title": "自由录题库：通用证明起跑线",
@@ -86,12 +103,19 @@ def _series_meta() -> UnitPackMeta:
     return UnitPackMeta(
         unit_id=BUILTIN_SERIES_UNIT_ID,
         title="MAT139 · 4. 无穷级数收敛与发散证明",
+        title_en="MAT139 · 4. Infinite Series Convergence Proofs",
         domain="MAT139H5 · Infinite Series",
         description="内置无穷级数收敛与发散核心题库与配对变式题",
+        description_en="Curated core and paired variant proof problems on infinite series convergence and divergence",
         default_checks=[
             "使用比较或积分判别法前显式核验正项/非负性/单调递减",
             "显式指出基准级数收敛或发散依据（如 p-级数或几何级数参数）",
             "避免将 lim a_n = 0 误作收敛充分条件",
+        ],
+        default_checks_en=[
+            "Verify positivity, non-negativity, continuity, or monotonicity before Comparison / Integral / AST",
+            "State the benchmark p-series or geometric series parameter explicitly",
+            "Never treat lim a_n = 0 as sufficient for convergence",
         ],
         is_builtin=True,
         course="MAT139H5",
@@ -125,6 +149,7 @@ class UnitRegistry:
 
         self._units: dict[str, UnitPackMeta] = {}
         self._primers: dict[str, dict] = {}
+        self._primers_en: dict[str, dict] = {}
         self._problems_by_unit: dict[str, list[ProofProblem]] = {}
         self._problem_index: dict[str, ProofProblem] = {}
 
@@ -135,6 +160,7 @@ class UnitRegistry:
         meta: UnitPackMeta,
         primer: dict,
         problems: list[ProofProblem],
+        primer_en: dict | None = None,
     ) -> None:
         uid = meta.unit_id
         old_problems = self._problems_by_unit.get(uid, [])
@@ -144,6 +170,8 @@ class UnitRegistry:
 
         self._units[uid] = meta
         self._primers[uid] = copy.deepcopy(primer)
+        if primer_en is not None:
+            self._primers_en[uid] = copy.deepcopy(primer_en)
         self._problems_by_unit[uid] = list(problems)
         for prob in self._problems_by_unit[uid]:
             self._problem_index[prob.problem_id] = prob
@@ -174,7 +202,15 @@ class UnitRegistry:
         series_primer: dict = {}
         if self.default_primer_path.exists():
             series_primer = json.loads(self.default_primer_path.read_text(encoding="utf-8"))
-        self._register_unit(_series_meta(), series_primer, series_problems)
+        series_primer_en_path = self.default_primer_path.with_name(
+            f"{self.default_primer_path.stem}.en.json"
+        )
+        series_primer_en = (
+            json.loads(series_primer_en_path.read_text(encoding="utf-8"))
+            if series_primer_en_path.exists()
+            else None
+        )
+        self._register_unit(_series_meta(), series_primer, series_problems, primer_en=series_primer_en)
 
         # 2. Scan builtin units first, then imported custom units (deduped by resolved directory)
         loaded_dirs: set[Path] = set()
@@ -234,6 +270,12 @@ class UnitRegistry:
                 continue
             primer_file = entry / "primer.json"
             primer = json.loads(primer_file.read_text(encoding="utf-8")) if primer_file.is_file() else {}
+            primer_en_file = entry / "primer.en.json"
+            primer_en = (
+                json.loads(primer_en_file.read_text(encoding="utf-8"))
+                if primer_en_file.is_file()
+                else None
+            )
             raw_problems = json.loads(problems_file.read_text(encoding="utf-8"))
             source_label = "builtin" if is_builtin else "imported_pack"
             problems: list[ProofProblem] = []
@@ -250,7 +292,7 @@ class UnitRegistry:
                 )
                 problems.append(prob)
 
-            self._register_unit(meta, primer, problems)
+            self._register_unit(meta, primer, problems, primer_en=primer_en)
             loaded_dirs.add(resolved)
 
     def _ordered_unit_ids(self) -> list[str]:
@@ -269,17 +311,24 @@ class UnitRegistry:
         ordered = [*builtins, *imported, CUSTOM_INTAKE_UNIT_ID]
         return [uid for uid in ordered if uid in self._units]
 
-    def list_units(self) -> list[dict]:
+    def list_units(self, lang: str | None = None) -> list[dict]:
+        use_en = bool(lang and lang.strip().lower().startswith("en"))
         rows: list[dict] = []
         for uid in self._ordered_unit_ids():
             meta = self._units[uid]
             probs = self._problems_by_unit.get(uid, [])
+            resolved_title = (meta.title_en or meta.title) if use_en else meta.title
+            resolved_desc = (meta.description_en or meta.description) if use_en else meta.description
             rows.append(
                 {
                     "unit_id": meta.unit_id,
-                    "title": meta.title,
+                    "title": resolved_title,
+                    "title_en": meta.title_en or meta.title,
+                    "title_zh": meta.title,
                     "domain": meta.domain,
-                    "description": meta.description,
+                    "description": resolved_desc,
+                    "description_en": meta.description_en or meta.description,
+                    "description_zh": meta.description,
                     "is_builtin": meta.is_builtin,
                     "course": meta.course,
                     "display_order": meta.display_order,
@@ -293,11 +342,15 @@ class UnitRegistry:
         meta = self._units.get(unit_id)
         return meta.model_copy(deep=True) if meta is not None else None
 
-    def get_primer(self, unit_id: str) -> dict:
+    def get_primer(self, unit_id: str, lang: str = "zh") -> dict:
         if unit_id not in self._units:
             raise KeyError(f"Unknown unit_id: {unit_id!r}")
         if unit_id == CUSTOM_INTAKE_UNIT_ID:
-            return _custom_intake_primer()
+            return _custom_intake_primer(lang=lang)
+        if (lang or "").strip().lower().startswith("en"):
+            en_primer = self._primers_en.get(unit_id)
+            if en_primer:
+                return copy.deepcopy(en_primer)
         return copy.deepcopy(self._primers.get(unit_id, {}))
 
     def list_problems(self, unit_id: str | None = None) -> list[ProofProblem]:

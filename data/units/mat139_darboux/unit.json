@@ -1,14 +1,21 @@
 {
   "unit_id": "mat139_darboux",
   "title": "MAT139 · 1. Darboux 上下和与可积性证明",
+  "title_en": "MAT139 · 1. Darboux Sums & Integrability Proofs",
   "domain": "MAT139H5 · Darboux Integrability",
   "course": "MAT139H5",
   "display_order": 10,
   "description": "UTM MAT139H5 积分理论基础：分划与加细、Darboux 上下和、ε-可积准则、单调/连续函数可积性、不可积反例与有限点修改不变性（6 对 / 12 道配对证明题）。",
+  "description_en": "UTM MAT139H5 foundations of integration: partitions and refinement, Darboux upper/lower sums, the epsilon-criterion, monotone/continuous integrability, non-integrable counterexamples, and finite-point modifications (6 pairs / 12 proofs).",
   "default_checks": [
     "应用 Darboux 定义前显式确认函数在闭区间 [a, b] 上有界",
     "用 ε-准则证可积时，必须先任取 ε > 0，再构造仅依赖 ε 的分划 P 使 U(f, P) - L(f, P) < ε",
     "计算子区间上的 m_i = inf 与 M_i = sup 时须说明依据（如单调性或有理/无理数稠密性）"
+  ],
+  "default_checks_en": [
+    "Explicitly verify that $f$ is bounded on $[a, b]$ before invoking Darboux sums",
+    "When using the Darboux criterion, let $\\varepsilon > 0$ be arbitrary first, then construct $P$ depending only on $\\varepsilon$ with $U(f, P) - L(f, P) < \\varepsilon$",
+    "Justify every $m_i = \\inf$ and $M_i = \\sup$ on $[x_{i-1}, x_i]$ (e.g., monotonicity or density of $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$)"
   ],
   "is_builtin": true
 }

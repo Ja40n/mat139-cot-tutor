@@ -6,7 +6,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove directly from the definition of derivative that if $f$ is differentiable at $a \\in \\mathbb{R}$, then $f$ is continuous at $a$.",
     "answer_type": "proof",
-    "valid_strategies": ["diff_implies_cont", "mvt_rolle"],
+    "valid_strategies": [
+      "diff_implies_cont",
+      "mvt_rolle"
+    ],
     "reference_proof": "Assume $f$ is differentiable at $a$, meaning the limit $f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a}$ exists as a finite real number. To show $f$ is continuous at $a$, we must prove $\\lim_{x \\to a} f(x) = f(a)$, or equivalently $\\lim_{x \\to a} [f(x) - f(a)] = 0$. For every $x \\neq a$ in the domain near $a$, we can write $f(x) - f(a) = \\frac{f(x) - f(a)}{x - a} \\cdot (x - a)$. Since both limits $\\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a} = f'(a)$ and $\\lim_{x \\to a} (x - a) = 0$ exist finitely, the product limit law gives $\\lim_{x \\to a} [f(x) - f(a)] = f'(a) \\cdot 0 = 0$. Therefore $\\lim_{x \\to a} f(x) = f(a)$, so $f$ is continuous at $a$.",
     "common_misconceptions": [
       "Multiplying and dividing by (x - a) without stating x != a",
@@ -15,8 +18,13 @@
     "patch_family": "diff_definition_and_continuity",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["direct_proof", "limit_definition"],
-    "assumptions": ["$f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a}$ exists finitely"],
+    "proof_methods": [
+      "direct_proof",
+      "limit_definition"
+    ],
+    "assumptions": [
+      "$f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a}$ exists finitely"
+    ],
     "goal": "Prove $\\lim_{x \\to a} f(x) = f(a)$.",
     "mandatory_checks": [
       "Note $x \\neq a$ before rewriting $f(x) - f(a) = \\frac{f(x) - f(a)}{x - a}(x - a)$",
@@ -29,7 +37,9 @@
         "kind": "definition",
         "statement_latex": "$f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a}$; if both factor limits exist finitely, the limit of the product equals the product of the limits.",
         "when_to_use": "Connecting differentiability at a point to continuity or linear approximation.",
-        "mandatory_hypotheses": ["Restrict to $x \\neq a$ when multiplying/dividing by $x - a$"],
+        "mandatory_hypotheses": [
+          "Restrict to $x \\neq a$ when multiplying/dividing by $x - a$"
+        ],
         "common_trap": "Dividing by $x - a$ without specifying $x \\neq a$."
       }
     ],
@@ -38,7 +48,9 @@
         "title": "例题：用差商定义证明 $h$-形式的可微必连续",
         "statement_latex": "Using the $h \\to 0$ definition $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h)-f(a)}{h}$, prove that $\\lim_{h \\to 0} f(a + h) = f(a)$.",
         "key_idea": "对 $h \\neq 0$ 写出 $f(a+h) - f(a) = \\frac{f(a+h)-f(a)}{h}\\cdot h$，利用两个因子极限均有限存在应用乘积法则。",
-        "short_proof": "For $h \\neq 0$, $f(a+h) - f(a) = \\frac{f(a+h)-f(a)}{h} \\cdot h$. Since $\\lim_{h\\to 0} \\frac{f(a+h)-f(a)}{h} = f'(a)$ exists finitely and $\\lim_{h\\to 0} h = 0$, the product limit law gives $\\lim_{h\\to 0}[f(a+h) - f(a)] = f'(a)\\cdot 0 = 0$, so $\\lim_{h\\to 0} f(a+h) = f(a)$."
+        "short_proof": "For $h \\neq 0$, $f(a+h) - f(a) = \\frac{f(a+h)-f(a)}{h} \\cdot h$. Since $\\lim_{h\\to 0} \\frac{f(a+h)-f(a)}{h} = f'(a)$ exists finitely and $\\lim_{h\\to 0} h = 0$, the product limit law gives $\\lim_{h\\to 0}[f(a+h) - f(a)] = f'(a)\\cdot 0 = 0$, so $\\lim_{h\\to 0} f(a+h) = f(a)$.",
+        "title_en": "Example: Differentiability Implies Continuity ($h \\to 0$ Form)",
+        "key_idea_en": "For $h \\neq 0$, write $f(a+h) - f(a) = \\frac{f(a+h)-f(a)}{h} \\cdot h$ and apply the product limit law."
       }
     ],
     "skill_category": "structure_and_definitions",
@@ -52,7 +64,10 @@
     "paired_core_id": "der_core_01",
     "latex_statement": "Prove rigorously that $f(x) = |x|$ is continuous at $x = 0$, yet is NOT differentiable at $x = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["diff_implies_cont", "mvt_rolle"],
+    "valid_strategies": [
+      "diff_implies_cont",
+      "mvt_rolle"
+    ],
     "reference_proof": "Continuity at $0$: for any $\\varepsilon > 0$, take $\\delta = \\varepsilon > 0$; then $|x - 0| < \\delta \\implies ||x| - |0|| = |x| < \\varepsilon$, so $\\lim_{x \\to 0} |x| = 0 = f(0)$ and $f$ is continuous at $0$. Non-differentiability at $0$: consider the difference quotient $\\frac{f(h) - f(0)}{h} = \\frac{|h|}{h}$ for $h \\neq 0$. From the right ($h > 0$), $\\lim_{h \\to 0^+} \\frac{|h|}{h} = \\lim_{h \\to 0^+} \\frac{h}{h} = 1$. From the left ($h < 0$), $\\lim_{h \\to 0^-} \\frac{|h|}{h} = \\lim_{h \\to 0^-} \\frac{-h}{h} = -1$. Since the right-hand and left-hand limits do not agree ($1 \\neq -1$), $\\lim_{h \\to 0} \\frac{f(h) - f(0)}{h}$ does not exist, so $f$ is not differentiable at $0$.",
     "common_misconceptions": [
       "Only saying 'it has a sharp corner at 0' without computing the left-hand and right-hand difference quotient limits",
@@ -61,8 +76,13 @@
     "patch_family": "diff_definition_and_continuity",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["limit_definition", "counterexample"],
-    "assumptions": ["$f(x) = |x|$ equals $x$ for $x \\ge 0$ and $-x$ for $x < 0$"],
+    "proof_methods": [
+      "limit_definition",
+      "counterexample"
+    ],
+    "assumptions": [
+      "$f(x) = |x|$ equals $x$ for $x \\ge 0$ and $-x$ for $x < 0$"
+    ],
     "goal": "Prove both (1) continuity at $0$, and (2) nonexistence of $\\lim_{h\\to 0} \\frac{|h|}{h}$.",
     "mandatory_checks": [
       "Prove continuity at $0$ explicitly ($\\lim_{x\\to 0}|x| = 0 = f(0)$)",
@@ -75,7 +95,9 @@
         "kind": "definition",
         "statement_latex": "$f'(a)$ exists iff both $\\lim_{h\\to 0^+} \\frac{f(a+h)-f(a)}{h}$ and $\\lim_{h\\to 0^-} \\frac{f(a+h)-f(a)}{h}$ exist finitely and are equal.",
         "when_to_use": "Proving non-differentiability at corner points or piecewise junctions.",
-        "mandatory_hypotheses": ["Evaluate both one-sided limits of the difference quotient explicitly"],
+        "mandatory_hypotheses": [
+          "Evaluate both one-sided limits of the difference quotient explicitly"
+        ],
         "common_trap": "Just writing 'sharp corner' with no limit computation."
       }
     ],
@@ -91,7 +113,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove that the equation $x^3 + 3x - 2 = 0$ has **exactly one** real root.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "ivt_plus_rolle"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "ivt_plus_rolle"
+    ],
     "reference_proof": "Let $f(x) = x^3 + 3x - 2$. As a polynomial, $f$ is continuous and differentiable on all of $\\mathbb{R}$. Step 1 (Existence — at least one root): evaluate $f(0) = -2 < 0$ and $f(1) = 1 + 3 - 2 = 2 > 0$. Since $f$ is continuous on $[0, 1]$ and $f(0) < 0 < f(1)$, by the Intermediate Value Theorem there exists at least one $c \\in (0, 1)$ with $f(c) = 0$. Step 2 (Uniqueness — at most one root): suppose for contradiction that $f$ has two distinct real roots $r_1 < r_2$, so $f(r_1) = f(r_2) = 0$. Since $f$ is continuous on $[r_1, r_2]$ and differentiable on $(r_1, r_2)$, Rolle's Theorem yields some $d \\in (r_1, r_2)$ such that $f'(d) = 0$. However, $f'(x) = 3x^2 + 3 \\ge 3 > 0$ for all $x \\in \\mathbb{R}$, contradicting $f'(d) = 0$. Hence $f$ has at most one real root. Combining Steps 1 and 2, $x^3 + 3x - 2 = 0$ has exactly one real root.",
     "common_misconceptions": [
       "Only showing f'(x) > 0 and forgetting to prove at least one root exists via IVT",
@@ -100,8 +125,14 @@
     "patch_family": "ivt_plus_rolle_unique_root",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["ivt", "rolle_theorem", "contradiction"],
-    "assumptions": ["$f(x) = x^3 + 3x - 2$ is a polynomial on $\\mathbb{R}$"],
+    "proof_methods": [
+      "ivt",
+      "rolle_theorem",
+      "contradiction"
+    ],
+    "assumptions": [
+      "$f(x) = x^3 + 3x - 2$ is a polynomial on $\\mathbb{R}$"
+    ],
     "goal": "Prove both existence (at least one root) and uniqueness (at most one root) of $f(x) = 0$.",
     "mandatory_checks": [
       "Existence: exhibit $a < b$ with $f(a) < 0 < f(b)$ (e.g. $0$ and $1$), cite continuity on $[a, b]$, and invoke IVT",
@@ -114,7 +145,10 @@
         "kind": "technique",
         "statement_latex": "'Exactly one root' always decomposes into: (1) $\\ge 1$ root via IVT on $[a, b]$, and (2) $\\le 1$ root via Rolle's Theorem contradicting $f'(x) \\neq 0$.",
         "when_to_use": "Proving a polynomial or smooth transcendental equation has a unique real solution.",
-        "mandatory_hypotheses": ["Check continuity on $[a, b]$ for IVT", "Check continuity on $[r_1, r_2]$ and differentiability on $(r_1, r_2)$ for Rolle"],
+        "mandatory_hypotheses": [
+          "Check continuity on $[a, b]$ for IVT",
+          "Check continuity on $[r_1, r_2]$ and differentiability on $(r_1, r_2)$ for Rolle"
+        ],
         "common_trap": "Assuming strict monotonicity alone implies a root exists."
       }
     ],
@@ -123,7 +157,9 @@
         "title": "例题：用 IVT + Rolle 证明 $x^5 + 2x + 1 = 0$ 有且仅有一个实根",
         "statement_latex": "Prove that the equation $x^5 + 2x + 1 = 0$ has exactly one real root.",
         "key_idea": "存在性找 $f(-1) = -2 < 0 < 1 = f(0)$ 配 IVT；唯一性反设两根 $r_1 < r_2$，用 Rolle 导出 $f'(d) = 5d^4 + 2 = 0$ 矛盾。",
-        "short_proof": "Let $f(x) = x^5 + 2x + 1$, which is continuous and differentiable on $\\mathbb{R}$. Existence: $f(-1) = -2 < 0 < 1 = f(0)$, so by IVT on $[-1, 0]$ there is at least one root. Uniqueness: if $r_1 < r_2$ satisfy $f(r_1) = f(r_2) = 0$, Rolle's Theorem on $[r_1, r_2]$ gives $d \\in (r_1, r_2)$ with $f'(d) = 0$, contradicting $f'(x) = 5x^4 + 2 \\ge 2 > 0$. Thus there is exactly one real root."
+        "short_proof": "Let $f(x) = x^5 + 2x + 1$, which is continuous and differentiable on $\\mathbb{R}$. Existence: $f(-1) = -2 < 0 < 1 = f(0)$, so by IVT on $[-1, 0]$ there is at least one root. Uniqueness: if $r_1 < r_2$ satisfy $f(r_1) = f(r_2) = 0$, Rolle's Theorem on $[r_1, r_2]$ gives $d \\in (r_1, r_2)$ with $f'(d) = 0$, contradicting $f'(x) = 5x^4 + 2 \\ge 2 > 0$. Thus there is exactly one real root.",
+        "title_en": "Example: Exactly One Real Root of $x^5 + 2x + 1 = 0$ (IVT + Rolle)",
+        "key_idea_en": "Existence uses $f(-1) = -2 < 0 < 1 = f(0)$ with IVT; uniqueness assumes $r_1 < r_2$ and uses Rolle to contradict $f'(d) = 5d^4 + 2 > 0$."
       }
     ],
     "skill_category": "existence_and_uniqueness",
@@ -137,7 +173,10 @@
     "paired_core_id": "der_core_02",
     "latex_statement": "Prove that the equation $e^x + 2x = 0$ has **exactly one** real root.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "ivt_plus_rolle"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "ivt_plus_rolle"
+    ],
     "reference_proof": "Let $f(x) = e^x + 2x$, which is continuous and differentiable on all of $\\mathbb{R}$. Existence: $f(-1) = e^{-1} - 2 < 1 - 2 = -1 < 0$ (since $e > 1 \\implies 0 < e^{-1} < 1$) and $f(0) = e^0 + 0 = 1 > 0$. Since $f$ is continuous on $[-1, 0]$ and $f(-1) < 0 < f(0)$, by IVT there exists $c \\in (-1, 0)$ with $f(c) = 0$. Uniqueness: suppose for contradiction there exist $r_1 < r_2$ with $f(r_1) = f(r_2) = 0$. Since $f$ is continuous on $[r_1, r_2]$ and differentiable on $(r_1, r_2)$, Rolle's Theorem gives $d \\in (r_1, r_2)$ such that $f'(d) = 0$. However, $f'(x) = e^x + 2 > 2 > 0$ for all $x \\in \\mathbb{R}$, a contradiction. Therefore $e^x + 2x = 0$ has exactly one real root.",
     "common_misconceptions": [
       "Choosing endpoints where f has the same sign (e.g. f(0) > 0 and f(1) > 0)",
@@ -146,8 +185,14 @@
     "patch_family": "ivt_plus_rolle_unique_root",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["ivt", "rolle_theorem", "contradiction"],
-    "assumptions": ["$f(x) = e^x + 2x$ is smooth on $\\mathbb{R}$"],
+    "proof_methods": [
+      "ivt",
+      "rolle_theorem",
+      "contradiction"
+    ],
+    "assumptions": [
+      "$f(x) = e^x + 2x$ is smooth on $\\mathbb{R}$"
+    ],
     "goal": "Prove existence via IVT on $[-1, 0]$ and uniqueness via Rolle's Theorem and $f'(x) = e^x + 2 > 0$.",
     "mandatory_checks": [
       "Justify $f(-1) = e^{-1} - 2 < 0$ and $f(0) = 1 > 0$, plus continuity on $[-1, 0]$, before invoking IVT",
@@ -160,7 +205,9 @@
         "kind": "technique",
         "statement_latex": "Combine IVT on a concrete bracket $[a, b]$ with Rolle's Theorem contradicting $f'(x) > 0$.",
         "when_to_use": "Unique-root proofs for exponential/transcendental equations.",
-        "mandatory_hypotheses": ["Verify the sign at both endpoints cleanly without a calculator"],
+        "mandatory_hypotheses": [
+          "Verify the sign at both endpoints cleanly without a calculator"
+        ],
         "common_trap": "Forgetting to justify why $e^{-1} - 2 < 0$."
       }
     ],
@@ -176,7 +223,10 @@
     "paired_core_id": null,
     "latex_statement": "Use the Mean Value Theorem to prove that $|\\sin x - \\sin y| \\le |x - y|$ for all $x, y \\in \\mathbb{R}$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Let $x, y \\in \\mathbb{R}$ be arbitrary. Case 1: if $x = y$, both sides equal $0$, so $|\\sin x - \\sin y| = 0 \\le 0 = |x - y|$ holds trivially. Case 2: assume $x \\neq y$; by symmetry we may suppose $x < y$. Let $f(t) = \\sin t$. Because $f$ is continuous on $[x, y]$ and differentiable on $(x, y)$ with $f'(t) = \\cos t$, the Mean Value Theorem guarantees some $c \\in (x, y)$ such that $\\frac{\\sin y - \\sin x}{y - x} = \\cos c$. Taking absolute values and using $|\\cos c| \\le 1$ gives $|\\sin x - \\sin y| = |\\cos c|\\,|x - y| \\le 1 \\cdot |x - y| = |x - y|$. In both cases the inequality holds.",
     "common_misconceptions": [
       "Applying MVT directly to [x, y] without handling the degenerate case x = y (or x > y)",
@@ -185,8 +235,14 @@
     "patch_family": "mvt_inequality_proof",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "case_analysis"],
-    "assumptions": ["$x, y \\in \\mathbb{R}$ are arbitrary", "$\\frac{d}{dt}(\\sin t) = \\cos t$ with $|\\cos t| \\le 1$"],
+    "proof_methods": [
+      "mvt",
+      "case_analysis"
+    ],
+    "assumptions": [
+      "$x, y \\in \\mathbb{R}$ are arbitrary",
+      "$\\frac{d}{dt}(\\sin t) = \\cos t$ with $|\\cos t| \\le 1$"
+    ],
     "goal": "Prove $|\\sin x - \\sin y| \\le |x - y|$ for ALL $x, y \\in \\mathbb{R}$, including $x = y$.",
     "mandatory_checks": [
       "Explicitly handle the degenerate case $x = y$ (and orient $x < y$ by symmetry) before applying MVT",
@@ -199,7 +255,10 @@
         "kind": "theorem",
         "statement_latex": "If $f$ is continuous on $[a, b]$ ($a < b$) and differentiable on $(a, b)$, then $\\exists c \\in (a, b)$ with $f(b) - f(a) = f'(c)(b - a)$.",
         "when_to_use": "Global Lipschitz bounds and difference inequalities.",
-        "mandatory_hypotheses": ["Ensure $a < b$ by handling $x = y$ separately", "Check continuity on $[a, b]$ and differentiability on $(a, b)$"],
+        "mandatory_hypotheses": [
+          "Ensure $a < b$ by handling $x = y$ separately",
+          "Check continuity on $[a, b]$ and differentiability on $(a, b)$"
+        ],
         "common_trap": "Dividing by $y - x$ when $x = y$ is allowed."
       }
     ],
@@ -208,7 +267,9 @@
         "title": "例题：用 MVT 证明 $|\\arctan x - \\arctan y| \\le |x - y|$",
         "statement_latex": "Use the Mean Value Theorem to prove that $|\\arctan x - \\arctan y| \\le |x - y|$ for all $x, y \\in \\mathbb{R}$.",
         "key_idea": "先单独交代 $x = y$ 平凡成立，再对 $x < y$ 套 MVT，利用导数 $\\frac{1}{1+c^2} \\le 1$ 放缩。",
-        "short_proof": "If $x = y$, both sides are $0$. Otherwise assume without loss of generality $x < y$. Since $f(t) = \\arctan t$ is continuous on $[x, y]$ and differentiable on $(x, y)$ with $f'(t) = \\frac{1}{1+t^2}$, MVT gives $c \\in (x, y)$ such that $|\\arctan y - \\arctan x| = \\frac{1}{1+c^2}|y - x| \\le |x - y|$ (as $1 + c^2 \\ge 1$)."
+        "short_proof": "If $x = y$, both sides are $0$. Otherwise assume without loss of generality $x < y$. Since $f(t) = \\arctan t$ is continuous on $[x, y]$ and differentiable on $(x, y)$ with $f'(t) = \\frac{1}{1+t^2}$, MVT gives $c \\in (x, y)$ such that $|\\arctan y - \\arctan x| = \\frac{1}{1+c^2}|y - x| \\le |x - y|$ (as $1 + c^2 \\ge 1$).",
+        "title_en": "Example: Proving $|\\arctan x - \\arctan y| \\le |x - y|$ via MVT",
+        "key_idea_en": "Handle $x = y$ trivially first, then apply MVT on $[x, y]$ using $\\frac{1}{1 + c^2} \\le 1$."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -222,7 +283,10 @@
     "paired_core_id": "der_core_03",
     "latex_statement": "Use the Mean Value Theorem to prove that $\\frac{x}{1 + x} < \\ln(1 + x) < x$ for every $x > 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Fix any $x > 0$, and consider $f(t) = \\ln(1 + t)$ on the closed interval $[0, x]$. Since $1 + t \\ge 1 > 0$ on $[0, x]$, $f$ is continuous on $[0, x]$ and differentiable on $(0, x)$ with $f'(t) = \\frac{1}{1 + t}$. By the Mean Value Theorem, there exists $c \\in (0, x)$ such that $\\frac{\\ln(1 + x) - \\ln(1)}{x - 0} = \\frac{1}{1 + c}$, i.e., $\\ln(1 + x) = \\frac{x}{1 + c}$. Because $0 < c < x$, we have $1 < 1 + c < 1 + x$, so taking reciprocals reverses the inequalities: $\\frac{1}{1 + x} < \\frac{1}{1 + c} < 1$. Multiplying through by $x > 0$ yields $\\frac{x}{1 + x} < \\frac{x}{1 + c} = \\ln(1 + x) < x$.",
     "common_misconceptions": [
       "Forgetting to cite x > 0 when multiplying 1/(1+x) < 1/(1+c) < 1 by x",
@@ -231,8 +295,14 @@
     "patch_family": "mvt_inequality_proof",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "inequality_bounding"],
-    "assumptions": ["$x > 0$ is arbitrary", "$f(t) = \\ln(1 + t)$ on $[0, x]$ (or $\\ln t$ on $[1, 1 + x]$)"],
+    "proof_methods": [
+      "mvt",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "$x > 0$ is arbitrary",
+      "$f(t) = \\ln(1 + t)$ on $[0, x]$ (or $\\ln t$ on $[1, 1 + x]$)"
+    ],
     "goal": "Apply MVT on $[0, x]$ to obtain $c \\in (0, x)$ and deduce strict double inequality $\\frac{x}{1+x} < \\ln(1+x) < x$.",
     "mandatory_checks": [
       "Apply MVT to $f(t) = \\ln(1 + t)$ on $[0, x]$ (or $\\ln t$ on $[1, 1+x]$), checking continuity and differentiability",
@@ -245,7 +315,9 @@
         "kind": "technique",
         "statement_latex": "Because MVT locates $c$ strictly inside $(a, b)$, a strictly monotone derivative $f'$ produces strict two-sided bounds on $\\frac{f(b)-f(a)}{b-a}$.",
         "when_to_use": "Strict two-sided inequalities for $\\ln(1+x)$, $\\sqrt{1+x}$, or $e^x$.",
-        "mandatory_hypotheses": ["Check $x > 0$ so interval $[0, x]$ is valid and multiplying by $x$ preserves strict inequalities"],
+        "mandatory_hypotheses": [
+          "Check $x > 0$ so interval $[0, x]$ is valid and multiplying by $x$ preserves strict inequalities"
+        ],
         "common_trap": "Applying MVT to $\\ln t$ on $[0, x]$ where $0$ is outside the domain."
       }
     ],
@@ -261,7 +333,10 @@
     "paired_core_id": null,
     "latex_statement": "Let $I \\subseteq \\mathbb{R}$ be an interval and suppose $f: I \\to \\mathbb{R}$ is differentiable on $I$ with $f'(x) = 0$ for all $x \\in I$. Prove using the Mean Value Theorem that $f$ is constant on $I$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Fix any point $x_0 \\in I$, and let $x \\in I$ be arbitrary; we will show $f(x) = f(x_0)$. If $x = x_0$, then $f(x) = f(x_0)$ immediately. Otherwise assume $x \\neq x_0$; without loss of generality suppose $x_0 < x$ (the case $x < x_0$ is identical). Because $I$ is an interval containing both $x_0$ and $x$, the entire closed interval $[x_0, x]$ is contained in $I$. Since $f$ is differentiable on $I$, $f$ is continuous on $[x_0, x]$ and differentiable on $(x_0, x)$. By the Mean Value Theorem, there exists $c \\in (x_0, x) \\subseteq I$ such that $f(x) - f(x_0) = f'(c)(x - x_0) = 0 \\cdot (x - x_0) = 0$. Therefore $f(x) = f(x_0)$ for every $x \\in I$, proving that $f$ is constant on $I$.",
     "common_misconceptions": [
       "Integrating f'(x) = 0 using FTC (circular, because FTC itself relies on the Zero Derivative Theorem!)",
@@ -270,8 +345,14 @@
     "patch_family": "zero_derivative_connected_domain",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "direct_proof"],
-    "assumptions": ["$I$ is an interval", "$f'(x) = 0$ for every $x \\in I$"],
+    "proof_methods": [
+      "mvt",
+      "direct_proof"
+    ],
+    "assumptions": [
+      "$I$ is an interval",
+      "$f'(x) = 0$ for every $x \\in I$"
+    ],
     "goal": "Prove $f(x) = f(x_0)$ for every pair $x, x_0 \\in I$ using MVT (without circularly invoking FTC).",
     "mandatory_checks": [
       "Explicitly use the hypothesis that $I$ is an interval so $[x_0, x] \\subseteq I$ (or $[x, x_0] \\subseteq I$)",
@@ -284,7 +365,10 @@
         "kind": "theorem",
         "statement_latex": "MVT requires $f$ to be defined, continuous, and differentiable on the ENTIRE segment $[x_0, x]$ joining $x_0$ and $x$.",
         "when_to_use": "Proving two functions with identical derivatives differ by a constant on an interval.",
-        "mandatory_hypotheses": ["Cite $[x_0, x] \\subseteq I$ from the interval property", "Avoid circular FTC integration"],
+        "mandatory_hypotheses": [
+          "Cite $[x_0, x] \\subseteq I$ from the interval property",
+          "Avoid circular FTC integration"
+        ],
         "common_trap": "Integrating $f'(x) = 0$ to get $f(x) = C$ (circular proof!)."
       }
     ],
@@ -293,7 +377,9 @@
         "title": "例题：利用零导数定理证明 $\\arcsin x + \\arccos x = \\frac{\\pi}{2}$",
         "statement_latex": "Prove that $\\arcsin x + \\arccos x = \\frac{\\pi}{2}$ for all $x \\in [-1, 1]$.",
         "key_idea": "先在开区间 $(-1, 1)$ 上算导数为 $0$ 得常数 $C$，再用 $x = 0$ 确定 $C = \\frac{\\pi}{2}$，最后由闭区间 $[-1, 1]$ 上的连续性延拓到端点 $\\pm 1$。",
-        "short_proof": "Let $g(x) = \\arcsin x + \\arccos x$. On the interval $(-1, 1)$, $g$ is differentiable with $g'(x) = \\frac{1}{\\sqrt{1-x^2}} - \\frac{1}{\\sqrt{1-x^2}} = 0$, so $g$ is constant on $(-1, 1)$. Evaluating at $x = 0$ gives $g(0) = 0 + \\frac{\\pi}{2} = \\frac{\\pi}{2}$, so $g(x) = \\frac{\\pi}{2}$ on $(-1, 1)$. Since $g$ is continuous on $[-1, 1]$ (or checking $x = \\pm 1$ directly), $g(x) = \\frac{\\pi}{2}$ for all $x \\in [-1, 1]$."
+        "short_proof": "Let $g(x) = \\arcsin x + \\arccos x$. On the interval $(-1, 1)$, $g$ is differentiable with $g'(x) = \\frac{1}{\\sqrt{1-x^2}} - \\frac{1}{\\sqrt{1-x^2}} = 0$, so $g$ is constant on $(-1, 1)$. Evaluating at $x = 0$ gives $g(0) = 0 + \\frac{\\pi}{2} = \\frac{\\pi}{2}$, so $g(x) = \\frac{\\pi}{2}$ on $(-1, 1)$. Since $g$ is continuous on $[-1, 1]$ (or checking $x = \\pm 1$ directly), $g(x) = \\frac{\\pi}{2}$ for all $x \\in [-1, 1]$.",
+        "title_en": "Example: Proving $\\arcsin x + \\arccos x = \\frac{\\pi}{2}$ via Zero Derivative",
+        "key_idea_en": "Show $g'(x) = 0$ on $(-1, 1)$ so $g$ is constant, pin down $g(0) = \\frac{\\pi}{2}$, and extend to $\\pm 1$ by continuity."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -307,7 +393,10 @@
     "paired_core_id": "der_core_04",
     "latex_statement": "Prove that $\\arctan(x) + \\arctan\\left(\\frac{1}{x}\\right) = \\frac{\\pi}{2}$ for all $x > 0$, and determine its exact value (with proof) for all $x < 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Let $g(x) = \\arctan(x) + \\arctan\\left(\\frac{1}{x}\\right)$ for $x \\neq 0$. By the Chain Rule, for every $x \\neq 0$, $g'(x) = \\frac{1}{1 + x^2} + \\frac{1}{1 + (1/x)^2} \\cdot \\left(-\\frac{1}{x^2}\\right) = \\frac{1}{1 + x^2} - \\frac{1}{x^2 + 1} = 0$. Notice that the domain $\\mathbb{R} \\setminus \\{0\\} = (-\\infty, 0) \\cup (0, \\infty)$ consists of TWO disjoint intervals, so the Zero Derivative Theorem applies separately on each interval: (1) On the interval $(0, \\infty)$, $g'(x) = 0$ implies $g$ is constant; evaluating at $x = 1 \\in (0, \\infty)$ gives $g(1) = \\arctan(1) + \\arctan(1) = \\frac{\\pi}{4} + \\frac{\\pi}{4} = \\frac{\\pi}{2}$, so $g(x) = \\frac{\\pi}{2}$ for all $x > 0$. (2) On the interval $(-\\infty, 0)$, $g'(x) = 0$ implies $g$ is constant; evaluating at $x = -1 \\in (-\\infty, 0)$ gives $g(-1) = -\\frac{\\pi}{4} - \\frac{\\pi}{4} = -\\frac{\\pi}{2}$, so $g(x) = -\\frac{\\pi}{2}$ for all $x < 0$.",
     "common_misconceptions": [
       "Concluding g(x) = pi/2 for all x != 0 because g'(x) = 0 everywhere on R \\ {0}",
@@ -316,8 +405,13 @@
     "patch_family": "zero_derivative_connected_domain",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "case_analysis"],
-    "assumptions": ["$g(x) = \\arctan(x) + \\arctan(1/x)$ on $(-\\infty, 0) \\cup (0, \\infty)$"],
+    "proof_methods": [
+      "mvt",
+      "case_analysis"
+    ],
+    "assumptions": [
+      "$g(x) = \\arctan(x) + \\arctan(1/x)$ on $(-\\infty, 0) \\cup (0, \\infty)$"
+    ],
     "goal": "Compute $g'(x) = 0$ and apply the Zero Derivative Theorem separately on $(0, \\infty)$ and $(-\\infty, 0)$.",
     "mandatory_checks": [
       "Compute $g'(x) = \\frac{1}{1+x^2} + \\frac{1}{1+1/x^2}\\left(-\\frac{1}{x^2}\\right) = 0$ for $x \\neq 0$",
@@ -330,7 +424,9 @@
         "kind": "theorem",
         "statement_latex": "When $g'(x) = 0$ on $(-\\infty, 0) \\cup (0, \\infty)$, $g$ is locally constant on each connected interval, with potentially different constants.",
         "when_to_use": "Identities involving $1/x$ or $\\ln|x|$ across $x = 0$.",
-        "mandatory_hypotheses": ["Test one point in each connected component separately"],
+        "mandatory_hypotheses": [
+          "Test one point in each connected component separately"
+        ],
         "common_trap": "Claiming a single constant $C = \\frac{\\pi}{2}$ for both $x > 0$ and $x < 0$."
       }
     ],
@@ -346,7 +442,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove rigorously (using derivatives and the Mean Value Theorem) that $e^x \\ge 1 + x$ for all $x \\in \\mathbb{R}$, with equality if and only if $x = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Define $h(x) = e^x - 1 - x$ on $\\mathbb{R}$. Then $h$ is differentiable everywhere with $h'(x) = e^x - 1$, and $h(0) = e^0 - 1 - 0 = 0$. Case 1 ($x = 0$): $h(0) = 0$, giving equality. Case 2 ($x > 0$): by the Mean Value Theorem applied to $h$ on $[0, x]$, there exists $c \\in (0, x)$ such that $h(x) - h(0) = h'(c)(x - 0) = (e^c - 1)x$. Since $c > 0$, $e^c > 1$, so $e^c - 1 > 0$ and $x > 0$, giving $h(x) > 0$. Case 3 ($x < 0$): applying MVT to $h$ on $[x, 0]$ yields $c \\in (x, 0)$ such that $h(0) - h(x) = h'(c)(0 - x) = (e^c - 1)(-x)$, so $h(x) = (1 - e^c)(-x)$. Since $c < 0$, $e^c < 1$, so $1 - e^c > 0$ and $-x > 0$, giving $h(x) > 0$. Therefore $e^x \\ge 1 + x$ for all $x \\in \\mathbb{R}$, with strict inequality whenever $x \\neq 0$, i.e., equality iff $x = 0$.",
     "common_misconceptions": [
       "Only checking x >= 0 and forgetting the case x < 0",
@@ -355,8 +454,14 @@
     "patch_family": "monotonicity_and_convexity_mvt",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "case_analysis"],
-    "assumptions": ["$h(x) = e^x - 1 - x$ on $\\mathbb{R}$", "$h'(x) = e^x - 1$"],
+    "proof_methods": [
+      "mvt",
+      "case_analysis"
+    ],
+    "assumptions": [
+      "$h(x) = e^x - 1 - x$ on $\\mathbb{R}$",
+      "$h'(x) = e^x - 1$"
+    ],
     "goal": "Prove $h(x) > 0$ for all $x \\neq 0$ and $h(0) = 0$.",
     "mandatory_checks": [
       "Address ALL three cases ($x = 0$, $x > 0$, $x < 0$) using MVT or global monotonicity from $h'(x) = e^x - 1$",
@@ -369,7 +474,9 @@
         "kind": "technique",
         "statement_latex": "If $h'(x) > 0$ on $(0, \\infty)$ and $h'(x) < 0$ on $(-\\infty, 0)$ with $h$ continuous at $0$, then $h(x) > h(0)$ for all $x \\neq 0$.",
         "when_to_use": "Global inequalities on $\\mathbb{R}$ with a unique equality point.",
-        "mandatory_hypotheses": ["Check both sides $x > 0$ and $x < 0$ explicitly"],
+        "mandatory_hypotheses": [
+          "Check both sides $x > 0$ and $x < 0$ explicitly"
+        ],
         "common_trap": "Confusing local minimum ($h''(0) > 0$) with global minimum without global sign analysis."
       }
     ],
@@ -378,7 +485,9 @@
         "title": "例题：用导数符号与 MVT 证明 $\\ln x \\le x - 1$（$x > 0$）",
         "statement_latex": "Prove that $\\ln x \\le x - 1$ for all $x > 0$, with equality iff $x = 1$.",
         "key_idea": "设 $h(x) = x - 1 - \\ln x$，分 $x = 1$、$x > 1$（$h' > 0$）、$0 < x < 1$（$h' < 0$）三段由 MVT 给出严格大于 $0$。",
-        "short_proof": "Let $h(x) = x - 1 - \\ln x$ on $(0, \\infty)$, so $h(1) = 0$ and $h'(x) = 1 - \\frac{1}{x}$. For $x > 1$, MVT on $[1, x]$ gives $c \\in (1, x)$ with $h(x) = (1 - 1/c)(x - 1) > 0$. For $0 < x < 1$, MVT on $[x, 1]$ gives $c \\in (x, 1)$ with $h(x) = (1/c - 1)(1 - x) > 0$. Hence $\\ln x \\le x - 1$ on $(0, \\infty)$, with equality iff $x = 1$."
+        "short_proof": "Let $h(x) = x - 1 - \\ln x$ on $(0, \\infty)$, so $h(1) = 0$ and $h'(x) = 1 - \\frac{1}{x}$. For $x > 1$, MVT on $[1, x]$ gives $c \\in (1, x)$ with $h(x) = (1 - 1/c)(x - 1) > 0$. For $0 < x < 1$, MVT on $[x, 1]$ gives $c \\in (x, 1)$ with $h(x) = (1/c - 1)(1 - x) > 0$. Hence $\\ln x \\le x - 1$ on $(0, \\infty)$, with equality iff $x = 1$.",
+        "title_en": "Example: Proving $\\ln x \\le x - 1$ ($x > 0$) via Derivative Sign & MVT",
+        "key_idea_en": "Set $h(x) = x - 1 - \\ln x$ and split into $x = 1$, $x > 1$ ($h' > 0$), and $0 < x < 1$ ($h' < 0$) using MVT."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -392,7 +501,10 @@
     "paired_core_id": "der_core_05",
     "latex_statement": "Suppose $f: \\mathbb{R} \\to \\mathbb{R}$ is twice differentiable and $f''(x) \\ge 0$ for all $x \\in \\mathbb{R}$. Prove using the Mean Value Theorem that for any $a, x \\in \\mathbb{R}$, $f(x) \\ge f(a) + f'(a)(x - a)$.",
     "answer_type": "proof",
-    "valid_strategies": ["mvt_rolle", "mvt_inequality_tool"],
+    "valid_strategies": [
+      "mvt_rolle",
+      "mvt_inequality_tool"
+    ],
     "reference_proof": "Fix $a \\in \\mathbb{R}$. Since $f''(t) \\ge 0$ for all $t \\in \\mathbb{R}$, $f'$ is non-decreasing on $\\mathbb{R}$ (by MVT applied to $f'$). Now let $x \\in \\mathbb{R}$ be arbitrary. Case 1 ($x = a$): both sides equal $f(a)$, so equality holds. Case 2 ($x > a$): applying MVT to $f$ on $[a, x]$ gives $c \\in (a, x)$ such that $f(x) - f(a) = f'(c)(x - a)$. Since $c > a$ and $f'$ is non-decreasing, $f'(c) \\ge f'(a)$; multiplying by $x - a > 0$ gives $f(x) - f(a) \\ge f'(a)(x - a)$. Case 3 ($x < a$): applying MVT to $f$ on $[x, a]$ gives $c \\in (x, a)$ such that $f(a) - f(x) = f'(c)(a - x)$, i.e., $f(x) - f(a) = f'(c)(x - a)$. Since $c < a$, $f'(c) \\le f'(a)$; multiplying by the NEGATIVE number $x - a < 0$ reverses the inequality to $f'(c)(x - a) \\ge f'(a)(x - a)$. Hence $f(x) \\ge f(a) + f'(a)(x - a)$ for all $x \\in \\mathbb{R}$.",
     "common_misconceptions": [
       "Forgetting to flip the inequality when multiplying f'(c) <= f'(a) by the negative quantity (x - a) < 0 in Case 3",
@@ -401,8 +513,14 @@
     "patch_family": "monotonicity_and_convexity_mvt",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["mvt", "case_analysis"],
-    "assumptions": ["$f$ is twice differentiable on $\\mathbb{R}$", "$f''(t) \\ge 0$ for all $t \\in \\mathbb{R}$"],
+    "proof_methods": [
+      "mvt",
+      "case_analysis"
+    ],
+    "assumptions": [
+      "$f$ is twice differentiable on $\\mathbb{R}$",
+      "$f''(t) \\ge 0$ for all $t \\in \\mathbb{R}$"
+    ],
     "goal": "Prove $f(x) \\ge f(a) + f'(a)(x - a)$ for all $x, a \\in \\mathbb{R}$ (all three order cases).",
     "mandatory_checks": [
       "Deduce from $f'' \\ge 0$ (via MVT on $f'$) that $f'$ is non-decreasing",
@@ -415,7 +533,9 @@
         "kind": "theorem",
         "statement_latex": "If $f'' \\ge 0$, then $f'$ is non-decreasing; combining with $f(x) - f(a) = f'(c)(x - a)$ puts every tangent line below the graph.",
         "when_to_use": "Proving tangent-line inequalities for convex functions.",
-        "mandatory_hypotheses": ["Check sign of $x - a$ separately for $x > a$ and $x < a$"],
+        "mandatory_hypotheses": [
+          "Check sign of $x - a$ separately for $x > a$ and $x < a$"
+        ],
         "common_trap": "Forgetting inequality reversal when $x - a < 0$."
       }
     ],
@@ -431,7 +551,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove Fermat's Theorem: if $f$ has a local maximum at an interior point $c \\in (a, b)$ and $f'(c)$ exists, then $f'(c) = 0$. Also give an explicit counterexample showing that the converse is false.",
     "answer_type": "proof",
-    "valid_strategies": ["fermat_and_lhopital_guard", "diff_implies_cont"],
+    "valid_strategies": [
+      "fermat_and_lhopital_guard",
+      "diff_implies_cont"
+    ],
     "reference_proof": "Since $f$ has a local maximum at the interior point $c \\in (a, b)$, there exists $\\delta > 0$ such that $(c - \\delta, c + \\delta) \\subseteq (a, b)$ and $f(c + h) \\le f(c)$ for all $|h| < \\delta$. Therefore $f(c + h) - f(c) \\le 0$ for all $|h| < \\delta$. For $0 < h < \\delta$, dividing by $h > 0$ preserves the inequality: $\\frac{f(c + h) - f(c)}{h} \\le 0$. Since $f'(c)$ exists, taking the right-hand limit gives $f'(c) = \\lim_{h \\to 0^+} \\frac{f(c + h) - f(c)}{h} \\le 0$. For $-\\delta < h < 0$, dividing by $h < 0$ reverses the inequality: $\\frac{f(c + h) - f(c)}{h} \\ge 0$. Taking the left-hand limit gives $f'(c) = \\lim_{h \\to 0^-} \\frac{f(c + h) - f(c)}{h} \\ge 0$. Combining $f'(c) \\le 0$ and $f'(c) \\ge 0$ yields $f'(c) = 0$. Counterexample to the converse: $g(x) = x^3$ satisfies $g'(0) = 0$, yet $g(x) < 0 = g(0)$ for $x < 0$ and $g(x) > 0 = g(0)$ for $x > 0$, so $0$ is neither a local maximum nor a local minimum.",
     "common_misconceptions": [
       "Assuming f'(c) = 0 implies c is a local extremum (forgetting the converse counterexample g(x) = x^3)",
@@ -440,8 +563,14 @@
     "patch_family": "fermat_and_lhopital_boundaries",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["limit_definition", "counterexample"],
-    "assumptions": ["$c \\in (a, b)$ is an interior local maximum of $f$", "$f'(c)$ exists"],
+    "proof_methods": [
+      "limit_definition",
+      "counterexample"
+    ],
+    "assumptions": [
+      "$c \\in (a, b)$ is an interior local maximum of $f$",
+      "$f'(c)$ exists"
+    ],
     "goal": "Prove $f'(c) \\le 0$ and $f'(c) \\ge 0$ via one-sided difference quotients, and refute the converse.",
     "mandatory_checks": [
       "Use the interior neighborhood $(c - \\delta, c + \\delta)$ to take BOTH right-hand ($h > 0 \\implies f'(c) \\le 0$) and left-hand ($h < 0 \\implies f'(c) \\ge 0$) difference quotient limits",
@@ -454,7 +583,10 @@
         "kind": "theorem",
         "statement_latex": "If $c \\in (a, b)$ is an interior local extremum and $f'(c)$ exists, then $f'(c) = 0$ (necessary, NOT sufficient).",
         "when_to_use": "Foundational lemma behind Rolle's Theorem and critical-point classification.",
-        "mandatory_hypotheses": ["Interior point $c$ (fails at endpoints!)", "Existence of $f'(c)$ (fails for $|x|$ at $0$!)"],
+        "mandatory_hypotheses": [
+          "Interior point $c$ (fails at endpoints!)",
+          "Existence of $f'(c)$ (fails for $|x|$ at $0$!)"
+        ],
         "common_trap": "Forgetting why $c$ must be an interior point (at boundary endpoint $a$, you cannot approach from $h < 0$!)."
       }
     ],
@@ -463,7 +595,9 @@
         "title": "例题：用差商证明内点局部极小值满足 $f'(c) = 0$",
         "statement_latex": "Prove that if $f$ has a local minimum at an interior point $c \\in (a, b)$ and $f'(c)$ exists, then $f'(c) = 0$.",
         "key_idea": "利用局部极小 $f(c+h) - f(c) \\ge 0$，分别取 $h \\to 0^+$ 得 $f'(c) \\ge 0$、取 $h \\to 0^-$ 得 $f'(c) \\le 0$，夹出 $f'(c) = 0$。",
-        "short_proof": "Choose $\\delta > 0$ so $f(c+h) - f(c) \\ge 0$ for $|h| < \\delta$. For $0 < h < \\delta$, $\\frac{f(c+h)-f(c)}{h} \\ge 0$, so taking $h \\to 0^+$ gives $f'(c) \\ge 0$. For $-\\delta < h < 0$, dividing by $h < 0$ yields $\\frac{f(c+h)-f(c)}{h} \\le 0$, so taking $h \\to 0^-$ gives $f'(c) \\le 0$. Thus $f'(c) = 0$."
+        "short_proof": "Choose $\\delta > 0$ so $f(c+h) - f(c) \\ge 0$ for $|h| < \\delta$. For $0 < h < \\delta$, $\\frac{f(c+h)-f(c)}{h} \\ge 0$, so taking $h \\to 0^+$ gives $f'(c) \\ge 0$. For $-\\delta < h < 0$, dividing by $h < 0$ yields $\\frac{f(c+h)-f(c)}{h} \\le 0$, so taking $h \\to 0^-$ gives $f'(c) \\le 0$. Thus $f'(c) = 0$.",
+        "title_en": "Example: Fermat's Theorem for an Interior Local Minimum",
+        "key_idea_en": "Use $f(c+h) - f(c) \\ge 0$ to get $f'(c) \\ge 0$ as $h \\to 0^+$ and $f'(c) \\le 0$ as $h \\to 0^-$, forcing $f'(c) = 0$."
       }
     ],
     "skill_category": "structure_and_definitions",
@@ -477,7 +611,10 @@
     "paired_core_id": "der_core_06",
     "latex_statement": "Prove that $\\lim_{x \\to \\infty} \\frac{x + \\sin x}{x} = 1$, and prove rigorously why L'Hopital's Rule does NOT apply to this limit even though it has the $\\frac{\\infty}{\\infty}$ indeterminate form.",
     "answer_type": "proof",
-    "valid_strategies": ["fermat_and_lhopital_guard", "squeeze_theorem"],
+    "valid_strategies": [
+      "fermat_and_lhopital_guard",
+      "squeeze_theorem"
+    ],
     "reference_proof": "Part 1 (True limit via Squeeze Theorem): for all $x > 0$, $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x}$. Since $-1 \\le \\sin x \\le 1$ and $x > 0$, we have $-\\frac{1}{x} \\le \\frac{\\sin x}{x} \\le \\frac{1}{x}$. Because $\\lim_{x \\to \\infty} \\left(-\\frac{1}{x}\\right) = 0 = \\lim_{x \\to \\infty} \\frac{1}{x}$, the Squeeze Theorem gives $\\lim_{x \\to \\infty} \\frac{\\sin x}{x} = 0$, and therefore $\\lim_{x \\to \\infty} \\frac{x + \\sin x}{x} = 1 + 0 = 1$. Part 2 (Why L'Hopital's Rule fails): differentiating numerator and denominator gives $\\frac{(x + \\sin x)'}{x'} = 1 + \\cos x$. Along $x_n = 2\\pi n \\to \\infty$, $1 + \\cos(x_n) = 2 \\to 2$, while along $y_n = (2n + 1)\\pi \\to \\infty$, $1 + \\cos(y_n) = 0 \\to 0$. Thus $\\lim_{x \\to \\infty} (1 + \\cos x)$ does not exist (nor is it $\\pm\\infty$). Since L'Hopital's Rule requires the limit of the derivative ratio to exist (or be $\\pm\\infty$) as a hypothesis, the rule is inconclusive here—its failure does NOT imply the original limit fails to exist.",
     "common_misconceptions": [
       "Concluding lim (x + sin x)/x does not exist because lim (1 + cos x) does not exist",
@@ -486,8 +623,14 @@
     "patch_family": "fermat_and_lhopital_boundaries",
     "unit_id": "mat137_derivatives_and_mvt",
     "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
-    "proof_methods": ["squeeze_theorem", "sequential_dne"],
-    "assumptions": ["$x > 0$ as $x \\to \\infty$", "$-1 \\le \\sin x \\le 1$"],
+    "proof_methods": [
+      "squeeze_theorem",
+      "sequential_dne"
+    ],
+    "assumptions": [
+      "$x > 0$ as $x \\to \\infty$",
+      "$-1 \\le \\sin x \\le 1$"
+    ],
     "goal": "Prove $\\lim_{x\\to\\infty} \\frac{x + \\sin x}{x} = 1$ via Squeeze Theorem AND prove $\\lim_{x\\to\\infty}(1 + \\cos x)$ DNE so L'Hopital's hypothesis fails.",
     "mandatory_checks": [
       "Evaluate $\\lim_{x\\to\\infty} \\left(1 + \\frac{\\sin x}{x}\\right) = 1$ rigorously via the Squeeze Theorem",
@@ -500,7 +643,9 @@
         "kind": "theorem",
         "statement_latex": "L'Hopital states: IF $\\lim \\frac{f'(x)}{g'(x)} = L$ (or $\\pm\\infty$), THEN $\\lim \\frac{f(x)}{g(x)} = L$. If $\\lim \\frac{f'(x)}{g'(x)}$ oscillates/DNE, L'Hopital says nothing!",
         "when_to_use": "Diagnostic traps involving $\\frac{\\infty}{\\infty}$ or $\\frac{0}{0}$ with oscillatory derivatives.",
-        "mandatory_hypotheses": ["Always check whether the derivative-ratio limit actually exists before quoting L'Hopital"],
+        "mandatory_hypotheses": [
+          "Always check whether the derivative-ratio limit actually exists before quoting L'Hopital"
+        ],
         "common_trap": "Assuming L'Hopital is an 'if and only if' equivalence."
       }
     ],

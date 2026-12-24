@@ -1,0 +1,149 @@
+{
+  "unit_id": "mat139_series",
+  "title": "MAT139 · Infinite Series Convergence Primer",
+  "subtitle": "5-minute foundations: partial sums, $p$-series and geometric benchmarks, and the 6 convergence tests with mandatory hypotheses",
+  "definitions": [
+    {
+      "id": "infinite_series_convergence",
+      "title": "1. What Does Series Convergence Mean?",
+      "intuition": "Adding infinitely many numbers term by term converges if the running totals (partial sums $S_N$) settle down steadily toward a single finite real number $S$.",
+      "formal_latex": "Let $S_N = \\sum_{n=1}^{N} a_n$. If $\\lim_{N \\to \\infty} S_N = S$ exists and is a finite real number, then $\\sum_{n=1}^{\\infty} a_n$ converges (with sum $S$).",
+      "example_latex": "For $\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\cdots$, the partial sums $0.5, 0.75, 0.875, \\dots \\to 1$, so the series converges to $1$.",
+      "common_trap": "Confusing '$a_n \\to 0$' (terms shrink to zero) with '$S_N \\to S$' (the sum stays finite)—these are completely different statements!"
+    },
+    {
+      "id": "divergence",
+      "title": "2. What Does Divergence Mean?",
+      "intuition": "If the partial sums blow up to $\\pm\\infty$ (like $1 + 1 + 1 + \\cdots$ or the harmonic series $1 + \\frac{1}{2} + \\frac{1}{3} + \\cdots$) or oscillate forever (like $1 - 1 + 1 - 1 + \\cdots$), the series diverges.",
+      "formal_latex": "If $\\lim_{N \\to \\infty} S_N$ does not exist or is $\\pm\\infty$, then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
+      "example_latex": "The classic counterintuitive example is the harmonic series $\\sum_{n=1}^{\\infty} \\frac{1}{n}$: even though $\\frac{1}{n} \\to 0$, its partial sums diverge to $+\\infty$.",
+      "common_trap": "Assuming shrinking terms automatically sum to a finite number—the **rate** of decay is what decides convergence."
+    },
+    {
+      "id": "absolute_vs_conditional",
+      "title": "3. Absolute vs. Conditional Convergence",
+      "intuition": "If stripping all minus signs still leaves a finite sum, the series converges **absolutely** (rock-solid). If the absolute values blow up but sign cancellations rescue the sum, it converges **conditionally**.",
+      "formal_latex": "If $\\sum |a_n|$ converges, $\\sum a_n$ converges **absolutely** (and hence converges). If $\\sum a_n$ converges while $\\sum |a_n|$ diverges, it converges **conditionally**.",
+      "example_latex": "$\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}$ converges by AST, whereas $\\sum \\frac{1}{n}$ diverges, so it converges conditionally.",
+      "common_trap": "Concluding that $\\sum a_n$ diverges merely because $\\sum |a_n|$ diverges—you must still test the original signed series!"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "p_series",
+      "title": "Benchmark A: $p$-Series",
+      "formula_latex": "$\\sum_{n=1}^{\\infty} \\frac{1}{n^p}$",
+      "converges_when": "$p > 1$ (decays faster than $\\frac{1}{n}$, e.g., $\\frac{1}{n^2}, \\frac{1}{n^{3/2}}$)",
+      "diverges_when": "$p \\le 1$ (including the boundary harmonic series $p = 1$ and $\\sum \\frac{1}{\\sqrt{n}}$)",
+      "memory_hook": "Threshold is $p = 1$: strictly greater than $1$ converges; $\\le 1$ diverges."
+    },
+    {
+      "id": "geometric_series",
+      "title": "Benchmark B: Geometric Series",
+      "formula_latex": "$\\sum_{n=0}^{\\infty} c r^n$ ($c \\neq 0$)",
+      "converges_when": "$|r| < 1$ (with sum $\\frac{c}{1 - r}$)",
+      "diverges_when": "$|r| \\ge 1$",
+      "memory_hook": "Ratio strictly inside $(-1, 1)$ converges; $|r| \\ge 1$ diverges."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "divergence_test",
+      "name": "Divergence Test ($n$th-Term Test)",
+      "when_to_look_at_it": "Terms clearly do not approach $0$ (same numerator/denominator degree, or $(1 + 1/n)^n$)",
+      "mandatory_hypotheses": ["No positivity needed; directly compute $\\lim_{n \\to \\infty} a_n$"],
+      "conclusion_latex": "If $\\lim_{n \\to \\infty} a_n \\neq 0$ or DNE $\\Rightarrow$ the series **diverges**.",
+      "watch_out": "If $\\lim_{n\\to\\infty} a_n = 0$, this test is **completely inconclusive** (never implies convergence!)."
+    },
+    {
+      "card_id": "direct_comparison",
+      "name": "Direct Comparison Test (DCT)",
+      "when_to_look_at_it": "Bounded oscillatory numerators ($\\sin n, \\cos^2 n$) or clean one-line inequalities",
+      "mandatory_hypotheses": ["Explicitly state non-negativity: $0 \\le a_n \\le b_n$ for all sufficiently large $n$"],
+      "conclusion_latex": "Bigger $\\sum b_n$ converges $\\Rightarrow$ smaller $\\sum a_n$ converges; smaller $\\sum a_n$ diverges $\\Rightarrow$ bigger $\\sum b_n$ diverges.",
+      "watch_out": "Inequality direction matters: being larger than a convergent series or smaller than a divergent series proves nothing."
+    },
+    {
+      "card_id": "limit_comparison",
+      "name": "Limit Comparison Test (LCT)",
+      "when_to_look_at_it": "Rational/radical terms with subtracted lower-order terms or small-argument $\\sin(1/n^2)$",
+      "mandatory_hypotheses": ["Explicitly verify $a_n > 0$ and benchmark $b_n > 0$ eventually"],
+      "conclusion_latex": "Compute $L = \\lim_{n\\to\\infty} \\frac{a_n}{b_n}$: $0 < L < \\infty \\implies$ same behavior; $L = 0$ with $\\sum b_n$ convergent $\\implies \\sum a_n$ converges; $L = \\infty$ with $\\sum b_n$ divergent $\\implies \\sum a_n$ diverges.",
+      "watch_out": "If $\\lim \\frac{a_n}{b_n}$ oscillates and does not exist (e.g., $\\sin n$), LCT cannot be used."
+    },
+    {
+      "card_id": "integral_test",
+      "name": "Integral Test",
+      "when_to_look_at_it": "Logarithmic boundary terms like $\\frac{1}{n\\ln n}$ with an easy $u$-substitution integral",
+      "mandatory_hypotheses": ["Verify all three hypotheses on $[N, \\infty)$ for $f(x)$: **continuous, positive ($f(x) > 0$), and decreasing ($f'(x) < 0$)**"],
+      "conclusion_latex": "$\\int_N^{\\infty} f(x)\\,dx$ converges $\\iff \\sum_{n=N}^{\\infty} a_n$ converges.",
+      "watch_out": "Top MAT139 grading deduction: jumping straight to integration without proving $f$ is decreasing!"
+    },
+    {
+      "card_id": "ratio_root_test",
+      "name": "Ratio & Root Tests",
+      "when_to_look_at_it": "Factorials $n!$ or exponentials $c^n$ (Ratio); entire terms raised to the $n$th power $(\\cdot)^n$ (Root)",
+      "mandatory_hypotheses": ["For Ratio, check $a_n \\neq 0$ eventually and compute $L = \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$; for Root, $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$"],
+      "conclusion_latex": "$L < 1 \\Rightarrow$ absolute convergence; $L > 1$ (or $\\infty$) $\\Rightarrow$ divergence; $L = 1 \\Rightarrow$ inconclusive.",
+      "watch_out": "Rational functions of $n$ always give $L = 1$ in the Ratio Test—use LCT instead."
+    },
+    {
+      "card_id": "alternating_series",
+      "name": "Alternating Series Test (AST)",
+      "when_to_look_at_it": "Alternating signs $(-1)^n$ or $(-1)^{n-1}$",
+      "mandatory_hypotheses": ["Write $a_n = (-1)^n b_n$ and verify all three: **$b_n > 0$, $\\lim_{n\\to\\infty} b_n = 0$, and $b_n$ is eventually decreasing ($b_{n+1} \\le b_n$)**"],
+      "conclusion_latex": "All three hold $\\Rightarrow$ the series **converges**.",
+      "watch_out": "Checking $\\lim b_n = 0$ alone is insufficient; prove eventual monotonicity (e.g., $f'(x) < 0$), and remember AST does not establish absolute convergence."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_pseries",
+      "prompt_latex": "Quick check: does the benchmark $p$-series $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$ converge or diverge?",
+      "options": [
+        "Converges, because $\\frac{1}{\\sqrt{n}} \\to 0$",
+        "Diverges, because $p = \\frac{1}{2} \\le 1$",
+        "Cannot be determined without the Ratio Test"
+      ],
+      "correct_index": 1,
+      "explanation": "$\\frac{1}{\\sqrt{n}} = \\frac{1}{n^{1/2}}$ is a $p$-series with $p = 1/2 \\le 1$, so it diverges.",
+      "blindspot_tag": "p_series_threshold_confusion"
+    },
+    {
+      "question_id": "q_converse_trap",
+      "prompt_latex": "If $\\lim_{n \\to \\infty} a_n = 0$, can we immediately conclude that $\\sum a_n$ converges?",
+      "options": [
+        "Yes, vanishing terms always imply convergence",
+        "No: $\\lim a_n = 0$ is necessary but not sufficient (counterexample: $\\sum \\frac{1}{n}$ diverges)",
+        "Yes, provided $a_n > 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "This is the most common MAT139 fallacy: $\\lim a_n = 0$ proves nothing on its own; another test is required.",
+      "blindspot_tag": "converse_nth_term_fallacy"
+    },
+    {
+      "question_id": "q_dct_direction",
+      "prompt_latex": "To prove a positive series $\\sum a_n$ **converges** via the Direct Comparison Test, which inequality do you need?",
+      "options": [
+        "Find a known convergent $\\sum b_n$ with $0 \\le a_n \\le b_n$",
+        "Find a known convergent $\\sum b_n$ with $a_n \\ge b_n$",
+        "Find a known divergent $\\sum b_n$ with $0 \\le a_n \\le b_n$"
+      ],
+      "correct_index": 0,
+      "explanation": "To prove convergence, trap $a_n$ below a known convergent ceiling: $0 \\le a_n \\le b_n$.",
+      "blindspot_tag": "dct_inequality_direction_confusion"
+    },
+    {
+      "question_id": "q_ast_hypotheses",
+      "prompt_latex": "When applying the Alternating Series Test (AST) to $\\sum (-1)^n b_n$, besides $b_n > 0$ and $\\lim b_n = 0$, what else must be proved?",
+      "options": [
+        "Nothing else is needed",
+        "$b_n$ is eventually decreasing ($b_{n+1} \\le b_n$ for all sufficiently large $n$)",
+        "$\\sum b_n$ also converges"
+      ],
+      "correct_index": 1,
+      "explanation": "All three AST hypotheses are mandatory: $b_n > 0$, $\\lim b_n = 0$, and eventual monotonicity $b_{n+1} \\le b_n$.",
+      "blindspot_tag": "forgets_ast_monotonicity"
+    }
+  ]
+}

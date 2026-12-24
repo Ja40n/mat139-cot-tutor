@@ -6,7 +6,11 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{n + 1}{n^3 - n}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["limit_comparison", "direct_comparison", "telescoping"],
+    "valid_strategies": [
+      "limit_comparison",
+      "direct_comparison",
+      "telescoping"
+    ],
     "reference_proof": "For all $n \\ge 2$, $a_n = \\frac{n+1}{n^3 - n} > 0$ and $b_n = \\frac{1}{n^2} > 0$. Compute $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\lim_{n \\to \\infty} \\frac{n^3 + n^2}{n^3 - n} = 1$. Since $0 < 1 < \\infty$ and the $p$-series $\\sum_{n=2}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), by the Limit Comparison Test, $\\sum_{n=2}^{\\infty} \\frac{n+1}{n^3 - n}$ converges.",
     "common_misconceptions": [
       "Trying direct bound (n+1)/(n^3-n) <= (n+1)/n^3 (wrong direction because subtracting n makes denominator smaller, so fraction gets larger)",
@@ -15,8 +19,14 @@
     "patch_family": "lct_denominator_subtraction",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["limit_comparison", "direct_comparison", "telescoping"],
-    "assumptions": ["$n \\ge 2$, so $n^3 - n = n(n^2 - 1) > 0$"],
+    "proof_methods": [
+      "limit_comparison",
+      "direct_comparison",
+      "telescoping"
+    ],
+    "assumptions": [
+      "$n \\ge 2$, so $n^3 - n = n(n^2 - 1) > 0$"
+    ],
     "goal": "Prove whether $\\sum_{n=2}^{\\infty} \\frac{n + 1}{n^3 - n}$ converges or diverges with full hypothesis checks.",
     "mandatory_checks": [
       "Verify $a_n > 0$ and $b_n > 0$ for all $n \\ge 2$ before applying LCT",
@@ -29,7 +39,10 @@
         "kind": "theorem",
         "statement_latex": "If $a_n > 0$, $b_n > 0$, and $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = L \\in (0, \\infty)$, then $\\sum a_n$ and $\\sum b_n$ share the same convergence behavior.",
         "when_to_use": "Rational expressions with subtracted lower-order terms in the denominator where direct inequalities reverse direction.",
-        "mandatory_hypotheses": ["State $a_n > 0$ and $b_n > 0$ for all sufficiently large $n$", "Confirm $0 < L < \\infty$"],
+        "mandatory_hypotheses": [
+          "State $a_n > 0$ and $b_n > 0$ for all sufficiently large $n$",
+          "Confirm $0 < L < \\infty$"
+        ],
         "common_trap": "Dropping a negative term in the denominator while claiming a $\\le$ bound."
       }
     ],
@@ -38,7 +51,9 @@
         "title": "例题：分母带减号的有理级数（LCT 绕开不等号反向）",
         "statement_latex": "Prove whether $\\sum_{n=2}^{\\infty} \\frac{3n + 2}{n^3 - 2n}$ converges or diverges.",
         "key_idea": "抓主导阶 $\\frac{n}{n^3} = \\frac{1}{n^2}$ 作为 $b_n$，用 LCT 避开因分母减 $2n$ 导致的直接放缩反向陷阱。",
-        "short_proof": "For $n \\ge 2$, $n^3 - 2n = n(n^2 - 2) > 0$, so $a_n = \\frac{3n+2}{n^3 - 2n} > 0$ and $b_n = \\frac{1}{n^2} > 0$. Then $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{n\\to\\infty} \\frac{3n^3 + 2n^2}{n^3 - 2n} = 3 \\in (0, \\infty)$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by LCT."
+        "short_proof": "For $n \\ge 2$, $n^3 - 2n = n(n^2 - 2) > 0$, so $a_n = \\frac{3n+2}{n^3 - 2n} > 0$ and $b_n = \\frac{1}{n^2} > 0$. Then $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{n\\to\\infty} \\frac{3n^3 + 2n^2}{n^3 - 2n} = 3 \\in (0, \\infty)$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by LCT.",
+        "title_en": "Example: Rational Series with Subtracted Denominator Term (Use LCT)",
+        "key_idea_en": "Match the leading degree $\\frac{n}{n^3} = \\frac{1}{n^2}$ and use LCT to avoid the reversed-inequality trap from subtracting $2n$."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -52,7 +67,10 @@
     "paired_core_id": "ser_core_01",
     "latex_statement": "Prove whether the series $\\sum_{n=3}^{\\infty} \\frac{2n + 5}{n^3 - 2n^2}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "valid_strategies": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
     "reference_proof": "For all $n \\ge 3$, $n^3 - 2n^2 = n^2(n-2) > 0$, so $a_n = \\frac{2n+5}{n^3 - 2n^2} > 0$. Compare with $b_n = \\frac{1}{n^2} > 0$. Then $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\lim_{n \\to \\infty} \\frac{2n^3 + 5n^2}{n^3 - 2n^2} = 2 \\in (0, \\infty)$. Since $\\sum_{n=3}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), by the Limit Comparison Test the series converges.",
     "common_misconceptions": [
       "Dropping -2n^2 in denominator while claiming <= bound",
@@ -61,8 +79,13 @@
     "patch_family": "lct_denominator_subtraction",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["limit_comparison", "direct_comparison"],
-    "assumptions": ["$n \\ge 3$, so $n^3 - 2n^2 = n^2(n - 2) > 0$"],
+    "proof_methods": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 3$, so $n^3 - 2n^2 = n^2(n - 2) > 0$"
+    ],
     "goal": "Prove whether $\\sum_{n=3}^{\\infty} \\frac{2n + 5}{n^3 - 2n^2}$ converges or diverges.",
     "mandatory_checks": [
       "Verify $a_n > 0$ and $b_n = \\frac{1}{n^2} > 0$ for $n \\ge 3$",
@@ -75,7 +98,9 @@
         "kind": "theorem",
         "statement_latex": "If $a_n > 0$, $b_n > 0$, and $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = L \\in (0, \\infty)$, then $\\sum a_n$ and $\\sum b_n$ share the same convergence behavior.",
         "when_to_use": "Leading-degree comparison when lower-order negative terms obstruct direct bounds.",
-        "mandatory_hypotheses": ["Positivity of both $a_n$ and $b_n$ for $n \\ge 3$"],
+        "mandatory_hypotheses": [
+          "Positivity of both $a_n$ and $b_n$ for $n \\ge 3$"
+        ],
         "common_trap": "Forgetting to check $n^3 - 2n^2 > 0$ on the index domain."
       }
     ],
@@ -91,7 +116,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{2 + \\sin(n)}{n^2 + 1}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["direct_comparison"],
+    "valid_strategies": [
+      "direct_comparison"
+    ],
     "reference_proof": "Since $-1 \\le \\sin(n) \\le 1$ for all $n \\ge 1$, we have $1 \\le 2 + \\sin(n) \\le 3$, and $n^2 + 1 > n^2 > 0$. Hence $0 < \\frac{2 + \\sin(n)}{n^2 + 1} \\le \\frac{3}{n^2}$ for all $n \\ge 1$. Since $\\sum_{n=1}^{\\infty} \\frac{3}{n^2} = 3\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), by the Direct Comparison Test the given series converges.",
     "common_misconceptions": [
       "Using Limit Comparison Test with 1/n^2 even though lim (2 + sin n) does not exist",
@@ -100,8 +127,12 @@
     "patch_family": "dct_bounded_oscillation",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison"],
-    "assumptions": ["$n \\ge 1$ and $-1 \\le \\sin(n) \\le 1$"],
+    "proof_methods": [
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 1$ and $-1 \\le \\sin(n) \\le 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\frac{2 + \\sin(n)}{n^2 + 1}$ using a valid non-negative upper bound.",
     "mandatory_checks": [
       "Establish non-negativity $0 < \\frac{2 + \\sin(n)}{n^2 + 1}$ using $\\sin(n) \\ge -1$",
@@ -114,7 +145,10 @@
         "kind": "theorem",
         "statement_latex": "If $0 \\le a_n \\le b_n$ for all $n \\ge N$ and $\\sum b_n$ converges, then $\\sum a_n$ converges.",
         "when_to_use": "Bounded oscillatory numerators like $2 + \\sin n$ where $\\lim a_n/b_n$ does not exist.",
-        "mandatory_hypotheses": ["Explicitly prove $a_n \\ge 0$", "Keep inequality direction $a_n \\le b_n$"],
+        "mandatory_hypotheses": [
+          "Explicitly prove $a_n \\ge 0$",
+          "Keep inequality direction $a_n \\le b_n$"
+        ],
         "common_trap": "Attempting LCT with $\\frac{1}{n^2}$ even though $\\lim_{n\\to\\infty}(2 + \\sin n)$ does not exist."
       }
     ],
@@ -123,7 +157,9 @@
         "title": "例题：含震荡三角分子的正项级数（用 DCT 而非 LCT）",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\frac{3 + \\cos(n)}{n^2 + 4}$ converges or diverges.",
         "key_idea": "$\\cos(n)$ 不存在极限，不能用 LCT；直接利用 $-1 \\le \\cos(n) \\le 1$ 夹出非负性与收敛上界。",
-        "short_proof": "For all $n \\ge 1$, $-1 \\le \\cos(n) \\le 1$ gives $2 \\le 3 + \\cos(n) \\le 4$, and $n^2 + 4 > n^2 > 0$. Thus $0 < \\frac{3 + \\cos(n)}{n^2 + 4} \\le \\frac{4}{n^2}$. Since $4\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by DCT."
+        "short_proof": "For all $n \\ge 1$, $-1 \\le \\cos(n) \\le 1$ gives $2 \\le 3 + \\cos(n) \\le 4$, and $n^2 + 4 > n^2 > 0$. Thus $0 < \\frac{3 + \\cos(n)}{n^2 + 4} \\le \\frac{4}{n^2}$. Since $4\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by DCT.",
+        "title_en": "Example: Bounded Oscillatory Numerator (Use DCT, Not LCT)",
+        "key_idea_en": "Since $\\lim \\cos(n)$ does not exist, LCT fails; use $-1 \\le \\cos(n) \\le 1$ to establish positivity and a convergent upper bound."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -137,7 +173,9 @@
     "paired_core_id": "ser_core_02",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{1 + \\cos^2(n)}{n^{3/2} + n}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["direct_comparison"],
+    "valid_strategies": [
+      "direct_comparison"
+    ],
     "reference_proof": "For all $n \\ge 1$, $0 \\le \\cos^2(n) \\le 1$ implies $0 < 1 + \\cos^2(n) \\le 2$, and $n^{3/2} + n > n^{3/2} > 0$. Thus $0 < \\frac{1 + \\cos^2(n)}{n^{3/2} + n} \\le \\frac{2}{n^{3/2}}$. Since $\\sum_{n=1}^{\\infty} \\frac{2}{n^{3/2}}$ converges ($p = \\frac{3}{2} > 1$), by the Direct Comparison Test the series converges.",
     "common_misconceptions": [
       "Attempting Limit Comparison Test where limit does not exist",
@@ -146,8 +184,12 @@
     "patch_family": "dct_bounded_oscillation",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison"],
-    "assumptions": ["$n \\ge 1$ and $0 \\le \\cos^2(n) \\le 1$"],
+    "proof_methods": [
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 1$ and $0 \\le \\cos^2(n) \\le 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\frac{1 + \\cos^2(n)}{n^{3/2} + n}$ via Direct Comparison.",
     "mandatory_checks": [
       "State $0 < 1 + \\cos^2(n) \\le 2$ and $n^{3/2} + n > n^{3/2} > 0$",
@@ -160,7 +202,10 @@
         "kind": "theorem",
         "statement_latex": "If $0 \\le a_n \\le b_n$ for all $n \\ge N$ and $\\sum b_n$ converges, then $\\sum a_n$ converges.",
         "when_to_use": "Bounded oscillatory numerators over clean positive denominators.",
-        "mandatory_hypotheses": ["Non-negativity $0 \\le a_n$", "Valid upper bound $a_n \\le b_n$"],
+        "mandatory_hypotheses": [
+          "Non-negativity $0 \\le a_n$",
+          "Valid upper bound $a_n \\le b_n$"
+        ],
         "common_trap": "Using LCT when $\\cos^2(n)$ has no limit as $n \\to \\infty$."
       }
     ],
@@ -176,7 +221,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{1}{\\sqrt{n^2 - 1}}$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "valid_strategies": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
     "reference_proof": "For all $n \\ge 2$, $0 < n^2 - 1 < n^2$, so $0 < \\sqrt{n^2 - 1} < n$, which implies $\\frac{1}{\\sqrt{n^2 - 1}} > \\frac{1}{n} > 0$. Since the harmonic series $\\sum_{n=2}^{\\infty} \\frac{1}{n}$ diverges ($p = 1$), by the Direct Comparison Test the given series diverges.",
     "common_misconceptions": [
       "Bounding from above by a divergent series instead of from below",
@@ -185,8 +233,13 @@
     "patch_family": "dct_lower_bound_divergence",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison", "limit_comparison"],
-    "assumptions": ["$n \\ge 2$, so $n^2 - 1 > 0$"],
+    "proof_methods": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 2$, so $n^2 - 1 > 0$"
+    ],
     "goal": "Prove divergence of $\\sum_{n=2}^{\\infty} \\frac{1}{\\sqrt{n^2 - 1}}$ with a rigorous comparison.",
     "mandatory_checks": [
       "Prove the lower bound $0 < \\frac{1}{n} < \\frac{1}{\\sqrt{n^2 - 1}}$ (or verify LCT limit $L = 1$ with $b_n = \\frac{1}{n} > 0$)",
@@ -199,7 +252,9 @@
         "kind": "theorem",
         "statement_latex": "If $0 \\le b_n \\le a_n$ for all $n \\ge N$ and $\\sum b_n$ diverges, then $\\sum a_n$ diverges.",
         "when_to_use": "When the denominator is strictly smaller than a known divergent denominator (like $n$).",
-        "mandatory_hypotheses": ["Show $a_n \\ge b_n \\ge 0$ (lower bound, not upper bound!)"],
+        "mandatory_hypotheses": [
+          "Show $a_n \\ge b_n \\ge 0$ (lower bound, not upper bound!)"
+        ],
         "common_trap": "Bounding a term from above by a divergent series, which proves nothing."
       }
     ],
@@ -208,7 +263,9 @@
         "title": "例题：用调和级数作下界证发散",
         "statement_latex": "Prove whether $\\sum_{n=3}^{\\infty} \\frac{1}{\\sqrt{n^2 - 4}}$ converges or diverges.",
         "key_idea": "分母变小导致分数变大，恰好直接得到 $\\frac{1}{\\sqrt{n^2 - 4}} > \\frac{1}{n} > 0$。",
-        "short_proof": "For all $n \\ge 3$, $0 < n^2 - 4 < n^2$, so $0 < \\sqrt{n^2 - 4} < n$ and hence $\\frac{1}{\\sqrt{n^2 - 4}} > \\frac{1}{n} > 0$. Since the harmonic series $\\sum_{n=3}^{\\infty} \\frac{1}{n}$ diverges ($p = 1$), the given series diverges by DCT."
+        "short_proof": "For all $n \\ge 3$, $0 < n^2 - 4 < n^2$, so $0 < \\sqrt{n^2 - 4} < n$ and hence $\\frac{1}{\\sqrt{n^2 - 4}} > \\frac{1}{n} > 0$. Since the harmonic series $\\sum_{n=3}^{\\infty} \\frac{1}{n}$ diverges ($p = 1$), the given series diverges by DCT.",
+        "title_en": "Example: Divergence via Harmonic Lower Bound",
+        "key_idea_en": "Shrinking the denominator makes the fraction larger, directly giving the lower bound $\\frac{1}{\\sqrt{n^2 - 4}} > \\frac{1}{n} > 0$."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -222,7 +279,10 @@
     "paired_core_id": "ser_core_03",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n} + \\ln(n+1)}$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "valid_strategies": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
     "reference_proof": "For all $n \\ge 1$, $a_n = \\frac{1}{\\sqrt{n} + \\ln(n+1)} > 0$ and $b_n = \\frac{1}{\\sqrt{n}} > 0$. By L'Hopital's Rule, $\\lim_{n \\to \\infty} \\frac{\\ln(n+1)}{\\sqrt{n}} = 0$, so $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\lim_{n \\to \\infty} \\frac{1}{1 + \\ln(n+1)/\\sqrt{n}} = 1 \\in (0, \\infty)$. Since the $p$-series $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$ diverges ($p = \\frac{1}{2} \\le 1$), by the Limit Comparison Test the series diverges.",
     "common_misconceptions": [
       "Assuming ln(n+1) grows faster than sqrt(n)",
@@ -231,8 +291,13 @@
     "patch_family": "dct_lower_bound_divergence",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison", "limit_comparison"],
-    "assumptions": ["$n \\ge 1$, so $\\sqrt{n} > 0$ and $\\ln(n+1) > 0$"],
+    "proof_methods": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 1$, so $\\sqrt{n} > 0$ and $\\ln(n+1) > 0$"
+    ],
     "goal": "Prove divergence of $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n} + \\ln(n+1)}$.",
     "mandatory_checks": [
       "Verify positivity of $a_n$ and benchmark $b_n = \\frac{1}{\\sqrt{n}}$ (or establish a valid lower bound $a_n \\ge \\frac{c}{\\sqrt{n}}$)",
@@ -245,7 +310,10 @@
         "kind": "theorem",
         "statement_latex": "Compare positive $a_n$ with $b_n = \\frac{1}{n^p}$; if $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} \\in (0, \\infty)$ and $p \\le 1$, then $\\sum a_n$ diverges.",
         "when_to_use": "Mixed radical and logarithmic denominators where a lower bound is awkward directly.",
-        "mandatory_hypotheses": ["Check $a_n > 0, b_n > 0$", "Prove the ratio limit rigorously (e.g., L'Hopital)"],
+        "mandatory_hypotheses": [
+          "Check $a_n > 0, b_n > 0$",
+          "Prove the ratio limit rigorously (e.g., L'Hopital)"
+        ],
         "common_trap": "Claiming $\\frac{1}{\\sqrt{n}+\\ln(n+1)} \\le \\frac{1}{\\sqrt{n}}$ implies divergence (wrong direction!)."
       }
     ],
@@ -261,7 +329,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{n^2 + 3n}{2n^2 + 5}$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["divergence_test"],
+    "valid_strategies": [
+      "divergence_test"
+    ],
     "reference_proof": "Compute the limit of the $n$th term: $\\lim_{n \\to \\infty} \\frac{n^2 + 3n}{2n^2 + 5} = \\lim_{n \\to \\infty} \\frac{1 + 3/n}{2 + 5/n^2} = \\frac{1}{2} \\neq 0$. By the Divergence Test ($n$th-Term Test), the series diverges.",
     "common_misconceptions": [
       "Trying Ratio Test (which gives L = 1, inconclusive) instead of checking lim a_n first",
@@ -270,8 +340,12 @@
     "patch_family": "check_nth_term_first",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["divergence_test"],
-    "assumptions": ["$a_n = \\frac{n^2 + 3n}{2n^2 + 5}$ for $n \\ge 1$"],
+    "proof_methods": [
+      "divergence_test"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{n^2 + 3n}{2n^2 + 5}$ for $n \\ge 1$"
+    ],
     "goal": "Prove that $\\sum_{n=1}^{\\infty} \\frac{n^2 + 3n}{2n^2 + 5}$ diverges.",
     "mandatory_checks": [
       "Evaluate $\\lim_{n \\to \\infty} a_n = \\frac{1}{2}$ accurately",
@@ -284,7 +358,9 @@
         "kind": "theorem",
         "statement_latex": "If $\\lim_{n \\to \\infty} a_n \\neq 0$ or does not exist, then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
         "when_to_use": "Always check first when numerator and denominator have the same degree or $a_n$ fails to vanish.",
-        "mandatory_hypotheses": ["Show $\\lim_{n \\to \\infty} a_n \\neq 0$ (or DNE)"],
+        "mandatory_hypotheses": [
+          "Show $\\lim_{n \\to \\infty} a_n \\neq 0$ (or DNE)"
+        ],
         "common_trap": "Confusing $\\lim a_n = \\frac{1}{2} < 1$ with the Ratio Test criterion."
       }
     ],
@@ -293,7 +369,9 @@
         "title": "例题：同阶有理通项先验发散判别法",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\frac{4n^2 - n}{5n^2 + 2}$ converges or diverges.",
         "key_idea": "分子分母同为 $n^2$ 阶，通项根本不趋于 $0$，立刻用 Divergence Test 一行解决。",
-        "short_proof": "Compute $\\lim_{n \\to \\infty} \\frac{4n^2 - n}{5n^2 + 2} = \\lim_{n \\to \\infty} \\frac{4 - 1/n}{5 + 2/n^2} = \\frac{4}{5} \\neq 0$. By the Divergence Test, the series diverges."
+        "short_proof": "Compute $\\lim_{n \\to \\infty} \\frac{4n^2 - n}{5n^2 + 2} = \\lim_{n \\to \\infty} \\frac{4 - 1/n}{5 + 2/n^2} = \\frac{4}{5} \\neq 0$. By the Divergence Test, the series diverges.",
+        "title_en": "Example: Same-Degree Rational Terms (Divergence Test First)",
+        "key_idea_en": "Numerator and denominator share degree $n^2$, so $\\lim a_n \\neq 0$—finish in one line with the Divergence Test."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -307,7 +385,9 @@
     "paired_core_id": "ser_core_04",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\left(1 + \\frac{1}{n}\\right)^n$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["divergence_test"],
+    "valid_strategies": [
+      "divergence_test"
+    ],
     "reference_proof": "We know $\\lim_{n \\to \\infty} \\left(1 + \\frac{1}{n}\\right)^n = e \\neq 0$. Since the terms do not converge to $0$, by the Divergence Test the series diverges.",
     "common_misconceptions": [
       "Trying Root Test or Ratio Test unnecessarily (both give L = 1)",
@@ -316,8 +396,12 @@
     "patch_family": "check_nth_term_first",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["divergence_test"],
-    "assumptions": ["$a_n = \\left(1 + \\frac{1}{n}\\right)^n$ for $n \\ge 1$"],
+    "proof_methods": [
+      "divergence_test"
+    ],
+    "assumptions": [
+      "$a_n = \\left(1 + \\frac{1}{n}\\right)^n$ for $n \\ge 1$"
+    ],
     "goal": "Prove that $\\sum_{n=1}^{\\infty} \\left(1 + \\frac{1}{n}\\right)^n$ diverges.",
     "mandatory_checks": [
       "State $\\lim_{n \\to \\infty} \\left(1 + \\frac{1}{n}\\right)^n = e$",
@@ -330,7 +414,9 @@
         "kind": "theorem",
         "statement_latex": "If $\\lim_{n \\to \\infty} a_n \\neq 0$ or does not exist, then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
         "when_to_use": "When terms approach a non-zero constant such as $e$.",
-        "mandatory_hypotheses": ["Confirm $\\lim_{n\\to\\infty} a_n \\neq 0$"],
+        "mandatory_hypotheses": [
+          "Confirm $\\lim_{n\\to\\infty} a_n \\neq 0$"
+        ],
         "common_trap": "Confusing convergence of the sequence $a_n \\to e$ with convergence of the series $\\sum a_n$."
       }
     ],
@@ -346,7 +432,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{3^n}{n!}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["ratio_test"],
+    "valid_strategies": [
+      "ratio_test"
+    ],
     "reference_proof": "Let $a_n = \\frac{3^n}{n!} > 0$. Then $\\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n \\to \\infty} \\frac{3^{n+1}}{(n+1)!} \\cdot \\frac{n!}{3^n} = \\lim_{n \\to \\infty} \\frac{3}{n+1} = 0 < 1$. By the Ratio Test, the series converges.",
     "common_misconceptions": [
       "Trying to compare 3^n / n! with a p-series directly without proving a bound",
@@ -355,8 +443,12 @@
     "patch_family": "ratio_test_factorial",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["ratio_test"],
-    "assumptions": ["$a_n = \\frac{3^n}{n!} > 0$ for all $n \\ge 1$"],
+    "proof_methods": [
+      "ratio_test"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{3^n}{n!} > 0$ for all $n \\ge 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\frac{3^n}{n!}$ using the Ratio Test.",
     "mandatory_checks": [
       "Verify $a_n \\neq 0$ and simplify $\\frac{n!}{(n+1)!} = \\frac{1}{n+1}$ accurately",
@@ -369,7 +461,10 @@
         "kind": "theorem",
         "statement_latex": "For $a_n \\neq 0$, let $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$. If $L < 1$ the series converges absolutely; if $L > 1$ it diverges.",
         "when_to_use": "Terms containing factorials $n!$ or exponentials $c^n$.",
-        "mandatory_hypotheses": ["Check $a_n \\neq 0$ eventually", "Compare $L$ strictly against $1$"],
+        "mandatory_hypotheses": [
+          "Check $a_n \\neq 0$ eventually",
+          "Compare $L$ strictly against $1$"
+        ],
         "common_trap": "Simplifying $\\frac{(n+1)!}{n!}$ incorrectly or hand-waving '$n!$ beats $3^n$' without a test."
       }
     ],
@@ -378,7 +473,9 @@
         "title": "例题：阶乘与指数竞争（Ratio Test 消去阶乘）",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\frac{4^n}{n!}$ converges or diverges.",
         "key_idea": "见到 $n!$ 首选 Ratio Test，相邻两项比值立即把 $(n+1)!/n!$ 化简为 $n+1$。",
-        "short_proof": "Let $a_n = \\frac{4^n}{n!} > 0$. Then $\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n\\to\\infty} \\frac{4^{n+1}}{(n+1)!} \\cdot \\frac{n!}{4^n} = \\lim_{n\\to\\infty} \\frac{4}{n+1} = 0 < 1$. By the Ratio Test, the series converges."
+        "short_proof": "Let $a_n = \\frac{4^n}{n!} > 0$. Then $\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n\\to\\infty} \\frac{4^{n+1}}{(n+1)!} \\cdot \\frac{n!}{4^n} = \\lim_{n\\to\\infty} \\frac{4}{n+1} = 0 < 1$. By the Ratio Test, the series converges.",
+        "title_en": "Example: Factorials vs. Exponentials (Ratio Test)",
+        "key_idea_en": "Factorials cancel cleanly in $\\frac{a_{n+1}}{a_n}$ via $\\frac{n!}{(n+1)!} = \\frac{1}{n+1}$."
       }
     ],
     "skill_category": "general_proof_strategy",
@@ -392,7 +489,9 @@
     "paired_core_id": "ser_core_05",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{n^2 \\cdot 2^n}{n!}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["ratio_test"],
+    "valid_strategies": [
+      "ratio_test"
+    ],
     "reference_proof": "Let $a_n = \\frac{n^2 \\cdot 2^n}{n!} > 0$. Compute $\\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n \\to \\infty} \\frac{(n+1)^2}{n^2} \\cdot \\frac{2}{n+1} = \\lim_{n \\to \\infty} \\frac{2(n+1)}{n^2} = 0 < 1$. By the Ratio Test, the series converges.",
     "common_misconceptions": [
       "Forgetting to include the (n+1)^2 / n^2 factor in the ratio",
@@ -401,8 +500,12 @@
     "patch_family": "ratio_test_factorial",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["ratio_test"],
-    "assumptions": ["$a_n = \\frac{n^2 \\cdot 2^n}{n!} > 0$ for all $n \\ge 1$"],
+    "proof_methods": [
+      "ratio_test"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{n^2 \\cdot 2^n}{n!} > 0$ for all $n \\ge 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\frac{n^2 \\cdot 2^n}{n!}$ via the Ratio Test.",
     "mandatory_checks": [
       "Include every factor when forming $\\frac{a_{n+1}}{a_n}$: $\\frac{(n+1)^2}{n^2}$, $\\frac{2^{n+1}}{2^n}$, and $\\frac{n!}{(n+1)!}$",
@@ -415,7 +518,9 @@
         "kind": "theorem",
         "statement_latex": "For $a_n \\neq 0$, let $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$. If $L < 1$ the series converges absolutely; if $L > 1$ it diverges.",
         "when_to_use": "Products of polynomials, exponentials, and factorials.",
-        "mandatory_hypotheses": ["Check $a_n \\neq 0$ and simplify each factor separately"],
+        "mandatory_hypotheses": [
+          "Check $a_n \\neq 0$ and simplify each factor separately"
+        ],
         "common_trap": "Omitting $\\frac{(n+1)^2}{n^2}$ when writing $a_{n+1}/a_n$."
       }
     ],
@@ -431,7 +536,11 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{n^3}{2^n}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["ratio_test", "root_test", "direct_comparison"],
+    "valid_strategies": [
+      "ratio_test",
+      "root_test",
+      "direct_comparison"
+    ],
     "reference_proof": "Let $a_n = \\frac{n^3}{2^n} > 0$. By the Ratio Test, $\\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n \\to \\infty} \\left(\\frac{n+1}{n}\\right)^3 \\cdot \\frac{1}{2} = 1^3 \\cdot \\frac{1}{2} = \\frac{1}{2} < 1$. Therefore the series converges.",
     "common_misconceptions": [
       "Claiming '2^n grows faster than n^3 so it converges' without using a valid convergence test",
@@ -440,8 +549,14 @@
     "patch_family": "ratio_poly_over_exp",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["ratio_test", "root_test", "direct_comparison"],
-    "assumptions": ["$a_n = \\frac{n^3}{2^n} > 0$ for $n \\ge 1$"],
+    "proof_methods": [
+      "ratio_test",
+      "root_test",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{n^3}{2^n} > 0$ for $n \\ge 1$"
+    ],
     "goal": "Prove rigorously that $\\sum_{n=1}^{\\infty} \\frac{n^3}{2^n}$ converges.",
     "mandatory_checks": [
       "Compute the Ratio (or Root) Test limit rigorously instead of informal growth-rate claims",
@@ -454,7 +569,9 @@
         "kind": "theorem",
         "statement_latex": "For $a_n = \\frac{n^k}{c^n}$ ($c > 0$), both Ratio and Root Tests yield $L = \\frac{1}{c}$, giving convergence iff $c > 1$.",
         "when_to_use": "Competing powers $n^k$ and exponentials $c^n$.",
-        "mandatory_hypotheses": ["Show $\\lim_{n\\to\\infty} \\left(\\frac{n+1}{n}\\right)^k = 1$ (or $n^{1/n} \\to 1$)"],
+        "mandatory_hypotheses": [
+          "Show $\\lim_{n\\to\\infty} \\left(\\frac{n+1}{n}\\right)^k = 1$ (or $n^{1/n} \\to 1$)"
+        ],
         "common_trap": "Claiming $\\lim a_n = 0$ implies convergence (converse of Divergence Test fallacy)."
       }
     ],
@@ -463,7 +580,9 @@
         "title": "例题：多项式除以指数（Ratio Test 替代口头增长速度比较）",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\frac{n^2}{3^n}$ converges or diverges.",
         "key_idea": "不能只口头说“指数比多项式快”，必须通过 Ratio Test 算出 $L = \\frac{1}{3} < 1$。",
-        "short_proof": "Let $a_n = \\frac{n^2}{3^n} > 0$. Then $\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n\\to\\infty} \\left(\\frac{n+1}{n}\\right)^2 \\cdot \\frac{1}{3} = \\frac{1}{3} < 1$. By the Ratio Test, the series converges."
+        "short_proof": "Let $a_n = \\frac{n^2}{3^n} > 0$. Then $\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n\\to\\infty} \\left(\\frac{n+1}{n}\\right)^2 \\cdot \\frac{1}{3} = \\frac{1}{3} < 1$. By the Ratio Test, the series converges.",
+        "title_en": "Example: Polynomial over Exponential (Rigorous Ratio Test)",
+        "key_idea_en": "Never hand-wave 'exponentials beat polynomials'; compute the Ratio Test limit $L = \\frac{1}{3} < 1$ rigorously."
       }
     ],
     "skill_category": "general_proof_strategy",
@@ -477,7 +596,11 @@
     "paired_core_id": "ser_core_06",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\frac{5^n}{n^4 + 1}$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["ratio_test", "divergence_test", "root_test"],
+    "valid_strategies": [
+      "ratio_test",
+      "divergence_test",
+      "root_test"
+    ],
     "reference_proof": "Let $a_n = \\frac{5^n}{n^4 + 1} > 0$. By the Ratio Test, $\\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n \\to \\infty} 5 \\cdot \\frac{n^4 + 1}{(n+1)^4 + 1} = 5 > 1$. Therefore the series diverges.",
     "common_misconceptions": [
       "Getting the ratio upside down and concluding 1/5 < 1",
@@ -486,8 +609,14 @@
     "patch_family": "ratio_poly_over_exp",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["ratio_test", "divergence_test", "root_test"],
-    "assumptions": ["$a_n = \\frac{5^n}{n^4 + 1} > 0$ for $n \\ge 1$"],
+    "proof_methods": [
+      "ratio_test",
+      "divergence_test",
+      "root_test"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{5^n}{n^4 + 1} > 0$ for $n \\ge 1$"
+    ],
     "goal": "Prove divergence of $\\sum_{n=1}^{\\infty} \\frac{5^n}{n^4 + 1}$.",
     "mandatory_checks": [
       "Form the ratio in the right order $\\left|\\frac{a_{n+1}}{a_n}\\right|$ (not inverted)",
@@ -500,7 +629,9 @@
         "kind": "theorem",
         "statement_latex": "If $\\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| = L > 1$ (including $\\infty$), then $\\sum a_n$ diverges.",
         "when_to_use": "Exponential in the numerator over a polynomial denominator.",
-        "mandatory_hypotheses": ["Put $a_{n+1}$ in the numerator and $a_n$ in the denominator"],
+        "mandatory_hypotheses": [
+          "Put $a_{n+1}$ in the numerator and $a_n$ in the denominator"
+        ],
         "common_trap": "Inverting the ratio and getting $1/5 < 1$."
       }
     ],
@@ -516,7 +647,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{1}{n \\ln(n)}$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["integral_test"],
+    "valid_strategies": [
+      "integral_test"
+    ],
     "reference_proof": "Let $f(x) = \\frac{1}{x \\ln x}$ on $[2, \\infty)$. For $x \\ge 2$, $x > 0$ and $\\ln x > 0$, so $f$ is positive and continuous. Moreover $f'(x) = -\\frac{\\ln x + 1}{(x \\ln x)^2} < 0$ on $[2, \\infty)$, so $f$ is decreasing. Compute $\\int_2^{\\infty} \\frac{1}{x \\ln x}\\,dx = \\lim_{t \\to \\infty} [\\ln(\\ln x)]_2^t = \\infty$. Since the improper integral diverges, by the Integral Test the series diverges.",
     "common_misconceptions": [
       "Forgetting to verify the three hypotheses of the Integral Test: positive, continuous, and eventually decreasing",
@@ -525,8 +658,12 @@
     "patch_family": "integral_test_hypotheses",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["integral_test"],
-    "assumptions": ["$f(x) = \\frac{1}{x \\ln x}$ defined on $[2, \\infty)$"],
+    "proof_methods": [
+      "integral_test"
+    ],
+    "assumptions": [
+      "$f(x) = \\frac{1}{x \\ln x}$ defined on $[2, \\infty)$"
+    ],
     "goal": "Prove divergence of $\\sum_{n=2}^{\\infty} \\frac{1}{n \\ln(n)}$ using the Integral Test.",
     "mandatory_checks": [
       "Verify all three Integral Test hypotheses on $[2, \\infty)$: positive, continuous, and decreasing ($f'(x) < 0$)",
@@ -539,7 +676,11 @@
         "kind": "theorem",
         "statement_latex": "If $f$ is continuous, positive, and decreasing on $[N, \\infty)$ with $f(n) = a_n$, then $\\sum_{n=N}^{\\infty} a_n$ converges iff $\\int_N^{\\infty} f(x)\\,dx$ converges.",
         "when_to_use": "Logarithmic boundary terms where $u = \\ln x$ gives an elementary antiderivative.",
-        "mandatory_hypotheses": ["Continuous on $[N, \\infty)$", "Positive on $[N, \\infty)$", "Decreasing on $[N, \\infty)$"],
+        "mandatory_hypotheses": [
+          "Continuous on $[N, \\infty)$",
+          "Positive on $[N, \\infty)$",
+          "Decreasing on $[N, \\infty)$"
+        ],
         "common_trap": "Integrating directly without proving $f$ is decreasing, or dropping $\\lim_{t\\to\\infty}$."
       }
     ],
@@ -548,7 +689,9 @@
         "title": "例题：积分判别法三前提 + 反常积分极限",
         "statement_latex": "Prove whether $\\sum_{n=3}^{\\infty} \\frac{1}{n (\\ln n)^{1/2}}$ converges or diverges.",
         "key_idea": "令 $f(x) = \\frac{1}{x (\\ln x)^{1/2}}$，先验连续、正值、递减三件套，再用 $u = \\ln x$ 求反常积分极限。",
-        "short_proof": "On $[3, \\infty)$, $f(x) = \\frac{1}{x(\\ln x)^{1/2}}$ is continuous and positive; since $x$ and $(\\ln x)^{1/2}$ are both positive and increasing, $f$ is decreasing. With $u = \\ln x$, $\\int_3^{\\infty} \\frac{dx}{x(\\ln x)^{1/2}} = \\lim_{t\\to\\infty} [2(\\ln x)^{1/2}]_3^t = \\infty$. By the Integral Test, the series diverges."
+        "short_proof": "On $[3, \\infty)$, $f(x) = \\frac{1}{x(\\ln x)^{1/2}}$ is continuous and positive; since $x$ and $(\\ln x)^{1/2}$ are both positive and increasing, $f$ is decreasing. With $u = \\ln x$, $\\int_3^{\\infty} \\frac{dx}{x(\\ln x)^{1/2}} = \\lim_{t\\to\\infty} [2(\\ln x)^{1/2}]_3^t = \\infty$. By the Integral Test, the series diverges.",
+        "title_en": "Example: Integral Test Three Hypotheses + Improper Limit",
+        "key_idea_en": "Verify continuous, positive, and decreasing on $[3, \\infty)$ first, then evaluate the improper integral via $u = \\ln x$."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -562,7 +705,9 @@
     "paired_core_id": "ser_core_07",
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{1}{n (\\ln n)^2}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["integral_test"],
+    "valid_strategies": [
+      "integral_test"
+    ],
     "reference_proof": "Let $f(x) = \\frac{1}{x (\\ln x)^2}$ for $x \\ge 2$. It is continuous and positive on $[2, \\infty)$, and since $x$ and $(\\ln x)^2$ are both positive and strictly increasing on $[2, \\infty)$, $f$ is strictly decreasing. Compute $\\int_2^{\\infty} \\frac{1}{x (\\ln x)^2}\\,dx = \\lim_{t \\to \\infty} \\left[-\\frac{1}{\\ln x}\\right]_2^t = \\frac{1}{\\ln 2} < \\infty$. By the Integral Test the series converges.",
     "common_misconceptions": [
       "Skipping verification that f(x) is decreasing",
@@ -571,8 +716,12 @@
     "patch_family": "integral_test_hypotheses",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["integral_test"],
-    "assumptions": ["$f(x) = \\frac{1}{x (\\ln x)^2}$ on $[2, \\infty)$"],
+    "proof_methods": [
+      "integral_test"
+    ],
+    "assumptions": [
+      "$f(x) = \\frac{1}{x (\\ln x)^2}$ on $[2, \\infty)$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=2}^{\\infty} \\frac{1}{n (\\ln n)^2}$ via the Integral Test.",
     "mandatory_checks": [
       "Verify $f$ is positive, continuous, and decreasing on $[2, \\infty)$",
@@ -585,7 +734,9 @@
         "kind": "theorem",
         "statement_latex": "If $f$ is continuous, positive, and decreasing on $[N, \\infty)$ with $f(n) = a_n$, then $\\sum_{n=N}^{\\infty} a_n$ converges iff $\\int_N^{\\infty} f(x)\\,dx$ converges.",
         "when_to_use": "Series of the form $\\sum \\frac{1}{n(\\ln n)^p}$.",
-        "mandatory_hypotheses": ["Continuous, positive, and decreasing on $[2, \\infty)$"],
+        "mandatory_hypotheses": [
+          "Continuous, positive, and decreasing on $[2, \\infty)$"
+        ],
         "common_trap": "Trying to bound $\\frac{1}{n(\\ln n)^2} \\le \\frac{1}{n^2}$ (false!)."
       }
     ],
@@ -601,7 +752,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{n}{n^2 + 4}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["alternating_series"],
+    "valid_strategies": [
+      "alternating_series"
+    ],
     "reference_proof": "Write the series as $\\sum_{n=1}^{\\infty} (-1)^{n-1} b_n$ where $b_n = \\frac{n}{n^2 + 4} > 0$. First, $\\lim_{n \\to \\infty} b_n = \\lim_{n \\to \\infty} \\frac{1/n}{1 + 4/n^2} = 0$. Second, let $f(x) = \\frac{x}{x^2 + 4}$. Then $f'(x) = \\frac{4 - x^2}{(x^2 + 4)^2} < 0$ for all $x > 2$, so $b_n$ is eventually decreasing (for $n \\ge 2$). By the Alternating Series Test, the series converges.",
     "common_misconceptions": [
       "Only checking lim b_n = 0 and forgetting to prove b_{n+1} <= b_n",
@@ -610,8 +763,12 @@
     "patch_family": "ast_prove_decreasing",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["alternating_series"],
-    "assumptions": ["$b_n = \\frac{n}{n^2 + 4} > 0$ for all $n \\ge 1$"],
+    "proof_methods": [
+      "alternating_series"
+    ],
+    "assumptions": [
+      "$b_n = \\frac{n}{n^2 + 4} > 0$ for all $n \\ge 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{n}{n^2 + 4}$ via the Alternating Series Test.",
     "mandatory_checks": [
       "Verify $b_n > 0$ and $\\lim_{n \\to \\infty} b_n = 0$",
@@ -624,7 +781,11 @@
         "kind": "theorem",
         "statement_latex": "If $b_n > 0$, $\\lim_{n\\to\\infty} b_n = 0$, and $b_{n+1} \\le b_n$ for all $n \\ge N$, then $\\sum (-1)^n b_n$ converges.",
         "when_to_use": "Alternating signs $(-1)^n b_n$ where $\\sum b_n$ diverges or needs monotonicity check.",
-        "mandatory_hypotheses": ["$b_n > 0$", "$\\lim_{n\\to\\infty} b_n = 0$", "Eventually decreasing ($b_{n+1} \\le b_n$ for $n \\ge N$)"],
+        "mandatory_hypotheses": [
+          "$b_n > 0$",
+          "$\\lim_{n\\to\\infty} b_n = 0$",
+          "Eventually decreasing ($b_{n+1} \\le b_n$ for $n \\ge N$)"
+        ],
         "common_trap": "Omitting the monotonicity proof or claiming $b_n$ decreases from $n = 1$ when $b_1 < b_2$."
       }
     ],
@@ -633,7 +794,9 @@
         "title": "例题：交错级数必须用导数证明最终单调递减",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{n}{n^2 + 9}$ converges or diverges.",
         "key_idea": "当分子分母都含 $n$ 时，$b_n$ 往往先增后减，必须用 $f'(x) < 0$ 找清从哪个 $N$ 开始递减。",
-        "short_proof": "Let $b_n = \\frac{n}{n^2 + 9} > 0$. Clearly $\\lim_{n\\to\\infty} b_n = 0$. Setting $f(x) = \\frac{x}{x^2 + 9}$ gives $f'(x) = \\frac{9 - x^2}{(x^2 + 9)^2} < 0$ for $x > 3$, so $b_n$ is decreasing for all $n \\ge 3$. By AST, the series converges."
+        "short_proof": "Let $b_n = \\frac{n}{n^2 + 9} > 0$. Clearly $\\lim_{n\\to\\infty} b_n = 0$. Setting $f(x) = \\frac{x}{x^2 + 9}$ gives $f'(x) = \\frac{9 - x^2}{(x^2 + 9)^2} < 0$ for $x > 3$, so $b_n$ is decreasing for all $n \\ge 3$. By AST, the series converges.",
+        "title_en": "Example: Alternating Series Requiring Derivative Monotonicity Check",
+        "key_idea_en": "When $n$ appears in both numerator and denominator, use $f'(x) < 0$ to pinpoint the exact index $N$ from which $b_n$ decreases."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -647,7 +810,9 @@
     "paired_core_id": "ser_core_08",
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} (-1)^n \\frac{\\ln n}{n}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["alternating_series"],
+    "valid_strategies": [
+      "alternating_series"
+    ],
     "reference_proof": "Let $b_n = \\frac{\\ln n}{n} > 0$ for $n \\ge 2$. By L'Hopital's Rule, $\\lim_{x \\to \\infty} \\frac{\\ln x}{x} = \\lim_{x \\to \\infty} \\frac{1}{x} = 0$, so $\\lim_{n \\to \\infty} b_n = 0$. For $f(x) = \\frac{\\ln x}{x}$, $f'(x) = \\frac{1 - \\ln x}{x^2} < 0$ for $x > e$, hence $b_n$ is decreasing for all $n \\ge 3$. By the Alternating Series Test, the series converges.",
     "common_misconceptions": [
       "Claiming (ln n)/n is obviously decreasing without taking derivative or checking n >= 3",
@@ -656,8 +821,12 @@
     "patch_family": "ast_prove_decreasing",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["alternating_series"],
-    "assumptions": ["$b_n = \\frac{\\ln n}{n} > 0$ for $n \\ge 2$"],
+    "proof_methods": [
+      "alternating_series"
+    ],
+    "assumptions": [
+      "$b_n = \\frac{\\ln n}{n} > 0$ for $n \\ge 2$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=2}^{\\infty} (-1)^n \\frac{\\ln n}{n}$ using AST.",
     "mandatory_checks": [
       "Justify $\\lim_{n \\to \\infty} \\frac{\\ln n}{n} = 0$ (e.g., via L'Hopital's Rule)",
@@ -670,7 +839,11 @@
         "kind": "theorem",
         "statement_latex": "If $b_n > 0$, $\\lim_{n\\to\\infty} b_n = 0$, and $b_{n+1} \\le b_n$ for all $n \\ge N$, then $\\sum (-1)^n b_n$ converges.",
         "when_to_use": "Alternating series with non-trivial monotonicity threshold ($x > e$).",
-        "mandatory_hypotheses": ["Positivity", "Zero limit", "Derivative proof of eventual decrease"],
+        "mandatory_hypotheses": [
+          "Positivity",
+          "Zero limit",
+          "Derivative proof of eventual decrease"
+        ],
         "common_trap": "Claiming $\\frac{\\ln n}{n}$ decreases for $n \\ge 2$ when $\\frac{\\ln 2}{2} < \\frac{\\ln 3}{3}$."
       }
     ],
@@ -686,7 +859,10 @@
     "paired_core_id": null,
     "latex_statement": "Determine with proof whether $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{\\sqrt{n} + 1}$ converges absolutely, converges conditionally, or diverges.",
     "answer_type": "conditional",
-    "valid_strategies": ["alternating_series", "limit_comparison"],
+    "valid_strategies": [
+      "alternating_series",
+      "limit_comparison"
+    ],
     "reference_proof": "First check absolute convergence: $|a_n| = \\frac{1}{\\sqrt{n} + 1} > 0$. By Limit Comparison with $b_n = \\frac{1}{\\sqrt{n}} > 0$, $\\lim_{n \\to \\infty} \\frac{|a_n|}{b_n} = 1 \\in (0, \\infty)$. Since $\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$ diverges ($p = \\frac{1}{2} \\le 1$), $\\sum |a_n|$ diverges, so the series does not converge absolutely. Next check the original alternating series: $c_n = \\frac{1}{\\sqrt{n} + 1} > 0$, $\\lim_{n \\to \\infty} c_n = 0$, and $c_{n+1} = \\frac{1}{\\sqrt{n+1} + 1} < \\frac{1}{\\sqrt{n} + 1} = c_n$. By the Alternating Series Test, the series converges. Hence it converges conditionally.",
     "common_misconceptions": [
       "Stopping after AST and claiming convergence without testing \\sum |a_n|",
@@ -695,8 +871,13 @@
     "patch_family": "abs_vs_conditional_two_step",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["alternating_series", "limit_comparison"],
-    "assumptions": ["$a_n = \\frac{(-1)^n}{\\sqrt{n} + 1}$ for $n \\ge 1$"],
+    "proof_methods": [
+      "alternating_series",
+      "limit_comparison"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{(-1)^n}{\\sqrt{n} + 1}$ for $n \\ge 1$"
+    ],
     "goal": "Classify $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{\\sqrt{n} + 1}$ as absolutely convergent, conditionally convergent, or divergent.",
     "mandatory_checks": [
       "Test $\\sum |a_n| = \\sum \\frac{1}{\\sqrt{n} + 1}$ explicitly and prove it diverges (not absolutely convergent)",
@@ -709,7 +890,9 @@
         "kind": "definition",
         "statement_latex": "A series $\\sum a_n$ is conditionally convergent iff $\\sum a_n$ converges while $\\sum |a_n|$ diverges.",
         "when_to_use": "Whenever the prompt asks to classify absolute vs conditional convergence vs divergence.",
-        "mandatory_hypotheses": ["Evaluate BOTH $\\sum |a_n|$ and $\\sum a_n$ when $\\sum |a_n|$ diverges"],
+        "mandatory_hypotheses": [
+          "Evaluate BOTH $\\sum |a_n|$ and $\\sum a_n$ when $\\sum |a_n|$ diverges"
+        ],
         "common_trap": "Concluding $\\sum a_n$ diverges merely because $\\sum |a_n|$ diverges."
       }
     ],
@@ -718,7 +901,9 @@
         "title": "例题：绝对收敛与条件收敛的两步法",
         "statement_latex": "Determine with proof whether $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{n^{2/3} + 3}$ converges absolutely, converges conditionally, or diverges.",
         "key_idea": "条件收敛必须证两件事：（1）加绝对值后 $\\sum |a_n|$ 发散；（2）原交错级数满足 AST 三件套收敛。",
-        "short_proof": "First, $|a_n| = \\frac{1}{n^{2/3} + 3} > 0$. By LCT with $b_n = \\frac{1}{n^{2/3}} > 0$, $\\lim_{n\\to\\infty} \\frac{|a_n|}{b_n} = 1 \\in (0, \\infty)$, and $\\sum \\frac{1}{n^{2/3}}$ diverges ($p = \\frac{2}{3} \\le 1$), so $\\sum |a_n|$ diverges. Second, $b_n' = \\frac{1}{n^{2/3}+3} > 0$ decreases strictly to $0$, so $\\sum a_n$ converges by AST. Thus the series converges conditionally."
+        "short_proof": "First, $|a_n| = \\frac{1}{n^{2/3} + 3} > 0$. By LCT with $b_n = \\frac{1}{n^{2/3}} > 0$, $\\lim_{n\\to\\infty} \\frac{|a_n|}{b_n} = 1 \\in (0, \\infty)$, and $\\sum \\frac{1}{n^{2/3}}$ diverges ($p = \\frac{2}{3} \\le 1$), so $\\sum |a_n|$ diverges. Second, $b_n' = \\frac{1}{n^{2/3}+3} > 0$ decreases strictly to $0$, so $\\sum a_n$ converges by AST. Thus the series converges conditionally.",
+        "title_en": "Example: Two-Step Classification (Absolute vs. Conditional Convergence)",
+        "key_idea_en": "Conditional convergence requires two proofs: (1) $\\sum |a_n|$ diverges, and (2) the signed series $\\sum a_n$ converges by AST."
       }
     ],
     "skill_category": "structure_and_definitions",
@@ -732,7 +917,10 @@
     "paired_core_id": "ser_core_09",
     "latex_statement": "Determine with proof whether $\\sum_{n=1}^{\\infty} \\frac{(-1)^n n}{n^3 + 2}$ converges absolutely, converges conditionally, or diverges.",
     "answer_type": "absolute",
-    "valid_strategies": ["direct_comparison", "limit_comparison"],
+    "valid_strategies": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
     "reference_proof": "Consider $\\sum_{n=1}^{\\infty} |a_n| = \\sum_{n=1}^{\\infty} \\frac{n}{n^3 + 2}$. For all $n \\ge 1$, $0 < \\frac{n}{n^3 + 2} < \\frac{n}{n^3} = \\frac{1}{n^2}$. Since $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), by the Direct Comparison Test $\\sum |a_n|$ converges. Therefore the original series converges absolutely (and hence converges).",
     "common_misconceptions": [
       "Running AST first and stopping at conditional convergence without checking absolute convergence",
@@ -741,8 +929,13 @@
     "patch_family": "abs_vs_conditional_two_step",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison", "limit_comparison"],
-    "assumptions": ["$a_n = \\frac{(-1)^n n}{n^3 + 2}$ for $n \\ge 1$"],
+    "proof_methods": [
+      "direct_comparison",
+      "limit_comparison"
+    ],
+    "assumptions": [
+      "$a_n = \\frac{(-1)^n n}{n^3 + 2}$ for $n \\ge 1$"
+    ],
     "goal": "Classify $\\sum_{n=1}^{\\infty} \\frac{(-1)^n n}{n^3 + 2}$ as absolutely convergent, conditionally convergent, or divergent.",
     "mandatory_checks": [
       "Test $\\sum |a_n| = \\sum \\frac{n}{n^3 + 2}$ via DCT or LCT against $\\sum \\frac{1}{n^2}$ ($p = 2 > 1$)",
@@ -755,7 +948,9 @@
         "kind": "theorem",
         "statement_latex": "If $\\sum |a_n|$ converges, then $\\sum a_n$ converges absolutely (and hence converges).",
         "when_to_use": "Always check $\\sum |a_n|$ first before running AST on a classification problem.",
-        "mandatory_hypotheses": ["Prove convergence of $\\sum |a_n|$ rigorously"],
+        "mandatory_hypotheses": [
+          "Prove convergence of $\\sum |a_n|$ rigorously"
+        ],
         "common_trap": "Applying AST and prematurely declaring conditional convergence."
       }
     ],
@@ -771,7 +966,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n^2}\\right)$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "valid_strategies": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
     "reference_proof": "For all $n \\ge 1$, $0 < \\frac{1}{n^2} \\le 1 < \\pi$, so $a_n = \\sin\\left(\\frac{1}{n^2}\\right) > 0$. Compare with $b_n = \\frac{1}{n^2} > 0$. Letting $u = \\frac{1}{n^2} \\to 0^+$, $\\lim_{n \\to \\infty} \\frac{\\sin(1/n^2)}{1/n^2} = \\lim_{u \\to 0^+} \\frac{\\sin u}{u} = 1 \\in (0, \\infty)$. Since $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p = 2 > 1$), by the Limit Comparison Test the series converges.",
     "common_misconceptions": [
       "Using |sin(x)| <= 1 which only bounds by \\sum 1 (useless for convergence)",
@@ -780,8 +978,13 @@
     "patch_family": "lct_asymptotic_transcendental",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["limit_comparison", "direct_comparison"],
-    "assumptions": ["$n \\ge 1$, so $0 < \\frac{1}{n^2} \\le 1 < \\pi$"],
+    "proof_methods": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 1$, so $0 < \\frac{1}{n^2} \\le 1 < \\pi$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n^2}\\right)$ rigorously.",
     "mandatory_checks": [
       "Verify $a_n = \\sin(1/n^2) > 0$ using $0 < \\frac{1}{n^2} \\le 1 < \\pi$",
@@ -794,7 +997,9 @@
         "kind": "technique",
         "statement_latex": "Since $\\lim_{u \\to 0^+} \\frac{\\sin u}{u} = 1$, for positive $u_n \\to 0$ we can compare $\\sum \\sin(u_n)$ with $\\sum u_n$ via LCT.",
         "when_to_use": "Transcendental functions applied to vanishing arguments like $\\sin(1/n^2)$ or $\\tan(1/n^2)$.",
-        "mandatory_hypotheses": ["Show $u_n \\in (0, \\pi)$ so $\\sin(u_n) > 0$"],
+        "mandatory_hypotheses": [
+          "Show $u_n \\in (0, \\pi)$ so $\\sin(u_n) > 0$"
+        ],
         "common_trap": "Using the crude bound $|\\sin(1/n^2)| \\le 1$ which gives a useless divergent majorant."
       }
     ],
@@ -803,7 +1008,9 @@
         "title": "例题：小自变量三角函数用 LCT 化归基准级数",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\tan\\left(\\frac{1}{n^2}\\right)$ converges or diverges.",
         "key_idea": "当自变量 $u_n = \\frac{1}{n^2} \\to 0^+$ 时，用 $\\lim_{u\\to 0^+} \\frac{\\tan u}{u} = 1$ 配 LCT，切记先验证正项性。",
-        "short_proof": "For $n \\ge 1$, $0 < \\frac{1}{n^2} \\le 1 < \\frac{\\pi}{2}$, so $a_n = \\tan(1/n^2) > 0$ and $b_n = \\frac{1}{n^2} > 0$. Setting $u = 1/n^2 \\to 0^+$, $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{u\\to 0^+} \\frac{\\tan u}{u} = 1 \\in (0, \\infty)$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by LCT."
+        "short_proof": "For $n \\ge 1$, $0 < \\frac{1}{n^2} \\le 1 < \\frac{\\pi}{2}$, so $a_n = \\tan(1/n^2) > 0$ and $b_n = \\frac{1}{n^2} > 0$. Setting $u = 1/n^2 \\to 0^+$, $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{u\\to 0^+} \\frac{\\tan u}{u} = 1 \\in (0, \\infty)$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), the series converges by LCT.",
+        "title_en": "Example: Small-Argument Trig Series via Asymptotic LCT",
+        "key_idea_en": "As $u_n = \\frac{1}{n^2} \\to 0^+$, pair $\\lim_{u\\to 0^+} \\frac{\\tan u}{u} = 1$ with LCT after checking positivity."
       }
     ],
     "skill_category": "general_proof_strategy",
@@ -817,7 +1024,9 @@
     "paired_core_id": "ser_core_10",
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n}\\right)$ converges or diverges.",
     "answer_type": "diverges",
-    "valid_strategies": ["limit_comparison"],
+    "valid_strategies": [
+      "limit_comparison"
+    ],
     "reference_proof": "For all $n \\ge 1$, $0 < \\frac{1}{n} \\le 1 < \\pi$ so $\\sin\\left(\\frac{1}{n}\\right) > 0$. Let $b_n = \\frac{1}{n} > 0$. Then $\\lim_{n \\to \\infty} \\frac{\\sin(1/n)}{1/n} = 1 \\in (0, \\infty)$. Since the harmonic series $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ diverges, by the Limit Comparison Test $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n}\\right)$ diverges.",
     "common_misconceptions": [
       "Thinking lim sin(1/n) = 0 implies convergence",
@@ -826,8 +1035,12 @@
     "patch_family": "lct_asymptotic_transcendental",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["limit_comparison"],
-    "assumptions": ["$n \\ge 1$, so $0 < \\frac{1}{n} \\le 1 < \\pi$"],
+    "proof_methods": [
+      "limit_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 1$, so $0 < \\frac{1}{n} \\le 1 < \\pi$"
+    ],
     "goal": "Prove divergence of $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n}\\right)$.",
     "mandatory_checks": [
       "Verify $\\sin(1/n) > 0$ and $b_n = \\frac{1}{n} > 0$ for all $n \\ge 1$",
@@ -840,7 +1053,9 @@
         "kind": "technique",
         "statement_latex": "Compare $\\sin(1/n)$ against $b_n = \\frac{1}{n}$ using $\\lim_{u\\to 0^+} \\frac{\\sin u}{u} = 1$.",
         "when_to_use": "When $\\sin(u_n) \\le u_n$ points in the wrong direction for proving divergence.",
-        "mandatory_hypotheses": ["Check $\\sin(1/n) > 0$ for $n \\ge 1$"],
+        "mandatory_hypotheses": [
+          "Check $\\sin(1/n) > 0$ for $n \\ge 1$"
+        ],
         "common_trap": "Using $\\sin(1/n) \\le 1/n$ to claim divergence."
       }
     ],
@@ -856,7 +1071,11 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{\\ln n}{n^2}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["direct_comparison", "limit_comparison", "integral_test"],
+    "valid_strategies": [
+      "direct_comparison",
+      "limit_comparison",
+      "integral_test"
+    ],
     "reference_proof": "Compare with the convergent $p$-series $\\sum_{n=2}^{\\infty} \\frac{1}{n^{3/2}}$ ($p = \\frac{3}{2} > 1$). Both $a_n = \\frac{\\ln n}{n^2} > 0$ and $b_n = \\frac{1}{n^{3/2}} > 0$ for $n \\ge 2$. Compute $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\lim_{n \\to \\infty} \\frac{\\ln n}{n^{1/2}} = 0$ (by L'Hopital's Rule). Because the limit is $0$ and $\\sum b_n$ converges, eventually $a_n \\le b_n$, so by the Limit Comparison Test (or Direct Comparison for large $n$) the series converges.",
     "common_misconceptions": [
       "Comparing with 1/n^2 via LCT (gives limit infty, inconclusive for convergence)",
@@ -865,8 +1084,14 @@
     "patch_family": "split_power_for_log",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["direct_comparison", "limit_comparison", "integral_test"],
-    "assumptions": ["$n \\ge 2$, so $\\ln n > 0$"],
+    "proof_methods": [
+      "direct_comparison",
+      "limit_comparison",
+      "integral_test"
+    ],
+    "assumptions": [
+      "$n \\ge 2$, so $\\ln n > 0$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=2}^{\\infty} \\frac{\\ln n}{n^2}$ by choosing a valid intermediate exponent.",
     "mandatory_checks": [
       "Choose an intermediate benchmark $b_n = \\frac{1}{n^q}$ with $1 < q < 2$ (e.g., $q = \\frac{3}{2}$)",
@@ -879,7 +1104,10 @@
         "kind": "technique",
         "statement_latex": "If $a_n, b_n > 0$, $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = 0$, and $\\sum b_n$ converges, then $\\sum a_n$ converges.",
         "when_to_use": "Logarithms in the numerator over $n^p$ ($p > 1$): split $p = q + (p - q)$ with $q > 1$ so $n^{p-q}$ absorbs $\\ln n$.",
-        "mandatory_hypotheses": ["Select $1 < q < p$", "Justify $\\lim_{n\\to\\infty} \\frac{\\ln n}{n^{p-q}} = 0$"],
+        "mandatory_hypotheses": [
+          "Select $1 < q < p$",
+          "Justify $\\lim_{n\\to\\infty} \\frac{\\ln n}{n^{p-q}} = 0$"
+        ],
         "common_trap": "Comparing with $\\frac{1}{n^2}$ directly, which yields $L = \\infty$ (inconclusive for convergence)."
       }
     ],
@@ -888,7 +1116,9 @@
         "title": "例题：拆分幂次吸收对数（$L = 0$ 型极限比较）",
         "statement_latex": "Prove whether $\\sum_{n=2}^{\\infty} \\frac{\\ln n}{n^3}$ converges or diverges.",
         "key_idea": "从分母 $n^3$ 里借出一小块幂次 $n^1$ 去压住 $\\ln n$，剩下的 $\\frac{1}{n^2}$ 依然收敛。",
-        "short_proof": "Let $a_n = \\frac{\\ln n}{n^3} > 0$ and $b_n = \\frac{1}{n^2} > 0$ for $n \\ge 2$. By L'Hopital's Rule, $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{n\\to\\infty} \\frac{\\ln n}{n} = 0$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), $\\sum a_n$ converges by the $L = 0$ Limit Comparison Test."
+        "short_proof": "Let $a_n = \\frac{\\ln n}{n^3} > 0$ and $b_n = \\frac{1}{n^2} > 0$ for $n \\ge 2$. By L'Hopital's Rule, $\\lim_{n\\to\\infty} \\frac{a_n}{b_n} = \\lim_{n\\to\\infty} \\frac{\\ln n}{n} = 0$. Since $\\sum \\frac{1}{n^2}$ converges ($p = 2 > 1$), $\\sum a_n$ converges by the $L = 0$ Limit Comparison Test.",
+        "title_en": "Example: Splitting a Power to Absorb $\\ln n$ ($L = 0$ LCT)",
+        "key_idea_en": "Borrow $n^1$ from $n^3$ to dominate $\\ln n$, leaving the convergent benchmark $\\sum \\frac{1}{n^2}$."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -902,7 +1132,10 @@
     "paired_core_id": "ser_core_11",
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{(\\ln n)^2}{n^{5/2}}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["limit_comparison", "direct_comparison"],
+    "valid_strategies": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
     "reference_proof": "Choose $b_n = \\frac{1}{n^2} > 0$, whose series converges ($p = 2 > 1$). For $n \\ge 2$, $a_n = \\frac{(\\ln n)^2}{n^{5/2}} > 0$, and $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\lim_{n \\to \\infty} \\frac{(\\ln n)^2}{n^{1/2}} = 0$ (by two applications of L'Hopital's Rule). Thus $a_n \\le b_n$ for all sufficiently large $n$, and by Comparison the series converges.",
     "common_misconceptions": [
       "Choosing b_n = 1/n^{5/2} which gives infinite ratio",
@@ -911,8 +1144,13 @@
     "patch_family": "split_power_for_log",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["limit_comparison", "direct_comparison"],
-    "assumptions": ["$n \\ge 2$, so $(\\ln n)^2 > 0$"],
+    "proof_methods": [
+      "limit_comparison",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 2$, so $(\\ln n)^2 > 0$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=2}^{\\infty} \\frac{(\\ln n)^2}{n^{5/2}}$.",
     "mandatory_checks": [
       "Select a convergent benchmark $b_n = \\frac{1}{n^q}$ with $1 < q < \\frac{5}{2}$ (e.g., $q = 2$)",
@@ -925,7 +1163,10 @@
         "kind": "technique",
         "statement_latex": "Borrow $n^{1/2}$ from $n^{5/2}$ to dominate $(\\ln n)^2$, leaving the convergent $p$-series $\\sum \\frac{1}{n^2}$.",
         "when_to_use": "Powers of $\\ln n$ divided by $n^p$ with $p > 1$.",
-        "mandatory_hypotheses": ["Positivity for $n \\ge 2$", "Rigorous justification of $\\lim a_n/b_n = 0$"],
+        "mandatory_hypotheses": [
+          "Positivity for $n \\ge 2$",
+          "Rigorous justification of $\\lim a_n/b_n = 0$"
+        ],
         "common_trap": "Picking $b_n = 1/n^{5/2}$ which produces an inconclusive infinite ratio."
       }
     ],
@@ -941,7 +1182,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove whether the series $\\sum_{n=1}^{\\infty} \\left(\\frac{2n + 1}{3n + 5}\\right)^n$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["root_test", "direct_comparison"],
+    "valid_strategies": [
+      "root_test",
+      "direct_comparison"
+    ],
     "reference_proof": "Let $a_n = \\left(\\frac{2n+1}{3n+5}\\right)^n > 0$. Apply the Root Test: $\\lim_{n \\to \\infty} (a_n)^{1/n} = \\lim_{n \\to \\infty} \\frac{2n+1}{3n+5} = \\frac{2}{3} < 1$. By the Root Test, the series converges.",
     "common_misconceptions": [
       "Attempting the Ratio Test which creates messy ((2n+3)/(2n+1))^n terms",
@@ -950,8 +1194,13 @@
     "patch_family": "root_test_nth_power",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["root_test", "direct_comparison"],
-    "assumptions": ["$a_n = \\left(\\frac{2n + 1}{3n + 5}\\right)^n > 0$ for all $n \\ge 1$"],
+    "proof_methods": [
+      "root_test",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$a_n = \\left(\\frac{2n + 1}{3n + 5}\\right)^n > 0$ for all $n \\ge 1$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=1}^{\\infty} \\left(\\frac{2n + 1}{3n + 5}\\right)^n$ cleanly via the Root Test.",
     "mandatory_checks": [
       "Take the $n$th root $|a_n|^{1/n} = \\frac{2n + 1}{3n + 5}$ and compute its limit $\\frac{2}{3}$",
@@ -964,7 +1213,9 @@
         "kind": "theorem",
         "statement_latex": "Let $L = \\lim_{n \\to \\infty} |a_n|^{1/n}$. If $L < 1$, $\\sum a_n$ converges absolutely; if $L > 1$, it diverges.",
         "when_to_use": "The entire $n$th term is raised to the power $n$ (or a linear multiple of $n$).",
-        "mandatory_hypotheses": ["Compute $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$ and compare against $1$"],
+        "mandatory_hypotheses": [
+          "Compute $L = \\lim_{n\\to\\infty} |a_n|^{1/n}$ and compare against $1$"
+        ],
         "common_trap": "Using the Ratio Test on $(\\text{rational})^n$, creating unnecessary exponential limits."
       }
     ],
@@ -973,7 +1224,9 @@
         "title": "例题：整体 $n$ 次方首选根值判别法 (Root Test)",
         "statement_latex": "Prove whether $\\sum_{n=1}^{\\infty} \\left(\\frac{n + 4}{2n + 1}\\right)^n$ converges or diverges.",
         "key_idea": "整个通项带 $n$ 次方时，开 $n$ 次根立即消去幂次，比 Ratio Test 简洁十倍。",
-        "short_proof": "Let $a_n = \\left(\\frac{n+4}{2n+1}\\right)^n > 0$. By the Root Test, $\\lim_{n\\to\\infty} |a_n|^{1/n} = \\lim_{n\\to\\infty} \\frac{n+4}{2n+1} = \\frac{1}{2} < 1$. Therefore the series converges."
+        "short_proof": "Let $a_n = \\left(\\frac{n+4}{2n+1}\\right)^n > 0$. By the Root Test, $\\lim_{n\\to\\infty} |a_n|^{1/n} = \\lim_{n\\to\\infty} \\frac{n+4}{2n+1} = \\frac{1}{2} < 1$. Therefore the series converges.",
+        "title_en": "Example: Whole-Term $n$th Power (Root Test)",
+        "key_idea_en": "Taking the $n$th root strips the exponent immediately, avoiding messy Ratio Test algebra."
       }
     ],
     "skill_category": "general_proof_strategy",
@@ -987,7 +1240,10 @@
     "paired_core_id": "ser_core_12",
     "latex_statement": "Prove whether the series $\\sum_{n=2}^{\\infty} \\frac{1}{(\\ln n)^n}$ converges or diverges.",
     "answer_type": "converges",
-    "valid_strategies": ["root_test", "direct_comparison"],
+    "valid_strategies": [
+      "root_test",
+      "direct_comparison"
+    ],
     "reference_proof": "Let $a_n = \\frac{1}{(\\ln n)^n} > 0$ for $n \\ge 2$. By the Root Test, $\\lim_{n \\to \\infty} (a_n)^{1/n} = \\lim_{n \\to \\infty} \\frac{1}{\\ln n} = 0 < 1$. Therefore the series converges.",
     "common_misconceptions": [
       "Trying Ratio Test or Integral Test on (ln n)^n",
@@ -996,8 +1252,13 @@
     "patch_family": "root_test_nth_power",
     "unit_id": "mat139_series",
     "domain": "MAT139H5 · Infinite Series",
-    "proof_methods": ["root_test", "direct_comparison"],
-    "assumptions": ["$n \\ge 2$, so $\\ln n > 0$"],
+    "proof_methods": [
+      "root_test",
+      "direct_comparison"
+    ],
+    "assumptions": [
+      "$n \\ge 2$, so $\\ln n > 0$"
+    ],
     "goal": "Prove convergence of $\\sum_{n=2}^{\\infty} \\frac{1}{(\\ln n)^n}$ via the Root Test.",
     "mandatory_checks": [
       "Compute $|a_n|^{1/n} = \\frac{1}{\\ln n}$ for $n \\ge 2$",
@@ -1010,7 +1271,9 @@
         "kind": "theorem",
         "statement_latex": "If $L = \\lim_{n \\to \\infty} |a_n|^{1/n} < 1$, then $\\sum a_n$ converges absolutely.",
         "when_to_use": "Denominator or base raised to the $n$th power.",
-        "mandatory_hypotheses": ["Verify $\\ln n > 0$ for $n \\ge 2$ and evaluate $L < 1$"],
+        "mandatory_hypotheses": [
+          "Verify $\\ln n > 0$ for $n \\ge 2$ and evaluate $L < 1$"
+        ],
         "common_trap": "Assuming $\\ln 2 > 1$ (in fact $\\ln 2 < 1$, though $\\ln n > 2$ for $n \\ge 8$)."
       }
     ],

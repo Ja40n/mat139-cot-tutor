@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_darboux",
+  "title": "MAT139 · Darboux Sums & Integrability Primer",
+  "subtitle": "5-minute foundations: bounded functions on $[a, b]$, partition refinement, upper/lower Darboux sums, and the $\\varepsilon$-integrability criterion",
+  "definitions": [
+    {
+      "id": "partition_and_darboux_sums",
+      "title": "1. Partitions and Darboux Upper & Lower Sums",
+      "intuition": "Slice $[a, b]$ into finitely many subintervals; on each slice, build a rectangle with the greatest lower bound (underestimate) and least upper bound (overestimate) of $f$ to obtain the lower sum and upper sum.",
+      "formal_latex": "Let $f$ be bounded on $[a, b]$ and $P = \\{x_0, x_1, \\dots, x_n\\}$ with $a = x_0 < x_1 < \\dots < x_n = b$. Set $m_i = \\inf_{x \\in [x_{i-1}, x_i]} f(x)$, $M_i = \\sup_{x \\in [x_{i-1}, x_i]} f(x)$, $\\Delta x_i = x_i - x_{i-1}$. Then $L(f, P) = \\sum_{i=1}^n m_i \\Delta x_i$ and $U(f, P) = \\sum_{i=1}^n M_i \\Delta x_i$.",
+      "example_latex": "For $f(x) = x$ on $[0, 1]$ with the uniform partition $P_n$, $m_i = \\frac{i-1}{n}$ and $M_i = \\frac{i}{n}$, giving $U(f, P_n) - L(f, P_n) = \\frac{1}{n}$.",
+      "common_trap": "Forgetting to verify that $f$ is **bounded** on $[a, b]$ (unbounded functions do not have finite $m_i, M_i$ and are outside Darboux integrability)."
+    },
+    {
+      "id": "upper_lower_integrals",
+      "title": "2. Upper Integral, Lower Integral & Integrability",
+      "intuition": "The ceiling of all lower sums is the lower integral, and the floor of all upper sums is the upper integral; $f$ is integrable precisely when the two meet with zero gap.",
+      "formal_latex": "Define $\\underline{\\int_a^b} f = \\sup_P L(f, P)$ and $\\overline{\\int_a^b} f = \\inf_P U(f, P)$. If $\\underline{\\int_a^b} f = \\overline{\\int_a^b} f$, then $f$ is Darboux integrable on $[a, b]$ and their common value is $\\int_a^b f(x)\\,dx$.",
+      "example_latex": "For the Dirichlet function on $[0, 1]$, every partition $P$ yields $L(f, P) = 0$ and $U(f, P) = 1$, so $\\underline{\\int_0^1} f = 0 \\neq 1 = \\overline{\\int_0^1} f$; hence $f$ is not integrable.",
+      "common_trap": "Computing $L(f, P_n)$ and $U(f, P_n)$ on only one sequence of partitions does NOT prove non-integrability—you must bound $U(f, P) - L(f, P)$ for **every** partition $P$."
+    },
+    {
+      "id": "darboux_epsilon_criterion",
+      "title": "3. The Darboux $\\varepsilon$-Criterion",
+      "intuition": "You do not need to compute suprema and infima over all partitions: if for every $\\varepsilon > 0$ you can exhibit one partition $P$ squeezing $U(f, P) - L(f, P) < \\varepsilon$, then $f$ is guaranteed to be integrable.",
+      "formal_latex": "A bounded function $f: [a, b] \\to \\mathbb{R}$ is integrable $\\iff \\forall \\varepsilon > 0,\\; \\exists$ partition $P$ such that $U(f, P) - L(f, P) < \\varepsilon$.",
+      "example_latex": "For monotone increasing $f$, the uniform partition $P_n$ telescopes to $U(f, P_n) - L(f, P_n) = \\frac{b-a}{n}(f(b) - f(a))$, which can be made $< \\varepsilon$ for large $n$.",
+      "common_trap": "Dividing by $f(b) - f(a)$ without separately handling the constant case $f(b) = f(a)$."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "refinement_sandwich",
+      "title": "Benchmark A: Common-Refinement Sandwich Chain",
+      "formula_latex": "$L(f, P_1) \\le L(f, P_1 \\cup P_2) \\le U(f, P_1 \\cup P_2) \\le U(f, P_2)$",
+      "converges_when": "Refining a partition ($P \\subseteq Q$) never decreases lower sums and never increases upper sums",
+      "diverges_when": "Comparing two unrelated partitions $P_1, P_2$ directly without bridging through $Q = P_1 \\cup P_2$",
+      "memory_hook": "To compare any two partitions $P_1, P_2$, always bridge through their union $P_1 \\cup P_2$."
+    },
+    {
+      "id": "value_sandwich",
+      "title": "Benchmark B: Simultaneous Integrability & Integral Value",
+      "formula_latex": "$\\forall P,\\; L(f, P) \\le \\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f \\le U(f, P)$",
+      "converges_when": "If a sequence of partitions $P_n$ satisfies $\\lim L(f, P_n) = I = \\lim U(f, P_n)$, you simultaneously prove integrability AND $\\int_a^b f = I$",
+      "diverges_when": "Showing only $U(f, P_n) \\to I$ without matching the lower sums (or assuming integrability beforehand)",
+      "memory_hook": "Squeezing both $L(f, P_n)$ and $U(f, P_n)$ to the same $I$ proves integrability and evaluates the integral in one shot."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "partition_refinement",
+      "name": "Refinement Lemma",
+      "when_to_look_at_it": "Comparing upper/lower sums of two partitions or analyzing the effect of inserting extra partition points",
+      "mandatory_hypotheses": ["$f$ is bounded on $[a, b]$ and $P \\subseteq Q$ are partitions of $[a, b]$"],
+      "conclusion_latex": "$L(f, P) \\le L(f, Q) \\le U(f, Q) \\le U(f, P)$.",
+      "watch_out": "To prove the general refinement $P \\subseteq Q$, prove adding a single point first and extend by induction on the number of added points."
+    },
+    {
+      "card_id": "epsilon_integrability",
+      "name": "Darboux $\\varepsilon$-Criterion",
+      "when_to_look_at_it": "Proving integrability of concrete, monotone, Lipschitz, or finitely modified functions directly from definition",
+      "mandatory_hypotheses": ["Confirm $f$ is bounded; obey quantifier order: let $\\varepsilon > 0$ be arbitrary first, then construct $P$ depending only on $\\varepsilon$"],
+      "conclusion_latex": "$U(f, P) - L(f, P) = \\sum_{i=1}^n (M_i - m_i)\\Delta x_i < \\varepsilon \\implies f$ is integrable.",
+      "watch_out": "For a single jump/spike point, trap it inside a tiny subinterval of width $< \\frac{\\varepsilon}{2M}$."
+    },
+    {
+      "card_id": "density_non_integrable",
+      "name": "Density of $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$ (Non-Integrability)",
+      "when_to_look_at_it": "Functions defined piecewise by $x \\in \\mathbb{Q}$ vs $x \\notin \\mathbb{Q}$",
+      "mandatory_hypotheses": ["For **every** partition $P$ and every subinterval $[x_{i-1}, x_i]$ (with $x_{i-1} < x_i$), both a rational and an irrational point lie inside"],
+      "conclusion_latex": "Proving $U(f, P) - L(f, P) \\ge c > 0$ for all $P$ (or $\\underline{\\int} f < \\overline{\\int} f$) $\\implies$ not integrable.",
+      "watch_out": "Never restrict to uniform partitions $P_n$ when proving non-integrability—your bound must hold for EVERY partition $P$."
+    },
+    {
+      "card_id": "nonneg_continuous_zero",
+      "name": "Zero Integral of Non-Negative Continuous Function",
+      "when_to_look_at_it": "Given $f$ continuous, $f \\ge 0$, and $\\int_a^b f = 0$, prove $f(x) \\equiv 0$ on $[a, b]$",
+      "mandatory_hypotheses": ["$f$ is continuous and non-negative; assume $f(c) > 0$ for contradiction and use continuity with $\\varepsilon = f(c)/2$ to get $[u, v] \\subseteq [a, b]$ where $f \\ge f(c)/2$"],
+      "conclusion_latex": "$\\int_a^b f \\ge \\frac{f(c)}{2}(v - u) > 0$, contradiction.",
+      "watch_out": "If $c$ is an endpoint $a$ or $b$, intersect $(c - \\delta, c + \\delta)$ with $[a, b]$ so the subinterval stays inside the domain."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_dar_bounded",
+      "prompt_latex": "In the MAT139 definition of Darboux integrability on $[a, b]$, what basic hypothesis must $f: [a, b] \\to \\mathbb{R}$ satisfy before upper and lower sums can even be defined?",
+      "options": [
+        "$f$ must be continuous on $[a, b]$",
+        "$f$ must be bounded on $[a, b]$",
+        "$f$ must be monotone on $[a, b]$"
+      ],
+      "correct_index": 1,
+      "explanation": "Boundedness ensures $m_i = \\inf f$ and $M_i = \\sup f$ are finite real numbers on every subinterval; continuity and monotonicity are sufficient conditions, not prerequisites.",
+      "blindspot_tag": "forgets_darboux_boundedness"
+    },
+    {
+      "question_id": "q_dar_refine",
+      "prompt_latex": "If partition $Q$ refines partition $P$ (i.e., $P \\subseteq Q$), which inequalities always hold for Darboux sums?",
+      "options": [
+        "$L(f, P) \\le L(f, Q)$ and $U(f, Q) \\le U(f, P)$",
+        "$L(f, Q) \\le L(f, P)$ and $U(f, P) \\le U(f, Q)$",
+        "Refinement makes both upper and lower sums smaller"
+      ],
+      "correct_index": 0,
+      "explanation": "Finer partitions tighten estimates from both sides: lower sums increase (non-decreasing) while upper sums decrease (non-increasing).",
+      "blindspot_tag": "refinement_direction_confusion"
+    },
+    {
+      "question_id": "q_dar_nonint",
+      "prompt_latex": "Which argument rigorously proves that the Dirichlet function is **not** Darboux integrable on $[0, 1]$?",
+      "options": [
+        "Evaluating $U(f, P_n) - L(f, P_n) = 1$ on the uniform partitions $P_n$ alone",
+        "Showing that for EVERY partition $P$, each subinterval contains both rationals and irrationals, so $L(f, P)=0$ and $U(f, P)=1$, yielding $\\underline{\\int} f \\neq \\overline{\\int} f$",
+        "Stating informally that it is discontinuous everywhere"
+      ],
+      "correct_index": 1,
+      "explanation": "Negating '$\\exists P$ with $U(f, P) - L(f, P) < \\varepsilon$' requires proving a positive gap across ALL partitions $P$ (equivalently $\\underline{\\int} f < \\overline{\\int} f$).",
+      "blindspot_tag": "nonintegrable_single_partition_fallacy"
+    },
+    {
+      "question_id": "q_dar_zero_cont",
+      "prompt_latex": "If $f: [0, 1] \\to \\mathbb{R}$ is integrable, $f(x) \\ge 0$, and $\\int_0^1 f(x)\\,dx = 0$, can we conclude $f(x) = 0$ for all $x \\in [0, 1]$ **without** assuming $f$ is continuous?",
+      "options": [
+        "Yes, any non-negative function with zero integral must vanish everywhere",
+        "No: for example, $f(1/2) = 1$ and $f(x) = 0$ elsewhere is integrable with integral $0$",
+        "Yes, as long as $f$ is bounded"
+      ],
+      "correct_index": 1,
+      "explanation": "Altering finitely many values does not change the integral, so continuity is essential to force $f(x) \\ge f(c)/2$ on a subinterval of positive length.",
+      "blindspot_tag": "forgets_continuity_in_zero_integral"
+    }
+  ]
+}

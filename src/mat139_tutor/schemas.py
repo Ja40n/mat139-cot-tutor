@@ -34,17 +34,22 @@ class PrerequisiteCard(BaseModel):
 
 class WorkedExample(BaseModel):
     title: str
+    title_en: str = ""
     statement_latex: str
     key_idea: str = ""
+    key_idea_en: str = ""
     short_proof: str = ""
 
 
 class UnitPackMeta(BaseModel):
     unit_id: str
     title: str
+    title_en: str = ""
     domain: str = "General Mathematics"
     description: str = ""
+    description_en: str = ""
     default_checks: list[str] = Field(default_factory=list)
+    default_checks_en: list[str] = Field(default_factory=list)
     is_builtin: bool = False
     course: str = ""
     display_order: int = 100

@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_logic_and_limits",
+  "title": "MAT137 · Quantifiers, Induction & Limits Primer",
+  "subtitle": "5-minute foundations: $\\varepsilon$-$\\delta$ quantifier order, $\\delta = \\min\\{1, \\dots\\}$ bounding, Squeeze Theorem, MCT, and induction base cases",
+  "definitions": [
+    {
+      "id": "epsilon_delta_limit",
+      "title": "1. The $\\varepsilon$-$\\delta$ Definition of Limit",
+      "intuition": "No matter how tightly an adversary shrinks the target tolerance $\\varepsilon$ around $L$, you can exhibit a neighborhood radius $\\delta$ depending ONLY on $\\varepsilon$ so that every punctured input $x$ within $\\delta$ of $a$ lands inside $(L - \\varepsilon, L + \\varepsilon)$.",
+      "formal_latex": "$\\lim_{x \\to a} f(x) = L \\iff \\forall \\varepsilon > 0,\\ \\exists \\delta > 0\\ \\text{s.t.}\\ \\forall x,\\ 0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$.",
+      "example_latex": "To prove $\\lim_{x\\to 2}(3x - 1) = 5$: let $\\varepsilon > 0$ be arbitrary and set $\\delta = \\varepsilon/3 > 0$; then $0 < |x - 2| < \\delta \\implies |3x - 6| = 3|x - 2| < \\varepsilon$.",
+      "common_trap": "Presenting reverse scratchwork as a proof, or letting $\\delta$ depend on $x$ (writing $\\delta = \\frac{\\varepsilon}{|x + 3|}$ is completely illegal!)."
+    },
+    {
+      "id": "sequence_limit_mct",
+      "title": "2. Sequence $\\varepsilon$-$N$ Limits & Monotone Convergence Theorem (MCT)",
+      "intuition": "A sequence converges if beyond some threshold index $N$ all terms stay within $\\varepsilon$ of $L$; when no closed formula exists, proving the sequence is increasing and bounded above guarantees that a finite limit exists.",
+      "formal_latex": "$\\lim_{n\\to\\infty} a_n = L \\iff \\forall \\varepsilon > 0,\\ \\exists N \\in \\mathbb{N}\\ \\text{s.t.}\\ \\forall n \\ge N,\\ |a_n - L| < \\varepsilon$. Every increasing sequence bounded above converges to $\\sup_n a_n$.",
+      "example_latex": "For $a_{n+1} = \\sqrt{2 + a_n}$, first prove $(a_n)$ is increasing and bounded above by $2$ to invoke MCT; only AFTER $L$ is known to exist can you solve $L = \\sqrt{2 + L}$.",
+      "common_trap": "Setting $L = \\lim a_n$ and solving the recurrence before proving that the limit exists (circular reasoning!)."
+    },
+    {
+      "id": "mathematical_induction",
+      "title": "3. Mathematical Induction & Non-1 Base Cases",
+      "intuition": "To knock down all dominoes from index $n_0$ onward, prove two things: domino $n_0$ falls (Base Case), and any falling domino $k \\ge n_0$ knocks down domino $k + 1$ (Inductive Step).",
+      "formal_latex": "To prove $\\forall n \\ge n_0,\\ P(n)$: verify $P(n_0)$; then fix an arbitrary $k \\ge n_0$, assume $P(k)$, and deduce $P(k + 1)$.",
+      "example_latex": "For $2^n < n!$ ($n \\ge 4$): base case $n = 4$ gives $16 < 24$; inductive step uses $k \\ge 4 > 1$ to get $2^{k+1} = 2\\cdot 2^k < 2\\cdot k! < (k+1)k! = (k+1)!$.",
+      "common_trap": "Writing 'assume $P(k)$ holds for all $k$' (which assumes the conclusion), or forgetting where $k \\ge n_0$ is used in the inductive step."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "delta_min_bounding",
+      "title": "Benchmark A: Two-Step $\\delta = \\min\\{1, \\dots\\}$ Bounding for Nonlinear Limits",
+      "formula_latex": "Restrict $|x - a| < 1$ (or $|a|/2$ to stay away from $0$) to bound the extra factor $|g(x)| \\le M$ by a constant, then set $\\delta = \\min\\{1, \\varepsilon / M\\}$.",
+      "converges_when": "$|x - a| < \\delta$ simultaneously enforces BOTH $|g(x)| \\le M$ and $|x - a| < \\varepsilon / M$",
+      "diverges_when": "Leaving $x$ inside $\\delta$, or using $\\max$ instead of $\\min$",
+      "memory_hook": "Clamp a small box to turn $x$ into a constant $M$, then take $\\min$ so both bounds hold together."
+    },
+    {
+      "id": "limit_dne_and_squeeze",
+      "title": "Benchmark B: Disproving Limits vs. Squeeze Theorem",
+      "formula_latex": "DNE: exhibit two sequences $x_n, y_n \\to a$ ($x_n, y_n \\neq a$) with $\\lim f(x_n) \\neq \\lim f(y_n)$, or contradict $\\varepsilon$-$\\delta$ with a concrete $\\varepsilon_0 > 0$. Squeeze: $g(x) \\le f(x) \\le h(x)$ with $\\lim g = \\lim h = L$.",
+      "converges_when": "Squeeze handles vanishing factor $\\times$ bounded oscillation (e.g., $x^2 \\cos(1/x)$) on $x \\neq 0$",
+      "diverges_when": "Saying informally '$\\sin(1/x)$ oscillates' without constructing explicit sequences or a concrete $\\varepsilon_0$",
+      "memory_hook": "DNE needs two concrete witness sequences (or $\\varepsilon_0$); Squeeze needs two matching outer walls."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "epsilon_delta_protocol",
+      "name": "$\\varepsilon$-$\\delta$ Four-Step Proof Protocol",
+      "when_to_look_at_it": "Proving $\\lim_{x\\to a} f(x) = L$ directly from the definition",
+      "mandatory_hypotheses": ["Step 1: Let $\\varepsilon > 0$ be arbitrary; Step 2: Define $\\delta(\\varepsilon) > 0$ independent of $x$; Step 3: Deduce $|f(x) - L| < \\varepsilon$ forward from $0 < |x - a| < \\delta$"],
+      "conclusion_latex": "Completing the forward implication proves $\\lim_{x\\to a} f(x) = L$.",
+      "watch_out": "For reciprocal functions ($1/x$), first use $|x - a| < |a|/2$ to bound $|x|$ strictly away from $0$."
+    },
+    {
+      "card_id": "sequential_dne",
+      "name": "Sequential Criterion for Nonexistence of Limits",
+      "when_to_look_at_it": "Proving high-frequency oscillation ($\\sin(1/x)$) or jump discontinuities ($|x|/x$) have no limit",
+      "mandatory_hypotheses": ["Exhibit explicit sequences $x_n, y_n \\to a$ with $x_n, y_n \\neq a$ and prove $\\lim f(x_n) \\neq \\lim f(y_n)$"],
+      "conclusion_latex": "Two distinct image limits imply $\\lim_{x\\to a} f(x)$ does not exist.",
+      "watch_out": "If negating $\\varepsilon$-$\\delta$ directly, handle an arbitrary candidate $L \\in \\mathbb{R}$ using a concrete $\\varepsilon_0$ (e.g., $\\frac{1}{2}$)."
+    },
+    {
+      "card_id": "squeeze_theorem",
+      "name": "Squeeze Theorem",
+      "when_to_look_at_it": "Products of a vanishing factor and a bounded oscillatory factor like $\\cos(1/x)$ or $\\sin(1/x^2)$",
+      "mandatory_hypotheses": ["Establish $g(x) \\le f(x) \\le h(x)$ on a punctured neighborhood ($x \\neq a$) and verify $\\lim_{x\\to a} g(x) = \\lim_{x\\to a} h(x) = L$"],
+      "conclusion_latex": "$\\lim_{x\\to a} f(x) = L$.",
+      "watch_out": "Never split $\\lim(x^2 \\cos(1/x)) = (\\lim x^2)(\\lim \\cos(1/x))$—the product law requires BOTH limits to exist!"
+    },
+    {
+      "card_id": "mct_and_induction",
+      "name": "Monotone Convergence Theorem (MCT) & Induction",
+      "when_to_look_at_it": "Recursive sequences $a_{n+1} = f(a_n)$ or integer inequalities for $n \\ge n_0$",
+      "mandatory_hypotheses": ["Prove boundedness and monotonicity by induction first, invoke MCT to guarantee $L$ exists, then take limits and reject invalid roots"],
+      "conclusion_latex": "Increasing and bounded above $\\implies \\lim a_n = L$ exists finitely.",
+      "watch_out": "When solving a quadratic (e.g., $L = 2$ or $L = -1$), cite the sequence bounds to justify rejecting $L = -1$."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_lim_delta_dep",
+      "prompt_latex": "When proving $\\lim_{x \\to 3} x^2 = 9$ from the $\\varepsilon$-$\\delta$ definition, which choice of $\\delta$ is **valid and rigorous**?",
+      "options": [
+        "$\\delta = \\frac{\\varepsilon}{|x + 3|}$",
+        "$\\delta = \\min\\{1, \\frac{\\varepsilon}{7}\\}$",
+        "$\\delta = \\max\\{1, \\frac{\\varepsilon}{7}\\}$"
+      ],
+      "correct_index": 1,
+      "explanation": "$\\delta$ may depend only on $\\varepsilon$, never on $x$; $\\min\\{1, \\varepsilon/7\\}$ enforces BOTH $|x - 3| < 1 \\implies |x + 3| < 7$ and $|x - 3| < \\varepsilon/7$.",
+      "blindspot_tag": "delta_depends_on_x"
+    },
+    {
+      "question_id": "q_lim_squeeze_trap",
+      "prompt_latex": "Why is it invalid to prove $\\lim_{x\\to 0}(x^2 \\cos(1/x)) = 0$ by writing $(\\lim_{x\\to 0} x^2)(\\lim_{x\\to 0} \\cos(1/x)) = 0$?",
+      "options": [
+        "Because $\\lim_{x\\to 0} x^2$ does not exist",
+        "Because the product limit law requires BOTH factor limits to exist, whereas $\\lim_{x\\to 0} \\cos(1/x)$ does not exist",
+        "Because $x^2$ is not differentiable at $0$"
+      ],
+      "correct_index": 1,
+      "explanation": "Product law applies only when both limits exist finitely; use the Squeeze Theorem with $-x^2 \\le x^2 \\cos(1/x) \\le x^2$ instead.",
+      "blindspot_tag": "splits_nonexistent_limit_product"
+    },
+    {
+      "question_id": "q_lim_mct_order",
+      "prompt_latex": "For the recursive sequence $a_1 = 1, a_{n+1} = \\sqrt{2 + a_n}$, why can't you start by setting $L = \\lim_{n\\to\\infty} a_n$ and solving $L = \\sqrt{2 + L}$?",
+      "options": [
+        "Because you have not yet proved that the limit $L$ exists—assuming it exists is circular reasoning",
+        "Because the square root function is discontinuous",
+        "Because sequences must start at $a_0$"
+      ],
+      "correct_index": 0,
+      "explanation": "You must first prove $(a_n)$ is monotone and bounded so MCT guarantees $L$ exists; only then may you pass to the limit.",
+      "blindspot_tag": "assumes_limit_exists_before_mct"
+    },
+    {
+      "question_id": "q_lim_induction_base",
+      "prompt_latex": "When proving $2^n < n!$ for all integers $n \\ge 4$ by induction, what critical boundary condition does the inductive step $2^{k+1} = 2\\cdot 2^k < 2\\cdot k! < (k+1)k! = (k+1)!$ rely on?",
+      "options": [
+        "$k \\ge 1$",
+        "$k \\ge 4$ (so $k + 1 > 2$, and the base case $n = 4$ is the first index where $2^n < n!$ holds)",
+        "No base-case condition is needed"
+      ],
+      "correct_index": 1,
+      "explanation": "The inequality fails for $n = 1, 2, 3$, so the base case must verify $n = 4$ ($16 < 24$) and the inductive step cites $k \\ge 4 > 1$.",
+      "blindspot_tag": "wrong_induction_base_case"
+    }
+  ]
+}

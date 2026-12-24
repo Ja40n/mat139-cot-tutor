@@ -6,7 +6,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove directly from the $\\varepsilon$-$\\delta$ definition of continuity that $f(x) = \\sqrt{x}$ is continuous at every $a > 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "epsilon_delta",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "Fix $a > 0$ and let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\min\\{a, \\sqrt{a}\\,\\varepsilon\\} > 0$ (or simply $\\delta = \\sqrt{a}\\,\\varepsilon > 0$, noting $x \\ge 0$ is in the domain of $f$). Suppose $x \\ge 0$ satisfies $|x - a| < \\delta$. Since $\\sqrt{x} \\ge 0$ and $\\sqrt{a} > 0$, we have $\\sqrt{x} + \\sqrt{a} \\ge \\sqrt{a} > 0$. Rationalizing the numerator yields $|\\sqrt{x} - \\sqrt{a}| = \\frac{|x - a|}{\\sqrt{x} + \\sqrt{a}} \\le \\frac{|x - a|}{\\sqrt{a}} < \\frac{\\sqrt{a}\\,\\varepsilon}{\\sqrt{a}} = \\varepsilon$. Therefore $f(x) = \\sqrt{x}$ is continuous at $a$.",
     "common_misconceptions": [
       "Choosing delta = (sqrt(x) + sqrt(a)) * epsilon, which illegally depends on x",
@@ -15,8 +18,14 @@
     "patch_family": "continuity_epsilon_delta_rationalize",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["epsilon_delta", "algebraic_manipulation"],
-    "assumptions": ["$a > 0$ is fixed", "$f(x) = \\sqrt{x}$ has domain $[0, \\infty)$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "algebraic_manipulation"
+    ],
+    "assumptions": [
+      "$a > 0$ is fixed",
+      "$f(x) = \\sqrt{x}$ has domain $[0, \\infty)$"
+    ],
     "goal": "Given $\\varepsilon > 0$, construct $\\delta(a, \\varepsilon) > 0$ independent of $x$ such that $x \\ge 0, |x - a| < \\delta \\implies |\\sqrt{x} - \\sqrt{a}| < \\varepsilon$.",
     "mandatory_checks": [
       "Rationalize $|\\sqrt{x} - \\sqrt{a}| = \\frac{|x - a|}{\\sqrt{x} + \\sqrt{a}}$ and bound the denominator below by $\\sqrt{a} > 0$",
@@ -29,7 +38,9 @@
         "kind": "definition",
         "statement_latex": "$f$ is continuous at $a \\in D$ iff $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ s.t. $\\forall x \\in D,\\ |x - a| < \\delta \\implies |f(x) - f(a)| < \\varepsilon$.",
         "when_to_use": "Direct continuity proofs at a point $a$.",
-        "mandatory_hypotheses": ["Unlike limit at $a$, continuity includes $x = a$ (no $0 <$) and allows $\\delta$ to depend on $a$ and $\\varepsilon$, but NEVER on $x$"],
+        "mandatory_hypotheses": [
+          "Unlike limit at $a$, continuity includes $x = a$ (no $0 <$) and allows $\\delta$ to depend on $a$ and $\\varepsilon$, but NEVER on $x$"
+        ],
         "common_trap": "Leaving $\\sqrt{x}$ inside $\\delta$."
       }
     ],
@@ -38,7 +49,9 @@
         "title": "例题：用分子有理化与分母下界证明 $\\sqrt{x + 1}$ 的点态连续性",
         "statement_latex": "Prove from the $\\varepsilon$-$\\delta$ definition that $f(x) = \\sqrt{x + 1}$ is continuous at $a = 3$.",
         "key_idea": "用 $|\\sqrt{x+1} - 2| = \\frac{|x - 3|}{\\sqrt{x+1} + 2} \\le \\frac{|x - 3|}{2}$，只需取 $\\delta = 2\\varepsilon$（或 $\\min\\{4, 2\\varepsilon\\}$ 确保 $x + 1 \\ge 0$）。",
-        "short_proof": "Let $\\varepsilon > 0$ and choose $\\delta = \\min\\{4, 2\\varepsilon\\} > 0$. If $x \\ge -1$ and $|x - 3| < \\delta$, then $\\sqrt{x+1} + 2 \\ge 2 > 0$, so $|\\sqrt{x+1} - 2| = \\frac{|x - 3|}{\\sqrt{x+1} + 2} \\le \\frac{|x - 3|}{2} < \\frac{2\\varepsilon}{2} = \\varepsilon$. Hence $f$ is continuous at $3$."
+        "short_proof": "Let $\\varepsilon > 0$ and choose $\\delta = \\min\\{4, 2\\varepsilon\\} > 0$. If $x \\ge -1$ and $|x - 3| < \\delta$, then $\\sqrt{x+1} + 2 \\ge 2 > 0$, so $|\\sqrt{x+1} - 2| = \\frac{|x - 3|}{\\sqrt{x+1} + 2} \\le \\frac{|x - 3|}{2} < \\frac{2\\varepsilon}{2} = \\varepsilon$. Hence $f$ is continuous at $3$.",
+        "title_en": "Example: Pointwise Continuity of $\\sqrt{x + 1}$ via Rationalization",
+        "key_idea_en": "Rewrite $|\\sqrt{x+1} - 2| = \\frac{|x - 3|}{\\sqrt{x+1} + 2} \\le \\frac{|x - 3|}{2}$ and pick $\\delta = \\min\\{4, 2\\varepsilon\\}$."
       }
     ],
     "skill_category": "quantifier_and_order",
@@ -52,7 +65,11 @@
     "paired_core_id": "con_core_01",
     "latex_statement": "Define $f(x) = \\begin{cases} x + 1, & x \\ge 0, \\\\ x - 1, & x < 0. \\end{cases}$ Prove directly from the $\\varepsilon$-$\\delta$ definition (or one-sided limits) that $f$ is discontinuous at $x = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["contradiction", "epsilon_delta", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "contradiction",
+      "epsilon_delta",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "Note that $f(0) = 0 + 1 = 1$. To prove $f$ is discontinuous at $0$ directly from the definition, choose $\\varepsilon_0 = 1 > 0$. Let $\\delta > 0$ be arbitrary, and pick $x = -\\min\\left\\{\\frac{\\delta}{2}, \\frac{1}{2}\\right\\} < 0$. Then $|x - 0| = |x| \\le \\frac{\\delta}{2} < \\delta$, yet $f(x) = x - 1 < -1$, so $|f(x) - f(0)| = |(x - 1) - 1| = |x - 2| = 2 - x > 2 > 1 = \\varepsilon_0$. Since this holds for every $\\delta > 0$, $f$ is not continuous at $0$. (Equivalently, $\\lim_{x\\to 0^-} f(x) = -1 \\neq 1 = \\lim_{x\\to 0^+} f(x)$, so $\\lim_{x\\to 0} f(x)$ does not exist.)",
     "common_misconceptions": [
       "Checking only f(0) without negating the quantifier for arbitrary delta > 0",
@@ -61,8 +78,14 @@
     "patch_family": "continuity_epsilon_delta_rationalize",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["contradiction", "epsilon_delta"],
-    "assumptions": ["$f(0) = 1$", "$f(x) = x - 1$ for $x < 0$"],
+    "proof_methods": [
+      "contradiction",
+      "epsilon_delta"
+    ],
+    "assumptions": [
+      "$f(0) = 1$",
+      "$f(x) = x - 1$ for $x < 0$"
+    ],
     "goal": "Exhibit $\\varepsilon_0 > 0$ such that every $\\delta > 0$ admits $x$ with $|x| < \\delta$ and $|f(x) - f(0)| \\ge \\varepsilon_0$.",
     "mandatory_checks": [
       "Use the true value $f(0) = 1$ and fix a concrete $\\varepsilon_0 > 0$ (e.g., $\\varepsilon_0 = 1$)",
@@ -75,7 +98,9 @@
         "kind": "definition",
         "statement_latex": "$f$ is discontinuous at $a$ iff $\\exists \\varepsilon_0 > 0$ s.t. $\\forall \\delta > 0,\\ \\exists x \\in D$ with $|x - a| < \\delta$ and $|f(x) - f(a)| \\ge \\varepsilon_0$.",
         "when_to_use": "Proving jump or removable discontinuity from definition.",
-        "mandatory_hypotheses": ["Ensure the witness $x$ satisfies strict inequality $|x - a| < \\delta$"],
+        "mandatory_hypotheses": [
+          "Ensure the witness $x$ satisfies strict inequality $|x - a| < \\delta$"
+        ],
         "common_trap": "Picking $x = -\\delta$ which fails $|x| < \\delta$."
       }
     ],
@@ -91,7 +116,10 @@
     "paired_core_id": null,
     "latex_statement": "Suppose $f: [0, 1] \\to [0, 1]$ is continuous. Prove that there exists at least one point $c \\in [0, 1]$ such that $f(c) = c$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "ivt"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "ivt"
+    ],
     "reference_proof": "Define the auxiliary function $g(x) = f(x) - x$ on $[0, 1]$. Since $f$ and the identity function $x$ are both continuous on $[0, 1]$, their difference $g$ is continuous on the closed interval $[0, 1]$. Because $f([0, 1]) \\subseteq [0, 1]$, we have $0 \\le f(0) \\le 1$ and $0 \\le f(1) \\le 1$, so $g(0) = f(0) - 0 \\ge 0$ and $g(1) = f(1) - 1 \\le 0$. Case 1: if $g(0) = 0$, take $c = 0$; if $g(1) = 0$, take $c = 1$; in either case $f(c) = c$. Case 2: otherwise $g(0) > 0 > g(1)$. Since $g$ is continuous on $[0, 1]$ and $g(1) < 0 < g(0)$, by the Intermediate Value Theorem there exists $c \\in (0, 1)$ such that $g(c) = 0$, i.e., $f(c) = c$.",
     "common_misconceptions": [
       "Applying IVT directly to f(x) instead of constructing g(x) = f(x) - x",
@@ -100,8 +128,14 @@
     "patch_family": "ivt_auxiliary_construction",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["ivt", "existence_construction"],
-    "assumptions": ["$f: [0, 1] \\to [0, 1]$ is continuous on $[0, 1]$", "$0 \\le f(x) \\le 1$ for all $x \\in [0, 1]$"],
+    "proof_methods": [
+      "ivt",
+      "existence_construction"
+    ],
+    "assumptions": [
+      "$f: [0, 1] \\to [0, 1]$ is continuous on $[0, 1]$",
+      "$0 \\le f(x) \\le 1$ for all $x \\in [0, 1]$"
+    ],
     "goal": "Prove $\\exists c \\in [0, 1]$ such that $f(c) = c$.",
     "mandatory_checks": [
       "Define $g(x) = f(x) - x$ and explicitly justify that $g$ is continuous on $[0, 1]$",
@@ -114,7 +148,10 @@
         "kind": "theorem",
         "statement_latex": "If $g$ is continuous on $[a, b]$ and $0$ lies strictly between $g(a)$ and $g(b)$, then $\\exists c \\in (a, b)$ with $g(c) = 0$.",
         "when_to_use": "Existence of fixed points or intersection points of continuous functions on closed intervals.",
-        "mandatory_hypotheses": ["Continuity of auxiliary function on $[a, b]$", "Check boundary equality and opposite signs"],
+        "mandatory_hypotheses": [
+          "Continuity of auxiliary function on $[a, b]$",
+          "Check boundary equality and opposite signs"
+        ],
         "common_trap": "Applying IVT to $f(x)$ directly, where $c$ is unknown on both sides of $f(c) = c$."
       }
     ],
@@ -123,7 +160,9 @@
         "title": "例题：用辅助函数 + IVT 证连续曲线在 $[0, 1]$ 上必相交",
         "statement_latex": "Suppose $f, h: [0, 1] \\to \\mathbb{R}$ are continuous with $f(0) < h(0)$ and $f(1) > h(1)$. Prove there exists $c \\in (0, 1)$ such that $f(c) = h(c)$.",
         "key_idea": "IVT 只能锁住一个固定常数目标值，所以把方程移项构造成 $g(x) = f(x) - h(x)$，目标就变成常数 $0$。",
-        "short_proof": "Define $g(x) = f(x) - h(x)$ on $[0, 1]$. As a difference of continuous functions, $g$ is continuous on $[0, 1]$. Moreover $g(0) = f(0) - h(0) < 0 < f(1) - h(1) = g(1)$. By IVT, there exists $c \\in (0, 1)$ with $g(c) = 0$, hence $f(c) = h(c)$."
+        "short_proof": "Define $g(x) = f(x) - h(x)$ on $[0, 1]$. As a difference of continuous functions, $g$ is continuous on $[0, 1]$. Moreover $g(0) = f(0) - h(0) < 0 < f(1) - h(1) = g(1)$. By IVT, there exists $c \\in (0, 1)$ with $g(c) = 0$, hence $f(c) = h(c)$.",
+        "title_en": "Example: Intersection of Two Continuous Curves via Auxiliary Function + IVT",
+        "key_idea_en": "IVT targets a fixed constant, so move terms to one side as $g(x) = f(x) - h(x)$ with target constant $0$."
       }
     ],
     "skill_category": "existence_and_uniqueness",
@@ -137,7 +176,10 @@
     "paired_core_id": "con_core_02",
     "latex_statement": "Prove that the equation $\\cos x = x$ has at least one real solution in the interval $\\left[0, \\frac{\\pi}{2}\\right]$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "ivt"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "ivt"
+    ],
     "reference_proof": "Define $g(x) = \\cos x - x$ on $\\left[0, \\frac{\\pi}{2}\\right]$. Since both $\\cos x$ and $x$ are continuous on $\\mathbb{R}$, $g$ is continuous on the closed interval $\\left[0, \\frac{\\pi}{2}\\right]$. Evaluate at the endpoints: $g(0) = \\cos 0 - 0 = 1 > 0$, and $g\\left(\\frac{\\pi}{2}\\right) = \\cos\\left(\\frac{\\pi}{2}\\right) - \\frac{\\pi}{2} = -\\frac{\\pi}{2} < 0$. Since $g\\left(\\frac{\\pi}{2}\\right) < 0 < g(0)$, by the Intermediate Value Theorem there exists $c \\in \\left(0, \\frac{\\pi}{2}\\right) \\subset \\left[0, \\frac{\\pi}{2}\\right]$ such that $g(c) = 0$, i.e., $\\cos c = c$.",
     "common_misconceptions": [
       "Forgetting to state explicitly that g(x) = cos x - x is continuous on [0, pi/2]",
@@ -146,8 +188,13 @@
     "patch_family": "ivt_auxiliary_construction",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["ivt", "existence_construction"],
-    "assumptions": ["$g(x) = \\cos x - x$ on $\\left[0, \\frac{\\pi}{2}\\right]$"],
+    "proof_methods": [
+      "ivt",
+      "existence_construction"
+    ],
+    "assumptions": [
+      "$g(x) = \\cos x - x$ on $\\left[0, \\frac{\\pi}{2}\\right]$"
+    ],
     "goal": "Prove $\\exists c \\in \\left[0, \\frac{\\pi}{2}\\right]$ such that $\\cos c = c$.",
     "mandatory_checks": [
       "Define $g(x) = \\cos x - x$ and explicitly state continuity on $\\left[0, \\frac{\\pi}{2}\\right]$",
@@ -160,7 +207,10 @@
         "kind": "theorem",
         "statement_latex": "Continuous $g$ on $[a, b]$ with $g(a) > 0 > g(b)$ implies $\\exists c \\in (a, b)$ with $g(c) = 0$.",
         "when_to_use": "Existence of a root of a transcendental equation on a closed interval.",
-        "mandatory_hypotheses": ["Explicit continuity statement", "Endpoint sign check"],
+        "mandatory_hypotheses": [
+          "Explicit continuity statement",
+          "Endpoint sign check"
+        ],
         "common_trap": "Skipping the continuity verification on $[0, \\pi/2]$."
       }
     ],
@@ -176,7 +226,10 @@
     "paired_core_id": null,
     "latex_statement": "Suppose $f: [a, b] \\to \\mathbb{R}$ is continuous and $f(x) > 0$ for every $x \\in [a, b]$. Prove that there exists $\\delta > 0$ such that $f(x) \\ge \\delta$ for all $x \\in [a, b]$, and give a counterexample showing why the claim fails on the open interval $(0, 1)$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "evt"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "evt"
+    ],
     "reference_proof": "Since $f$ is continuous on the closed and bounded interval $[a, b]$, by the Extreme Value Theorem (EVT) there exists $c \\in [a, b]$ at which $f$ attains its global minimum on $[a, b]$, i.e., $f(x) \\ge f(c)$ for all $x \\in [a, b]$. Because $c \\in [a, b]$ and $f$ is strictly positive everywhere on $[a, b]$, we have $\\delta := f(c) > 0$. Thus $f(x) \\ge \\delta > 0$ for all $x \\in [a, b]$. On the open interval $(0, 1)$, the claim fails for $f(x) = x$: $f$ is continuous and $f(x) > 0$ for all $x \\in (0, 1)$, yet for any $\\delta > 0$, choosing $x = \\min\\{\\frac{\\delta}{2}, \\frac{1}{2}\\} \\in (0, 1)$ gives $f(x) < \\delta$.",
     "common_misconceptions": [
       "Assuming inf_{x in [a,b]} f(x) > 0 automatically without invoking EVT to show the minimum is attained at some c in [a, b]",
@@ -185,8 +238,14 @@
     "patch_family": "evt_compact_extrema",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["evt", "counterexample"],
-    "assumptions": ["$f$ is continuous on closed bounded $[a, b]$", "$f(x) > 0$ for every $x \\in [a, b]$"],
+    "proof_methods": [
+      "evt",
+      "counterexample"
+    ],
+    "assumptions": [
+      "$f$ is continuous on closed bounded $[a, b]$",
+      "$f(x) > 0$ for every $x \\in [a, b]$"
+    ],
     "goal": "Prove $\\exists \\delta > 0$ with $f(x) \\ge \\delta$ on $[a, b]$, and disprove the open-interval analogue.",
     "mandatory_checks": [
       "Invoke EVT on closed bounded $[a, b]$ to obtain an attained minimizer $c \\in [a, b]$, then set $\\delta = f(c) > 0$",
@@ -199,7 +258,10 @@
         "kind": "theorem",
         "statement_latex": "Every continuous function $f: [a, b] \\to \\mathbb{R}$ attains both an absolute maximum and an absolute minimum at points in $[a, b]$.",
         "when_to_use": "Upgrading pointwise strict positivity $f(x) > 0$ to a uniform lower bound $f(x) \\ge \\delta > 0$.",
-        "mandatory_hypotheses": ["Closed AND bounded interval $[a, b]$", "Continuity of $f$ on $[a, b]$"],
+        "mandatory_hypotheses": [
+          "Closed AND bounded interval $[a, b]$",
+          "Continuity of $f$ on $[a, b]$"
+        ],
         "common_trap": "Claiming $\\inf f > 0$ without proving the infimum is actually attained at some $c \\in [a, b]$."
       }
     ],
@@ -208,7 +270,9 @@
         "title": "例题：用 EVT 证明闭区间上连续函数之倒数有界",
         "statement_latex": "Suppose $f: [a, b] \\to \\mathbb{R}$ is continuous and $f(x) \\neq 0$ for all $x \\in [a, b]$. Prove that $1/f$ is bounded on $[a, b]$.",
         "key_idea": "先对连续函数 $|f|$ 在闭区间 $[a, b]$ 上用 EVT 取得最小点 $c$，因 $|f(c)| > 0$ 立即得 $|1/f(x)| \\le 1/|f(c)|$。",
-        "short_proof": "Since $f$ is continuous on $[a, b]$, $|f|$ is also continuous on $[a, b]$. By EVT, $|f|$ attains its minimum at some $c \\in [a, b]$. Since $f(c) \\neq 0$, $m = |f(c)| > 0$. Thus for every $x \\in [a, b]$, $|f(x)| \\ge m > 0$, so $\\left|\\frac{1}{f(x)}\\right| \\le \\frac{1}{m}$, proving $1/f$ is bounded."
+        "short_proof": "Since $f$ is continuous on $[a, b]$, $|f|$ is also continuous on $[a, b]$. By EVT, $|f|$ attains its minimum at some $c \\in [a, b]$. Since $f(c) \\neq 0$, $m = |f(c)| > 0$. Thus for every $x \\in [a, b]$, $|f(x)| \\ge m > 0$, so $\\left|\\frac{1}{f(x)}\\right| \\le \\frac{1}{m}$, proving $1/f$ is bounded.",
+        "title_en": "Example: Boundedness of $1/f$ on $[a, b]$ via EVT",
+        "key_idea_en": "Apply EVT to continuous $|f|$ on closed bounded $[a, b]$ to obtain minimizer $c$ with $|f(c)| > 0$, yielding $|1/f(x)| \\le 1/|f(c)|$."
       }
     ],
     "skill_category": "hypothesis_verification",
@@ -222,7 +286,10 @@
     "paired_core_id": "con_core_03",
     "latex_statement": "Suppose $f: \\mathbb{R} \\to \\mathbb{R}$ is continuous and satisfies $\\lim_{x \\to \\infty} f(x) = +\\infty$ and $\\lim_{x \\to -\\infty} f(x) = +\\infty$. Prove that $f$ attains an absolute minimum on $\\mathbb{R}$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "evt"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "evt"
+    ],
     "reference_proof": "Let $M = f(0) + 1$. Since $\\lim_{x \\to \\infty} f(x) = +\\infty$, there exists $R_1 > 0$ such that $x > R_1 \\implies f(x) > M$. Since $\\lim_{x \\to -\\infty} f(x) = +\\infty$, there exists $R_2 > 0$ such that $x < -R_2 \\implies f(x) > M$. Let $R = \\max\\{R_1, R_2\\} > 0$, so $f(x) > f(0) + 1 > f(0)$ whenever $|x| > R$. Because $f$ is continuous on the closed and bounded interval $[-R, R]$, by the Extreme Value Theorem $f$ attains a minimum on $[-R, R]$ at some $c \\in [-R, R]$. Since $0 \\in [-R, R]$, we have $f(c) \\le f(0)$. For all $x \\in [-R, R]$, $f(c) \\le f(x)$; for all $x$ with $|x| > R$, $f(c) \\le f(0) < f(0) + 1 < f(x)$. Therefore $f(c) \\le f(x)$ for all $x \\in \\mathbb{R}$, so $f$ attains its absolute minimum at $c$.",
     "common_misconceptions": [
       "Trying to apply EVT directly to the unbounded domain R (invalid!)",
@@ -231,8 +298,14 @@
     "patch_family": "evt_compact_extrema",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["evt", "epsilon_delta"],
-    "assumptions": ["$f: \\mathbb{R} \\to \\mathbb{R}$ is continuous", "$\\lim_{|x| \\to \\infty} f(x) = +\\infty$"],
+    "proof_methods": [
+      "evt",
+      "epsilon_delta"
+    ],
+    "assumptions": [
+      "$f: \\mathbb{R} \\to \\mathbb{R}$ is continuous",
+      "$\\lim_{|x| \\to \\infty} f(x) = +\\infty$"
+    ],
     "goal": "Cut off a closed bounded interval $[-R, R]$ so EVT applies, and show the minimum on $[-R, R]$ is global on $\\mathbb{R}$.",
     "mandatory_checks": [
       "Use $\\lim_{x \\to \\pm\\infty} f(x) = +\\infty$ with a threshold $\\ge f(0)$ to construct a closed bounded $[-R, R]$ containing $0$",
@@ -245,7 +318,9 @@
         "kind": "technique",
         "statement_latex": "EVT cannot be applied directly to $\\mathbb{R}$; first localize the search to a closed bounded $[-R, R]$ where outside values exceed $f(0)$.",
         "when_to_use": "Continuous coercive functions on $\\mathbb{R}$ (such as even-degree polynomials).",
-        "mandatory_hypotheses": ["Ensure the reference point $0$ lies inside $[-R, R]$ so $f(c) \\le f(0)$"],
+        "mandatory_hypotheses": [
+          "Ensure the reference point $0$ lies inside $[-R, R]$ so $f(c) \\le f(0)$"
+        ],
         "common_trap": "Applying EVT directly to $(-\\infty, \\infty)$."
       }
     ],
@@ -261,7 +336,10 @@
     "paired_core_id": null,
     "latex_statement": "Suppose $f: \\mathbb{R} \\to \\mathbb{R}$ satisfies the Lipschitz condition $|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in \\mathbb{R}$, where $L \\ge 0$ is a constant. Prove that $f$ is uniformly continuous on $\\mathbb{R}$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "epsilon_delta"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "epsilon_delta"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\frac{\\varepsilon}{L + 1} > 0$ (which is strictly positive and well-defined even when $L = 0$, and depends only on $\\varepsilon$ and $L$). Now let $x, y \\in \\mathbb{R}$ be arbitrary with $|x - y| < \\delta$. Then $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L + 1} < (L + 1) \\cdot \\frac{\\varepsilon}{L + 1} = \\varepsilon$ (when $L = 0$, $|f(x) - f(y)| \\le 0 < \\varepsilon$ directly). Since $\\delta$ depends only on $\\varepsilon$, $f$ is uniformly continuous on $\\mathbb{R}$.",
     "common_misconceptions": [
       "Writing delta = epsilon / L without handling the case L = 0 (division by zero!)",
@@ -270,8 +348,14 @@
     "patch_family": "uniform_continuity_direct",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["epsilon_delta", "direct_proof"],
-    "assumptions": ["$L \\ge 0$ is a fixed constant", "$|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in \\mathbb{R}$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "direct_proof"
+    ],
+    "assumptions": [
+      "$L \\ge 0$ is a fixed constant",
+      "$|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in \\mathbb{R}$"
+    ],
     "goal": "Prove $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in \\mathbb{R},\\ |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$.",
     "mandatory_checks": [
       "Handle $L = 0$ safely (e.g., choose $\\delta = \\frac{\\varepsilon}{L + 1} > 0$, or split $L = 0$ vs $L > 0$)",
@@ -284,7 +368,9 @@
         "kind": "definition",
         "statement_latex": "$f$ is uniformly continuous on $I$ iff $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ \\forall x, y \\in I,\\ |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$.",
         "when_to_use": "Global continuity proofs where a single $\\delta(\\varepsilon)$ controls every pair $x, y \\in I$.",
-        "mandatory_hypotheses": ["$\\delta$ must be strictly positive and independent of $x, y$"],
+        "mandatory_hypotheses": [
+          "$\\delta$ must be strictly positive and independent of $x, y$"
+        ],
         "common_trap": "Dividing by $L$ when $L = 0$ is permitted."
       }
     ],
@@ -293,7 +379,9 @@
         "title": "例题：证明 $\\sin(3x)$ 在 $\\mathbb{R}$ 上一致连续",
         "statement_latex": "Given $|\\sin u - \\sin v| \\le |u - v|$ for all $u, v \\in \\mathbb{R}$, prove that $f(x) = \\sin(3x)$ is uniformly continuous on $\\mathbb{R}$.",
         "key_idea": "利用全局 Lipschitz 界 $|\\sin(3x) - \\sin(3y)| \\le 3|x - y|$，直接取不依赖 $x, y$ 的 $\\delta = \\varepsilon/3$。",
-        "short_proof": "Let $\\varepsilon > 0$ and set $\\delta = \\frac{\\varepsilon}{3} > 0$. For any $x, y \\in \\mathbb{R}$ with $|x - y| < \\delta$, we have $|\\sin(3x) - \\sin(3y)| \\le |3x - 3y| = 3|x - y| < 3\\delta = \\varepsilon$. Hence $f$ is uniformly continuous on $\\mathbb{R}$."
+        "short_proof": "Let $\\varepsilon > 0$ and set $\\delta = \\frac{\\varepsilon}{3} > 0$. For any $x, y \\in \\mathbb{R}$ with $|x - y| < \\delta$, we have $|\\sin(3x) - \\sin(3y)| \\le |3x - 3y| = 3|x - y| < 3\\delta = \\varepsilon$. Hence $f$ is uniformly continuous on $\\mathbb{R}$.",
+        "title_en": "Example: Uniform Continuity of $\\sin(3x)$ on $\\mathbb{R}$",
+        "key_idea_en": "Use the global Lipschitz bound $|\\sin(3x) - \\sin(3y)| \\le 3|x - y|$ to pick $\\delta = \\varepsilon/3$ independent of $x, y$."
       }
     ],
     "skill_category": "quantifier_and_order",
@@ -307,7 +395,10 @@
     "paired_core_id": "con_core_04",
     "latex_statement": "Prove directly from the definition that $f(x) = \\sqrt{x}$ is uniformly continuous on $[0, \\infty)$.",
     "answer_type": "proof",
-    "valid_strategies": ["continuity_ivt_evt", "epsilon_delta"],
+    "valid_strategies": [
+      "continuity_ivt_evt",
+      "epsilon_delta"
+    ],
     "reference_proof": "First we show that $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$ for all $x, y \\ge 0$. Without loss of generality assume $x \\ge y \\ge 0$. Then $(\\sqrt{x} - \\sqrt{y})^2 = x - 2\\sqrt{xy} + y = (x - y) - 2\\sqrt{y}(\\sqrt{x} - \\sqrt{y}) \\le x - y = |x - y|$ (since $\\sqrt{y} \\ge 0$ and $\\sqrt{x} - \\sqrt{y} \\ge 0$). Taking non-negative square roots gives $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$. Now let $\\varepsilon > 0$ be arbitrary and choose $\\delta = \\varepsilon^2 > 0$ (independent of $x$ and $y$). For any $x, y \\in [0, \\infty)$ with $|x - y| < \\delta = \\varepsilon^2$, we have $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|} < \\sqrt{\\varepsilon^2} = \\varepsilon$. Thus $\\sqrt{x}$ is uniformly continuous on $[0, \\infty)$.",
     "common_misconceptions": [
       "Trying to bound sqrt(x) + sqrt(y) away from 0 on [0, infty) (fails near x = y = 0!)",
@@ -316,8 +407,13 @@
     "patch_family": "uniform_continuity_direct",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["epsilon_delta", "inequality_bounding"],
-    "assumptions": ["$x, y \\in [0, \\infty)$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "$x, y \\in [0, \\infty)$"
+    ],
     "goal": "Prove $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$ and choose global $\\delta = \\varepsilon^2$ to prove uniform continuity on $[0, \\infty)$.",
     "mandatory_checks": [
       "Prove the key inequality $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$ for $x, y \\ge 0$ (instead of claiming $\\sqrt{x}$ is Lipschitz near $0$)",
@@ -330,7 +426,9 @@
         "kind": "technique",
         "statement_latex": "$\\sqrt{x}$ is NOT Lipschitz near $0$ (derivative blows up), yet satisfies $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, giving $\\delta = \\varepsilon^2$.",
         "when_to_use": "Root functions on $[0, \\infty)$ where $f'(0^+)=\\infty$ blocks a Lipschitz argument.",
-        "mandatory_hypotheses": ["Justify $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$ explicitly for $x, y \\ge 0$"],
+        "mandatory_hypotheses": [
+          "Justify $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$ explicitly for $x, y \\ge 0$"
+        ],
         "common_trap": "Attempting to use MVT with a global bound on $f'(x) = \\frac{1}{2\\sqrt{x}}$ (which is unbounded near $0$!)."
       }
     ],
@@ -346,7 +444,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove rigorously that $f(x) = x^2$ is NOT uniformly continuous on $\\mathbb{R}$.",
     "answer_type": "proof",
-    "valid_strategies": ["contradiction", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "contradiction",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "We negate the definition of uniform continuity by choosing $\\varepsilon_0 = 1 > 0$. Let $\\delta > 0$ be arbitrary. By the Archimedean Property, pick $n \\in \\mathbb{Z}^+$ such that $\\frac{1}{n} < \\delta$, and set $x_n = n$ and $y_n = n + \\frac{1}{n}$. Then $|x_n - y_n| = \\frac{1}{n} < \\delta$, whereas $|f(y_n) - f(x_n)| = \\left|\\left(n + \\frac{1}{n}\\right)^2 - n^2\\right| = \\left|2 + \\frac{1}{n^2}\\right| = 2 + \\frac{1}{n^2} > 2 > 1 = \\varepsilon_0$. Since for $\\varepsilon_0 = 1$ no $\\delta > 0$ works globally on $\\mathbb{R}$, $f(x) = x^2$ is not uniformly continuous on $\\mathbb{R}$.",
     "common_misconceptions": [
       "Only saying 'the derivative 2x is unbounded so f is not uniformly continuous' without proving it from the definition (note sqrt(x) has unbounded derivative yet IS uniformly continuous!)",
@@ -355,8 +456,13 @@
     "patch_family": "non_uniform_continuity_witness",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["contradiction", "sequential_dne"],
-    "assumptions": ["$f(x) = x^2$ on $\\mathbb{R}$"],
+    "proof_methods": [
+      "contradiction",
+      "sequential_dne"
+    ],
+    "assumptions": [
+      "$f(x) = x^2$ on $\\mathbb{R}$"
+    ],
     "goal": "Exhibit $\\varepsilon_0 > 0$ and for every $\\delta > 0$ construct $x, y \\in \\mathbb{R}$ with $|x - y| < \\delta$ and $|x^2 - y^2| \\ge \\varepsilon_0$.",
     "mandatory_checks": [
       "Fix a concrete $\\varepsilon_0 > 0$ (e.g., $\\varepsilon_0 = 1$)",
@@ -369,7 +475,9 @@
         "kind": "definition",
         "statement_latex": "$f$ is NOT uniformly continuous on $I$ iff $\\exists \\varepsilon_0 > 0,\\ \\forall \\delta > 0,\\ \\exists x, y \\in I$ with $|x - y| < \\delta$ and $|f(x) - f(y)| \\ge \\varepsilon_0$.",
         "when_to_use": "Disproving uniform continuity on unbounded or open intervals.",
-        "mandatory_hypotheses": ["Do NOT appeal to 'unbounded derivative' as a shortcut—it is mathematically FALSE in general (counterexample: $\\sqrt{x}$)!"],
+        "mandatory_hypotheses": [
+          "Do NOT appeal to 'unbounded derivative' as a shortcut—it is mathematically FALSE in general (counterexample: $\\sqrt{x}$)!"
+        ],
         "common_trap": "Claiming unbounded derivative automatically implies non-uniform continuity."
       }
     ],
@@ -378,7 +486,9 @@
         "title": "例题：用具体 $\\varepsilon_0$ 与序列对证 $x^3$ 在 $\\mathbb{R}$ 上不一致连续",
         "statement_latex": "Prove rigorously that $f(x) = x^3$ is NOT uniformly continuous on $\\mathbb{R}$.",
         "key_idea": "切忌说“导数无界所以不一致连续”（对 $\\sqrt{x}$ 不成立！）；直接取 $\\varepsilon_0 = 1$ 与 $x_n = n, y_n = n + \\frac{1}{n}$。",
-        "short_proof": "Choose $\\varepsilon_0 = 1$. For any $\\delta > 0$, choose $n \\in \\mathbb{Z}^+$ with $\\frac{1}{n} < \\delta$, and let $x_n = n, y_n = n + \\frac{1}{n}$. Then $|y_n - x_n| = \\frac{1}{n} < \\delta$, while $|y_n^3 - x_n^3| = 3n + \\frac{3}{n} + \\frac{1}{n^3} > 3 > 1 = \\varepsilon_0$. Hence $x^3$ is not uniformly continuous on $\\mathbb{R}$."
+        "short_proof": "Choose $\\varepsilon_0 = 1$. For any $\\delta > 0$, choose $n \\in \\mathbb{Z}^+$ with $\\frac{1}{n} < \\delta$, and let $x_n = n, y_n = n + \\frac{1}{n}$. Then $|y_n - x_n| = \\frac{1}{n} < \\delta$, while $|y_n^3 - x_n^3| = 3n + \\frac{3}{n} + \\frac{1}{n^3} > 3 > 1 = \\varepsilon_0$. Hence $x^3$ is not uniformly continuous on $\\mathbb{R}$.",
+        "title_en": "Example: Disproving Uniform Continuity of $x^3$ with Explicit Witnesses",
+        "key_idea_en": "Never cite 'unbounded derivative' (false for $\\sqrt{x}$!); fix $\\varepsilon_0 = 1$ and set $x_n = n, y_n = n + \\frac{1}{n}$."
       }
     ],
     "skill_category": "contradiction_and_contrapositive",
@@ -392,7 +502,10 @@
     "paired_core_id": "con_core_05",
     "latex_statement": "Prove rigorously that $f(x) = \\frac{1}{x}$ is NOT uniformly continuous on $(0, 1)$.",
     "answer_type": "proof",
-    "valid_strategies": ["contradiction", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "contradiction",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "Choose $\\varepsilon_0 = 1 > 0$. Let $\\delta > 0$ be arbitrary. Pick an integer $n \\ge 2$ such that $\\frac{1}{2n} < \\delta$, and set $x_n = \\frac{1}{n}$ and $y_n = \\frac{1}{2n}$. Since $n \\ge 2$, both $x_n, y_n \\in (0, 1)$, and $|x_n - y_n| = \\frac{1}{n} - \\frac{1}{2n} = \\frac{1}{2n} < \\delta$. However, $|f(y_n) - f(x_n)| = |2n - n| = n \\ge 2 > 1 = \\varepsilon_0$. Therefore $f(x) = \\frac{1}{x}$ is not uniformly continuous on $(0, 1)$.",
     "common_misconceptions": [
       "Choosing x_n = 1/n with n = 1, which lies on the boundary 1 not inside the open interval (0, 1)",
@@ -401,8 +514,13 @@
     "patch_family": "non_uniform_continuity_witness",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["contradiction", "sequential_dne"],
-    "assumptions": ["$f(x) = \\frac{1}{x}$ on the open interval $(0, 1)$"],
+    "proof_methods": [
+      "contradiction",
+      "sequential_dne"
+    ],
+    "assumptions": [
+      "$f(x) = \\frac{1}{x}$ on the open interval $(0, 1)$"
+    ],
     "goal": "Exhibit $\\varepsilon_0 > 0$ and witnesses $x_n, y_n \\in (0, 1)$ with $|x_n - y_n| < \\delta$ and $|f(x_n) - f(y_n)| \\ge \\varepsilon_0$.",
     "mandatory_checks": [
       "Verify BOTH witnesses $x_n, y_n$ strictly lie inside $(0, 1)$ (e.g., $n \\ge 2$)",
@@ -415,7 +533,9 @@
         "kind": "technique",
         "statement_latex": "For $f(x) = \\frac{1}{x}$ on $(0, 1)$, take $x_n = \\frac{1}{n}, y_n = \\frac{1}{2n}$ ($n \\ge 2$) so $x_n, y_n \\in (0, 1)$, $|x_n - y_n| \\to 0$, and $|f(x_n) - f(y_n)| = n \\ge 2$.",
         "when_to_use": "Functions blowing up near an open endpoint of an interval.",
-        "mandatory_hypotheses": ["Check $x_n, y_n$ belong to the domain $(0, 1)$"],
+        "mandatory_hypotheses": [
+          "Check $x_n, y_n$ belong to the domain $(0, 1)$"
+        ],
         "common_trap": "Picking $x_1 = 1 \\notin (0, 1)$."
       }
     ],
@@ -431,7 +551,10 @@
     "paired_core_id": null,
     "latex_statement": "Let $A, B \\subset \\mathbb{R}$ be nonempty and bounded above, and define $A + B = \\{a + b : a \\in A,\\ b \\in B\\}$. Prove that $A + B$ is bounded above and $\\sup(A + B) = \\sup A + \\sup B$.",
     "answer_type": "proof",
-    "valid_strategies": ["supremum_card", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "supremum_card",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "Since $A$ and $B$ are nonempty and bounded above, $\\alpha = \\sup A$ and $\\beta = \\sup B$ exist by the Completeness Axiom, and $A + B$ is nonempty. Step 1 (Upper bound): for every $a \\in A$ and $b \\in B$, we have $a \\le \\alpha$ and $b \\le \\beta$, so $a + b \\le \\alpha + \\beta$. Thus $\\alpha + \\beta$ is an upper bound of $A + B$, so $A + B$ is bounded above, $\\sup(A + B)$ exists, and $\\sup(A + B) \\le \\alpha + \\beta$. Step 2 (Least upper bound via $\\varepsilon$-characterization): let $\\varepsilon > 0$ be arbitrary. By the $\\varepsilon$-characterization of $\\sup A$ and $\\sup B$, there exist $a \\in A$ and $b \\in B$ such that $a > \\alpha - \\frac{\\varepsilon}{2}$ and $b > \\beta - \\frac{\\varepsilon}{2}$. Adding these inequalities gives $a + b \\in A + B$ with $a + b > (\\alpha + \\beta) - \\varepsilon$. Since $\\varepsilon > 0$ was arbitrary, $\\alpha + \\beta$ is the least upper bound of $A + B$, i.e., $\\sup(A + B) = \\sup A + \\sup B$.",
     "common_misconceptions": [
       "Assuming there exist a* in A and b* in B with a* = sup A and b* = sup B (false because a supremum need not belong to the set!)",
@@ -440,8 +563,14 @@
     "patch_family": "supremum_two_step",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["direct_proof", "epsilon_delta"],
-    "assumptions": ["$A, B \\subset \\mathbb{R}$ are nonempty and bounded above", "$A + B = \\{a + b : a \\in A, b \\in B\\}$"],
+    "proof_methods": [
+      "direct_proof",
+      "epsilon_delta"
+    ],
+    "assumptions": [
+      "$A, B \\subset \\mathbb{R}$ are nonempty and bounded above",
+      "$A + B = \\{a + b : a \\in A, b \\in B\\}$"
+    ],
     "goal": "Prove both (1) $\\sup A + \\sup B$ is an upper bound of $A + B$, and (2) it is the least upper bound.",
     "mandatory_checks": [
       "Prove Step 1 ($a + b \\le \\sup A + \\sup B$ for all $a \\in A, b \\in B$) without assuming $\\sup A \\in A$",
@@ -454,7 +583,9 @@
         "kind": "theorem",
         "statement_latex": "$M = \\sup S$ iff (1) $\\forall s \\in S,\\ s \\le M$, and (2) $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > M - \\varepsilon$.",
         "when_to_use": "Proving supremum identities when sets may not have maximum elements.",
-        "mandatory_hypotheses": ["Never assume $\\sup A \\in A$"],
+        "mandatory_hypotheses": [
+          "Never assume $\\sup A \\in A$"
+        ],
         "common_trap": "Treating $\\sup A$ as $\\max A$."
       }
     ],
@@ -463,7 +594,9 @@
         "title": "例题：用两步法证明 $\\sup(cA) = c\\sup A$（$c > 0$）",
         "statement_latex": "Let $A \\subset \\mathbb{R}$ be nonempty and bounded above, and let $c > 0$. Prove that $\\sup(cA) = c \\sup A$, where $cA = \\{ca : a \\in A\\}$.",
         "key_idea": "不假设 $\\sup A \\in A$，先证 $c\\sup A$ 是上界，再用 $\\varepsilon/c$ 刻画证它是最小上界。",
-        "short_proof": "Let $\\alpha = \\sup A$. First, for all $a \\in A$, $a \\le \\alpha$ and $c > 0$ give $ca \\le c\\alpha$, so $c\\alpha$ is an upper bound of $cA$. Second, let $\\varepsilon > 0$; since $\\varepsilon/c > 0$, there exists $a \\in A$ with $a > \\alpha - \\frac{\\varepsilon}{c}$. Multiplying by $c > 0$ yields $ca \\in cA$ with $ca > c\\alpha - \\varepsilon$. Hence $\\sup(cA) = c\\alpha$."
+        "short_proof": "Let $\\alpha = \\sup A$. First, for all $a \\in A$, $a \\le \\alpha$ and $c > 0$ give $ca \\le c\\alpha$, so $c\\alpha$ is an upper bound of $cA$. Second, let $\\varepsilon > 0$; since $\\varepsilon/c > 0$, there exists $a \\in A$ with $a > \\alpha - \\frac{\\varepsilon}{c}$. Multiplying by $c > 0$ yields $ca \\in cA$ with $ca > c\\alpha - \\varepsilon$. Hence $\\sup(cA) = c\\alpha$.",
+        "title_en": "Example: Two-Step Proof of $\\sup(cA) = c\\sup A$ ($c > 0$)",
+        "key_idea_en": "Never assume $\\sup A \\in A$; show $c\\sup A$ is an upper bound first, then use $\\varepsilon/c$ to prove it is the least upper bound."
       }
     ],
     "skill_category": "structure_and_definitions",
@@ -477,7 +610,10 @@
     "paired_core_id": "con_core_06",
     "latex_statement": "Let $S = \\left\\{1 - \\frac{1}{n} : n \\in \\mathbb{Z}^+\\right\\}$. Prove directly from the definition (or $\\varepsilon$-characterization) of supremum that $\\sup S = 1$.",
     "answer_type": "proof",
-    "valid_strategies": ["supremum_card", "continuity_ivt_evt"],
+    "valid_strategies": [
+      "supremum_card",
+      "continuity_ivt_evt"
+    ],
     "reference_proof": "Step 1 (Upper bound): for every $n \\in \\mathbb{Z}^+$, we have $\\frac{1}{n} > 0$, so $1 - \\frac{1}{n} < 1 \\le 1$. Thus $1$ is an upper bound of $S$. Step 2 (Least upper bound): let $\\varepsilon > 0$ be arbitrary. By the Archimedean Property, there exists $n \\in \\mathbb{Z}^+$ such that $n > \\frac{1}{\\varepsilon}$, hence $\\frac{1}{n} < \\varepsilon$. For this $n$, the element $s = 1 - \\frac{1}{n} \\in S$ satisfies $s = 1 - \\frac{1}{n} > 1 - \\varepsilon$. Therefore no number smaller than $1$ can be an upper bound of $S$, and we conclude $\\sup S = 1$.",
     "common_misconceptions": [
       "Only computing lim_{n->infty} (1 - 1/n) = 1 without verifying both upper bound and least upper bound",
@@ -486,8 +622,13 @@
     "patch_family": "supremum_two_step",
     "unit_id": "mat137_continuity_and_bounds",
     "domain": "MAT137H5 · Continuity, IVT/EVT & Supremum",
-    "proof_methods": ["direct_proof", "epsilon_delta"],
-    "assumptions": ["$S = \\left\\{1 - \\frac{1}{n} : n \\in \\mathbb{Z}^+\\right\\}$"],
+    "proof_methods": [
+      "direct_proof",
+      "epsilon_delta"
+    ],
+    "assumptions": [
+      "$S = \\left\\{1 - \\frac{1}{n} : n \\in \\mathbb{Z}^+\\right\\}$"
+    ],
     "goal": "Prove (1) $1$ is an upper bound of $S$, and (2) $\\forall \\varepsilon > 0,\\ \\exists s \\in S,\\ s > 1 - \\varepsilon$.",
     "mandatory_checks": [
       "Prove $1 - \\frac{1}{n} \\le 1$ for all $n \\in \\mathbb{Z}^+$ (upper bound step)",
@@ -500,7 +641,9 @@
         "kind": "definition",
         "statement_latex": "Show (1) $s \\le M$ for all $s \\in S$, and (2) for every $\\varepsilon > 0$, $\\exists s \\in S$ with $s > M - \\varepsilon$.",
         "when_to_use": "Concrete supremum proofs for sequence-indexed sets.",
-        "mandatory_hypotheses": ["Complete BOTH steps; upper bound alone is only half the proof"],
+        "mandatory_hypotheses": [
+          "Complete BOTH steps; upper bound alone is only half the proof"
+        ],
         "common_trap": "Just writing $\\lim (1 - 1/n) = 1$ without checking upper-bound + least-upper-bound properties."
       }
     ],

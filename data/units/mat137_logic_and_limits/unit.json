@@ -1,12 +1,19 @@
 {
   "unit_id": "mat137_logic_and_limits",
   "title": "MAT137 · 1. 量词、归纳与极限证明",
+  "title_en": "MAT137 · 1. Quantifiers, Induction & Limit Proofs",
   "domain": "MAT137H5 · Logic, Induction & Limits",
   "description": "专注 UTM MAT137H5 基础证明引擎：epsilon-delta 极限证明与控界、极限不存在、夹逼定理、序列 epsilon-N 与单调有界、数学归纳法。",
+  "description_en": "UTM MAT137H5 foundational proof engine: epsilon-delta limits and bounding, nonexistence of limits, Squeeze Theorem, sequence epsilon-N and Monotone Convergence Theorem, and mathematical induction (6 pairs / 12 proofs).",
   "default_checks": [
     "在 epsilon-delta 证明中严格遵守量词顺序：先任意取 $\\varepsilon > 0$，再给出仅依赖 $\\varepsilon$（不依赖 $x$）的 $\\delta > 0$",
     "非线性极限使用 $\\delta = \\min\\{1, \\dots\\}$ 时，先用 $|x - a| < 1$ 控界再放缩余项因子",
     "数学归纳法必须明确写出基例起始值 $n_0$、归纳假设与归纳步的精确推导"
+  ],
+  "default_checks_en": [
+    "Respect quantifier order in $\\varepsilon$-$\\delta$ proofs: fix arbitrary $\\varepsilon > 0$ first, then choose $\\delta(\\varepsilon) > 0$ independent of $x$",
+    "For nonlinear limits, use $|x - a| < 1$ to bound the extra factor by a constant before setting $\\delta = \\min\\{1, \\dots\\}$",
+    "In induction proofs, verify the exact base case $n_0$, state the inductive hypothesis for a fixed $k \\ge n_0$, and justify the inductive step"
   ],
   "is_builtin": true,
   "course": "MAT137H5",

@@ -1,12 +1,19 @@
 {
   "unit_id": "mat137_derivatives_and_mvt",
   "title": "MAT137 · 3. 导数定义、Rolle/MVT 与单调凸性证明",
+  "title_en": "MAT137 · 3. Derivatives, Rolle & MVT Proofs",
   "domain": "MAT137H5 · Derivatives, Rolle & Mean Value Theorem",
   "description": "专注 UTM MAT137H5 微分中值体系：可微必连续、IVT + Rolle 唯一实根拆分、MVT 经典不等式、零导数恒等与区间连通性、凸性切线不等式、Fermat 极值定理与 L'Hopital 失效陷阱。",
+  "description_en": "UTM MAT137H5 differential theorems: differentiability implies continuity, IVT + Rolle unique-root splits, MVT inequalities, Zero Derivative Theorem on connected intervals, convexity tangent inequalities, Fermat's Theorem, and L'Hopital traps (6 pairs / 12 proofs).",
   "default_checks": [
     "应用 Rolle 定理或 MVT 前必须逐条验证：闭区间 $[a, b]$ 连续、开区间 $(a, b)$ 可微（Rolle 还须 $f(a) = f(b)$）",
     "证明“有且仅有一个实根”必须明确拆成两步：存在性（IVT）与唯一性（Rolle 反证或严格单调）",
     "零导数定理 $f'(x) = 0 \\implies f$ 为常数仅在**单个连通区间**上成立，跨间断点（如 $x=0$）常数可以不同！"
+  ],
+  "default_checks_en": [
+    "Before applying Rolle or MVT, verify continuity on $[a, b]$ and differentiability on $(a, b)$ (plus $f(a) = f(b)$ for Rolle)",
+    "Split 'exactly one real root' proofs explicitly into existence (IVT) and uniqueness (Rolle's Theorem contradiction)",
+    "The Zero Derivative Theorem requires a single connected interval; disconnected domains may have different constants per component"
   ],
   "is_builtin": true,
   "course": "MAT137H5",

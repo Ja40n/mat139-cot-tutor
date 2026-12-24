@@ -6,7 +6,9 @@
     "paired_core_id": null,
     "latex_statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded, and let $P$ and $Q$ be partitions of $[a, b]$ with $P \\subseteq Q$. Prove that $L(f, P) \\le L(f, Q)$ and $U(f, Q) \\le U(f, P)$.",
     "answer_type": "proof",
-    "valid_strategies": ["single_point_refinement_induction"],
+    "valid_strategies": [
+      "single_point_refinement_induction"
+    ],
     "reference_proof": "First consider the single-point case $Q = P \\cup \\{c\\}$ where $P = \\{x_0, \\dots, x_n\\}$ and $c \\in (x_{k-1}, x_k)$ for a unique index $k$. Let $m_k = \\inf_{[x_{k-1}, x_k]} f$, $m' = \\inf_{[x_{k-1}, c]} f$, and $m'' = \\inf_{[c, x_k]} f$. Because $[x_{k-1}, c] \\subseteq [x_{k-1}, x_k]$ and $[c, x_k] \\subseteq [x_{k-1}, x_k]$, shrinking the domain cannot decrease the infimum, so $m_k \\le m'$ and $m_k \\le m''$. Since $c - x_{k-1} > 0$ and $x_k - c > 0$, we obtain $m_k(x_k - x_{k-1}) = m_k(c - x_{k-1}) + m_k(x_k - c) \\le m'(c - x_{k-1}) + m''(x_k - c)$. All other subintervals of $P$ and $Q$ are identical, hence $L(f, P) \\le L(f, Q)$. Symmetrically, with $M_k = \\sup_{[x_{k-1}, x_k]} f$, $M' = \\sup_{[x_{k-1}, c]} f$, and $M'' = \\sup_{[c, x_k]} f$, we have $M' \\le M_k$ and $M'' \\le M_k$, which yields $M'(c - x_{k-1}) + M''(x_k - c) \\le M_k(x_k - x_{k-1})$ and thus $U(f, Q) \\le U(f, P)$. Finally, since $Q \\setminus P$ is finite, let $|Q \\setminus P| = r \\ge 0$. By induction on $r$ (the base case $r = 0$ is trivial since $Q = P$, and adding one point at a time preserves both inequalities), we conclude $L(f, P) \\le L(f, Q)$ and $U(f, Q) \\le U(f, P)$.",
     "common_misconceptions": [
       "Proving only the 1-point addition case without completing the induction on the finite number of added points",
@@ -15,7 +17,10 @@
     "patch_family": "darboux_refinement_induction",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "mathematical_induction"],
+    "proof_methods": [
+      "direct",
+      "mathematical_induction"
+    ],
     "assumptions": [
       "$f: [a, b] \\to \\mathbb{R}$ is bounded, so infima and suprema exist as finite real numbers on every subinterval.",
       "$P \\subseteq Q$ are partitions of $[a, b]$, so $Q \\setminus P$ is a finite set."
@@ -33,16 +38,20 @@
         "kind": "theorem",
         "statement_latex": "若 $\\emptyset \\neq A \\subseteq B$ 且 $B$ 有界，则 $\\inf B \\le \\inf A \\le \\sup A \\le \\sup B$。",
         "when_to_use": "在分划加细中比较大区间与切分后子区间上的 $m_k, M_k$。",
-        "mandatory_hypotheses": ["集合非空且 $f$ 有界"],
+        "mandatory_hypotheses": [
+          "集合非空且 $f$ 有界"
+        ],
         "common_trap": "把子集下确界方向写反（误写成 $\\inf A \\le \\inf B$）。"
       }
     ],
     "worked_examples": [
       {
         "title": "在单个子区间插入中点时上下和的变化",
-        "statement_latex": "设 $f(x) = x^2$ 在 $[0, 2]$ 上，比较 $P = \\{0, 2\\}$ 与加细 $Q = \\{0, 1, 2\\}$ 的 $L(f, P), L(f, Q)$ 与 $U(f, Q), U(f, P)$。",
+        "statement_latex": "For $f(x) = x^2$ on $[0, 2]$, compare $L(f, P), L(f, Q)$ and $U(f, Q), U(f, P)$ for $P = \\{0, 2\\}$ and its refinement $Q = \\{0, 1, 2\\}$.",
         "key_idea": "切分后 $[0, 1]$ 与 $[1, 2]$ 都是 $[0, 2]$ 的子集，子集下确界不小于原下确界、上确界不大于原上确界。",
-        "short_proof": "在 $[0, 2]$ 上 $m = 0, M = 4$，故 $L(f, P) = 0, U(f, P) = 8$。在 $Q$ 上：$[0, 1]$ 得 $m_1 = 0, M_1 = 1$，$[1, 2]$ 得 $m_2 = 1, M_2 = 4$，故 $L(f, Q) = 0 \\cdot 1 + 1 \\cdot 1 = 1 \\ge 0$，$U(f, Q) = 1 \\cdot 1 + 4 \\cdot 1 = 5 \\le 8$。"
+        "short_proof": "On $[0, 2]$, $m = 0$ and $M = 4$, so $L(f, P) = 0$ and $U(f, P) = 8$. On $Q$: $[0, 1]$ gives $m_1 = 0, M_1 = 1$, and $[1, 2]$ gives $m_2 = 1, M_2 = 4$, so $L(f, Q) = 0\\cdot 1 + 1\\cdot 1 = 1 \\ge 0$ and $U(f, Q) = 1\\cdot 1 + 4\\cdot 1 = 5 \\le 8$.",
+        "title_en": "Example: Upper & Lower Sums When Inserting a Midpoint",
+        "key_idea_en": "Both $[0, 1]$ and $[1, 2]$ are subsets of $[0, 2]$, so subset infima never decrease and subset suprema never increase."
       }
     ],
     "reference_status": "curated",
@@ -57,7 +66,9 @@
     "paired_core_id": "dar_core_01",
     "latex_statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded. Prove that for any two partitions $P_1$ and $P_2$ of $[a, b]$, $L(f, P_1) \\le U(f, P_2)$, and deduce that $\\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f$.",
     "answer_type": "proof",
-    "valid_strategies": ["common_refinement"],
+    "valid_strategies": [
+      "common_refinement"
+    ],
     "reference_proof": "Let $P_1$ and $P_2$ be arbitrary partitions of $[a, b]$, and set their common refinement $Q = P_1 \\cup P_2$. Since $P_1 \\subseteq Q$ and $P_2 \\subseteq Q$, the Refinement Lemma yields $L(f, P_1) \\le L(f, Q)$ and $U(f, Q) \\le U(f, P_2)$. On every subinterval of $Q$, the infimum is at most the supremum ($m_i \\le M_i$) and $\\Delta x_i > 0$, so $L(f, Q) \\le U(f, Q)$. Combining the inequalities gives $L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2)$. Now fix $P_2$: $U(f, P_2)$ is an upper bound for the set $\\{L(f, P_1) : P_1 \\text{ partition}\\}$, so its supremum satisfies $\\underline{\\int_a^b} f \\le U(f, P_2)$. Because $P_2$ was arbitrary, $\\underline{\\int_a^b} f$ is a lower bound for $\\{U(f, P_2) : P_2 \\text{ partition}\\}$, hence $\\underline{\\int_a^b} f \\le \\inf_{P_2} U(f, P_2) = \\overline{\\int_a^b} f$.",
     "common_misconceptions": [
       "Assuming $P_1 \\subseteq P_2$ without forming the common refinement $Q = P_1 \\cup P_2$",
@@ -66,7 +77,10 @@
     "patch_family": "darboux_refinement_induction",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "supremum_infimum"],
+    "proof_methods": [
+      "direct",
+      "supremum_infimum"
+    ],
     "assumptions": [
       "$f$ is bounded on $[a, b]$.",
       "$P_1, P_2$ are arbitrary partitions of $[a, b]$."
@@ -84,7 +98,9 @@
         "kind": "technique",
         "statement_latex": "对任意两分划 $P_1, P_2$，令 $Q = P_1 \\cup P_2$，则 $L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2)$。",
         "when_to_use": "比较两个无关分划的上下和，进而比较下积分与上积分。",
-        "mandatory_hypotheses": ["$f$ 有界，且分划并集仍为有限点集"],
+        "mandatory_hypotheses": [
+          "$f$ 有界，且分划并集仍为有限点集"
+        ],
         "common_trap": "漏掉固定一个变量再取 $\\sup$ / $\\inf$ 的两步量词论证。"
       }
     ],
@@ -101,7 +117,9 @@
     "paired_core_id": null,
     "latex_statement": "Using Darboux sums (without the Fundamental Theorem of Calculus), prove that $f(x) = 2x + 1$ is integrable on $[0, 1]$ and that $\\int_0^1 (2x + 1)\\,dx = 2$.",
     "answer_type": "proof",
-    "valid_strategies": ["regular_partition_darboux_sums"],
+    "valid_strategies": [
+      "regular_partition_darboux_sums"
+    ],
     "reference_proof": "Clearly $f(x) = 2x + 1$ is bounded on $[0, 1]$ (with $1 \\le f(x) \\le 3$) and strictly increasing. For each integer $n \\ge 1$, let $P_n = \\left\\{0, \\frac{1}{n}, \\frac{2}{n}, \\dots, 1\\right\\}$ be the regular partition with $x_i = \\frac{i}{n}$ and $\\Delta x_i = \\frac{1}{n}$. Since $f$ is increasing on each subinterval $[x_{i-1}, x_i]$, we have $m_i = f(x_{i-1}) = \\frac{2(i-1)}{n} + 1$ and $M_i = f(x_i) = \\frac{2i}{n} + 1$. Using $\\sum_{i=1}^n i = \\frac{n(n+1)}{2}$ and $\\sum_{i=1}^n (i-1) = \\frac{n(n-1)}{2}$, we compute $L(f, P_n) = \\frac{1}{n} \\sum_{i=1}^n \\left(\\frac{2(i-1)}{n} + 1\\right) = \\frac{2}{n^2} \\cdot \\frac{n(n-1)}{2} + 1 = 2 - \\frac{1}{n}$ and $U(f, P_n) = \\frac{1}{n} \\sum_{i=1}^n \\left(\\frac{2i}{n} + 1\\right) = \\frac{2}{n^2} \\cdot \\frac{n(n+1)}{2} + 1 = 2 + \\frac{1}{n}$. Thus for every $n \\ge 1$, $2 - \\frac{1}{n} = L(f, P_n) \\le \\underline{\\int_0^1} f \\le \\overline{\\int_0^1} f \\le U(f, P_n) = 2 + \\frac{1}{n}$. Taking $n \\to \\infty$ (equivalently, given $\\varepsilon > 0$ choose $n > \\frac{2}{\\varepsilon}$ so $U(f, P_n) - L(f, P_n) = \\frac{2}{n} < \\varepsilon$) gives $\\underline{\\int_0^1} f = \\overline{\\int_0^1} f = 2$. Hence $f$ is integrable on $[0, 1]$ and $\\int_0^1 (2x + 1)\\,dx = 2$.",
     "common_misconceptions": [
       "Using an antiderivative $x^2 + x$ (FTC) when the problem requires a proof from Darboux sums",
@@ -110,7 +128,10 @@
     "patch_family": "darboux_explicit_regular_partition",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "squeeze_theorem"],
+    "proof_methods": [
+      "direct",
+      "squeeze_theorem"
+    ],
     "assumptions": [
       "$f(x) = 2x + 1$ on $[0, 1]$ is bounded and strictly increasing.",
       "FTC cannot be invoked."
@@ -128,16 +149,20 @@
         "kind": "benchmark",
         "statement_latex": "$\\sum_{i=1}^n i = \\frac{n(n+1)}{2}$，$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$；单调递增时 $m_i = f(x_{i-1}),\\; M_i = f(x_i)$。",
         "when_to_use": "用定义证明多项式在闭区间上的可积性与积分值。",
-        "mandatory_hypotheses": ["验证 $f$ 在子区间上的单调性以确定极值在端点取到"],
+        "mandatory_hypotheses": [
+          "验证 $f$ 在子区间上的单调性以确定极值在端点取到"
+        ],
         "common_trap": "把 $\\sum_{i=1}^n (i-1)$ 错算成 $\\frac{n(n+1)}{2}$。"
       }
     ],
     "worked_examples": [
       {
         "title": "用 Darboux 定义证明 $\\int_0^2 3x\\,dx = 6$",
-        "statement_latex": "仅用 Darboux 上下和定义，证明 $h(x) = 3x$ 在 $[0, 2]$ 上可积且 $\\int_0^2 3x\\,dx = 6$。",
+        "statement_latex": "Using only the Darboux definition, prove that $h(x) = 3x$ is integrable on $[0, 2]$ and $\\int_0^2 3x\\,dx = 6$.",
         "key_idea": "取 $n$ 等分划 $x_i = \\frac{2i}{n}$，由单调递增得 $m_i = h(x_{i-1}), M_i = h(x_i)$，上下和同时夹向 $6$。",
-        "short_proof": "令 $P_n = \\{\\frac{2i}{n}\\}_{i=0}^n$，$\\Delta x_i = \\frac{2}{n}$。因 $h$ 递增，$L(h, P_n) = \\frac{2}{n}\\sum_{i=1}^n 3\\frac{2(i-1)}{n} = \\frac{12}{n^2}\\cdot\\frac{n(n-1)}{2} = 6 - \\frac{6}{n}$，$U(h, P_n) = \\frac{12}{n^2}\\cdot\\frac{n(n+1)}{2} = 6 + \\frac{6}{n}$。由于 $6 - \\frac{6}{n} \\le \\underline{\\int_0^2} h \\le \\overline{\\int_0^2} h \\le 6 + \\frac{6}{n}$ 对一切 $n \\ge 1$ 成立，令 $n \\to \\infty$ 即得 $\\underline{\\int_0^2} h = \\overline{\\int_0^2} h = 6$。"
+        "short_proof": "Let $P_n = \\{\\frac{2i}{n}\\}_{i=0}^n$ with $\\Delta x_i = \\frac{2}{n}$. Since $h$ is increasing, $L(h, P_n) = \\frac{2}{n}\\sum_{i=1}^n 3\\cdot\\frac{2(i-1)}{n} = 6 - \\frac{6}{n}$ and $U(h, P_n) = \\frac{2}{n}\\sum_{i=1}^n 3\\cdot\\frac{2i}{n} = 6 + \\frac{6}{n}$. Since $6 - \\frac{6}{n} \\le \\underline{\\int_0^2} h \\le \\overline{\\int_0^2} h \\le 6 + \\frac{6}{n}$ for all $n \\ge 1$, letting $n \\to \\infty$ gives $\\underline{\\int_0^2} h = \\overline{\\int_0^2} h = 6$.",
+        "title_en": "Example: Proving $\\int_0^2 3x\\,dx = 6$ via Darboux Sums",
+        "key_idea_en": "Take the uniform partition $x_i = \\frac{2i}{n}$; by monotonicity $m_i = h(x_{i-1})$ and $M_i = h(x_i)$, squeezing both sums to $6$."
       }
     ],
     "reference_status": "curated",
@@ -152,7 +177,9 @@
     "paired_core_id": "dar_core_02",
     "latex_statement": "Using Darboux sums (without the Fundamental Theorem of Calculus), prove that $f(x) = x^2$ is integrable on $[0, 1]$ and that $\\int_0^1 x^2\\,dx = \\frac{1}{3}$.",
     "answer_type": "proof",
-    "valid_strategies": ["regular_partition_darboux_sums"],
+    "valid_strategies": [
+      "regular_partition_darboux_sums"
+    ],
     "reference_proof": "On $[0, 1]$, $f(x) = x^2$ is bounded ($0 \\le f(x) \\le 1$) and strictly increasing. For each integer $n \\ge 1$, take the regular partition $P_n = \\left\\{\\frac{i}{n} : 0 \\le i \\le n\\right\\}$ with $\\Delta x_i = \\frac{1}{n}$. By monotonicity on $[\\frac{i-1}{n}, \\frac{i}{n}]$, $m_i = \\left(\\frac{i-1}{n}\\right)^2$ and $M_i = \\left(\\frac{i}{n}\\right)^2$. Using $\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$, we obtain $U(f, P_n) = \\frac{1}{n^3} \\sum_{i=1}^n i^2 = \\frac{(n+1)(2n+1)}{6n^2} = \\frac{1}{3} + \\frac{1}{2n} + \\frac{1}{6n^2}$ and $L(f, P_n) = \\frac{1}{n^3} \\sum_{j=0}^{n-1} j^2 = \\frac{(n-1)(2n-1)}{6n^2} = \\frac{1}{3} - \\frac{1}{2n} + \\frac{1}{6n^2}$. For every $n \\ge 1$, $L(f, P_n) \\le \\underline{\\int_0^1} f \\le \\overline{\\int_0^1} f \\le U(f, P_n)$. As $n \\to \\infty$, both $L(f, P_n)$ and $U(f, P_n)$ converge to $\\frac{1}{3}$, so $\\underline{\\int_0^1} f = \\overline{\\int_0^1} f = \\frac{1}{3}$. Thus $f$ is integrable on $[0, 1]$ with integral $\\frac{1}{3}$.",
     "common_misconceptions": [
       "Applying FTC ($[x^3/3]_0^1$) instead of Darboux sums",
@@ -161,7 +188,10 @@
     "patch_family": "darboux_explicit_regular_partition",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "squeeze_theorem"],
+    "proof_methods": [
+      "direct",
+      "squeeze_theorem"
+    ],
     "assumptions": [
       "$f(x) = x^2$ on $[0, 1]$ is bounded and strictly increasing."
     ],
@@ -178,7 +208,9 @@
         "kind": "benchmark",
         "statement_latex": "$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{6}$，$\\sum_{j=0}^{n-1} j^2 = \\frac{(n-1)n(2n-1)}{6}$。",
         "when_to_use": "计算 $x^2$ 在等分划上的 Darboux 上下和。",
-        "mandatory_hypotheses": ["需先确认在 $[0, 1]$ 上递增"],
+        "mandatory_hypotheses": [
+          "需先确认在 $[0, 1]$ 上递增"
+        ],
         "common_trap": "在负区间上误以为 $x^2$ 依然递增。"
       }
     ],
@@ -195,7 +227,9 @@
     "paired_core_id": null,
     "latex_statement": "Define $f: [0, 1] \\to \\mathbb{R}$ by $f(x) = 1$ if $x \\in \\mathbb{Q}$ and $f(x) = 0$ if $x \\notin \\mathbb{Q}$. Prove that $f$ is not Darboux integrable on $[0, 1]$.",
     "answer_type": "proof",
-    "valid_strategies": ["density_of_rationals_and_irrationals"],
+    "valid_strategies": [
+      "density_of_rationals_and_irrationals"
+    ],
     "reference_proof": "Clearly $f$ is bounded on $[0, 1]$ since $0 \\le f(x) \\le 1$. Let $P = \\{x_0, x_1, \\dots, x_n\\}$ be an arbitrary partition of $[0, 1]$. On every subinterval $[x_{i-1}, x_i]$, we have $x_{i-1} < x_i$. By the density of $\\mathbb{Q}$ in $\\mathbb{R}$, there exists $q_i \\in [x_{i-1}, x_i] \\cap \\mathbb{Q}$, so $f(q_i) = 1$, and since $f(x) \\le 1$ everywhere we have $M_i = \\sup_{[x_{i-1}, x_i]} f = 1$. By the density of $\\mathbb{R} \\setminus \\mathbb{Q}$ in $\\mathbb{R}$, there exists $r_i \\in [x_{i-1}, x_i] \\setminus \\mathbb{Q}$, so $f(r_i) = 0$, and since $f(x) \\ge 0$ everywhere we have $m_i = \\inf_{[x_{i-1}, x_i]} f = 0$. Therefore $L(f, P) = \\sum_{i=1}^n 0 \\cdot \\Delta x_i = 0$ and $U(f, P) = \\sum_{i=1}^n 1 \\cdot \\Delta x_i = x_n - x_0 = 1$. Since $P$ was arbitrary, $\\underline{\\int_0^1} f = \\sup_P L(f, P) = 0$ and $\\overline{\\int_0^1} f = \\inf_P U(f, P) = 1$. Because $0 \\neq 1$, $f$ is not Darboux integrable on $[0, 1]$.",
     "common_misconceptions": [
       "Testing only a regular partition $P_n$ instead of an arbitrary partition $P$",
@@ -204,7 +238,10 @@
     "patch_family": "darboux_density_nonintegrable",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "density_argument"],
+    "proof_methods": [
+      "direct",
+      "density_argument"
+    ],
     "assumptions": [
       "$f(x) = 1$ for $x \\in \\mathbb{Q} \\cap [0, 1]$ and $f(x) = 0$ for $x \\in [0, 1] \\setminus \\mathbb{Q}$.",
       "$\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$ are dense in $\\mathbb{R}$."
@@ -222,16 +259,20 @@
         "kind": "theorem",
         "statement_latex": "对任意实数 $u < v$，开区间 $(u, v)$ 内既存在有理数 $q \\in \\mathbb{Q}$，也存在无理数 $r \\in \\mathbb{R} \\setminus \\mathbb{Q}$。",
         "when_to_use": "在分段有理/无理函数上计算任意分划子区间的 $m_i$ 与 $M_i$。",
-        "mandatory_hypotheses": ["子区间端点严格满足 $x_{i-1} < x_i$"],
+        "mandatory_hypotheses": [
+          "子区间端点严格满足 $x_{i-1} < x_i$"
+        ],
         "common_trap": "忘记说明 $P$ 是任意分划导致只排除了某一列分划。"
       }
     ],
     "worked_examples": [
       {
         "title": "常值有理/无理分段函数在 $[0, 3]$ 上不可积",
-        "statement_latex": "设 $h(x) = 5$ 若 $x \\in \\mathbb{Q}$，$h(x) = 2$ 若 $x \\notin \\mathbb{Q}$，证明 $h$ 在 $[0, 3]$ 上不可积。",
+        "statement_latex": "Define $h(x) = 5$ for $x \\in \\mathbb{Q}$ and $h(x) = 2$ for $x \\notin \\mathbb{Q}$. Prove that $h$ is not Darboux integrable on $[0, 3]$.",
         "key_idea": "对任意分划 $P$，每个子区间都同时含有理数和无理数，故 $m_i = 2, M_i = 5$，上下积分分别为 $6$ 和 $15$。",
-        "short_proof": "任取 $[0, 3]$ 的分划 $P = \\{x_0, \\dots, x_n\\}$。在每段 $[x_{i-1}, x_i]$ 上因 $x_{i-1} < x_i$，由稠密性必含至少一个有理数与一个无理数，且 $2 \\le h(x) \\le 5$，故 $m_i = 2, M_i = 5$。因此 $L(h, P) = 2(3-0) = 6$，$U(h, P) = 5(3-0) = 15$。因 $P$ 任意，下积分 $6 \\neq 15$ 上积分，故不可积。"
+        "short_proof": "Let $P = \\{x_0, \\dots, x_n\\}$ be an arbitrary partition of $[0, 3]$. Since $x_{i-1} < x_i$, density of $\\mathbb{Q}$ and $\\mathbb{R}\\setminus\\mathbb{Q}$ implies each subinterval $[x_{i-1}, x_i]$ has $m_i = 2$ and $M_i = 5$. Thus $L(h, P) = 2(3 - 0) = 6$ and $U(h, P) = 5(3 - 0) = 15$. Because $P$ was arbitrary, $\\underline{\\int_0^3} h = 6 \\neq 15 = \\overline{\\int_0^3} h$, so $h$ is not integrable.",
+        "title_en": "Example: Non-Integrability of a Rational/Irrational Step Function on $[0, 3]$",
+        "key_idea_en": "Every subinterval of an arbitrary partition $P$ contains both rationals and irrationals, forcing $m_i = 2$ and $M_i = 5$ everywhere."
       }
     ],
     "reference_status": "curated",
@@ -246,7 +287,9 @@
     "paired_core_id": "dar_core_03",
     "latex_statement": "Define $g: [0, 1] \\to \\mathbb{R}$ by $g(x) = x$ if $x \\in \\mathbb{Q}$ and $g(x) = 0$ if $x \\notin \\mathbb{Q}$. Prove that $g$ is not Darboux integrable on $[0, 1]$.",
     "answer_type": "proof",
-    "valid_strategies": ["density_of_rationals_and_irrationals"],
+    "valid_strategies": [
+      "density_of_rationals_and_irrationals"
+    ],
     "reference_proof": "Note $0 \\le g(x) \\le 1$ on $[0, 1]$, so $g$ is bounded. Let $P = \\{x_0, x_1, \\dots, x_n\\}$ be an arbitrary partition of $[0, 1]$. On each subinterval $[x_{i-1}, x_i]$ ($x_{i-1} < x_i$), there exists an irrational point $r_i \\in [x_{i-1}, x_i]$, so $g(r_i) = 0$ and hence $m_i = \\inf_{[x_{i-1}, x_i]} g = 0$, giving $L(g, P) = 0$ for every partition $P$, so $\\underline{\\int_0^1} g = 0$. On the other hand, by density of $\\mathbb{Q}$, there exist rationals arbitrarily close to $x_i$ inside $[x_{i-1}, x_i]$ while $g(x) \\le x \\le x_i$ on $[x_{i-1}, x_i]$, so $M_i = \\sup_{[x_{i-1}, x_i]} g = x_i$. Hence $U(g, P) = \\sum_{i=1}^n x_i \\Delta x_i = U(h, P)$ where $h(x) = x$ is integrable on $[0, 1]$ with $\\int_0^1 x\\,dx = \\frac{1}{2}$. Therefore $U(g, P) = U(h, P) \\ge \\int_0^1 x\\,dx = \\frac{1}{2}$ for every partition $P$, yielding $\\overline{\\int_0^1} g \\ge \\frac{1}{2} > 0 = \\underline{\\int_0^1} g$. Hence $g$ is not Darboux integrable on $[0, 1]$.",
     "common_misconceptions": [
       "Assuming $x_i$ itself must be rational to claim $M_i = x_i$ instead of using density of $\\mathbb{Q}$ approaching $x_i$",
@@ -255,7 +298,10 @@
     "patch_family": "darboux_density_nonintegrable",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "density_argument"],
+    "proof_methods": [
+      "direct",
+      "density_argument"
+    ],
     "assumptions": [
       "$g(x) = x$ on $\\mathbb{Q} \\cap [0, 1]$ and $g(x) = 0$ on $[0, 1] \\setminus \\mathbb{Q}$."
     ],
@@ -272,7 +318,9 @@
         "kind": "theorem",
         "statement_latex": "即便右端点 $x_i$ 为无理数，由 $\\mathbb{Q}$ 的稠密性存在有理数任意逼近 $x_i$，故 $\\sup_{[x_{i-1}, x_i]} g = x_i$。",
         "when_to_use": "非恒定有理/无理分段函数在任意分划上求 $M_i$。",
-        "mandatory_hypotheses": ["注意不可假设端点 $x_i$ 本身是有理数"],
+        "mandatory_hypotheses": [
+          "注意不可假设端点 $x_i$ 本身是有理数"
+        ],
         "common_trap": "误写 $g(x_i) = x_i$ 当作上确界被端点取到。"
       }
     ],
@@ -289,7 +337,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove that if $f: [a, b] \\to \\mathbb{R}$ is monotone increasing (i.e., $x \\le y \\implies f(x) \\le f(y)$), then $f$ is Darboux integrable on $[a, b]$.",
     "answer_type": "proof",
-    "valid_strategies": ["darboux_epsilon_telescoping"],
+    "valid_strategies": [
+      "darboux_epsilon_telescoping"
+    ],
     "reference_proof": "First, $f$ is bounded on $[a, b]$ because $f(a) \\le f(x) \\le f(b)$ for all $x \\in [a, b]$. Let $\\varepsilon > 0$ be arbitrary. If $f(b) = f(a)$, then $f$ is constant on $[a, b]$, so for the trivial partition $P = \\{a, b\\}$ we have $U(f, P) - L(f, P) = 0 < \\varepsilon$. Otherwise $f(b) - f(a) > 0$. Choose an integer $n \\ge 1$ such that $\\frac{(b - a)(f(b) - f(a))}{n} < \\varepsilon$ (possible by the Archimedean property), and let $P_n$ be the regular partition with $x_i = a + i\\frac{b - a}{n}$ and $\\Delta x_i = \\frac{b - a}{n}$. Because $f$ is increasing on each subinterval $[x_{i-1}, x_i]$, we have $m_i = f(x_{i-1})$ and $M_i = f(x_i)$. Hence $U(f, P_n) - L(f, P_n) = \\sum_{i=1}^n (f(x_i) - f(x_{i-1})) \\frac{b - a}{n} = \\frac{b - a}{n}(f(x_n) - f(x_0)) = \\frac{(b - a)(f(b) - f(a))}{n} < \\varepsilon$ by telescoping. By the Darboux $\\varepsilon$-criterion, $f$ is integrable on $[a, b]$.",
     "common_misconceptions": [
       "Dividing by $f(b) - f(a)$ without handling the constant case $f(b) = f(a)$",
@@ -298,7 +348,10 @@
     "patch_family": "darboux_monotone_telescoping",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "epsilon_criterion"],
+    "proof_methods": [
+      "direct",
+      "epsilon_criterion"
+    ],
     "assumptions": [
       "$f: [a, b] \\to \\mathbb{R}$ is monotone increasing on $[a, b]$ with $a < b$."
     ],
@@ -315,16 +368,20 @@
         "kind": "theorem",
         "statement_latex": "有界函数 $f$ 在 $[a, b]$ 上可积 $\\iff \\forall \\varepsilon > 0,\\; \\exists$ 分划 $P$ 使 $U(f, P) - L(f, P) < \\varepsilon$。",
         "when_to_use": "证明一类函数（单调、Lipschitz、连续等）可积而无需知道具体积分值。",
-        "mandatory_hypotheses": ["$f$ 有界；先任取 $\\varepsilon > 0$ 再构造 $P$"],
+        "mandatory_hypotheses": [
+          "$f$ 有界；先任取 $\\varepsilon > 0$ 再构造 $P$"
+        ],
         "common_trap": "忘记处理 $f(b) = f(a)$ 导致分母为零。"
       }
     ],
     "worked_examples": [
       {
         "title": "单调递减函数在 $[0, 1]$ 上可积",
-        "statement_latex": "设 $h: [0, 1] \\to \\mathbb{R}$ 单调递减，证明 $h$ 在 $[0, 1]$ 上可积。",
+        "statement_latex": "Suppose $h: [0, 1] \\to \\mathbb{R}$ is monotone decreasing. Prove using the Darboux criterion that $h$ is integrable on $[0, 1]$.",
         "key_idea": "递减时左端点是上确界 $M_i = h(x_{i-1})$、右端点是下确界 $m_i = h(x_i)$，等分划差值裂项成 $\\frac{h(0) - h(1)}{n}$。",
-        "short_proof": "由递减知 $h(1) \\le h(x) \\le h(0)$，故 $h$ 有界。任取 $\\varepsilon > 0$，取正整数 $n > \\frac{h(0) - h(1) + 1}{\\varepsilon}$ 并作 $n$ 等分划 $P_n$。每段上 $M_i = h(x_{i-1}), m_i = h(x_i)$，故 $U(h, P_n) - L(h, P_n) = \\frac{1}{n}\\sum_{i=1}^n (h(x_{i-1}) - h(x_i)) = \\frac{h(0) - h(1)}{n} < \\varepsilon$。由 $\\varepsilon$-准则得 $h$ 可积。"
+        "short_proof": "Since $h$ is decreasing, $h(1) \\le h(x) \\le h(0)$ on $[0, 1]$, so $h$ is bounded. Let $\\varepsilon > 0$ and pick $n \\in \\mathbb{Z}^+$ with $n > \\frac{h(0) - h(1) + 1}{\\varepsilon}$. For the uniform partition $P_n$, $M_i = h(x_{i-1})$ and $m_i = h(x_i)$, giving $U(h, P_n) - L(h, P_n) = \\frac{1}{n}\\sum_{i=1}^n (h(x_{i-1}) - h(x_i)) = \\frac{h(0) - h(1)}{n} < \\varepsilon$. By the Darboux criterion, $h$ is integrable.",
+        "title_en": "Example: Integrability of a Monotone Decreasing Function on $[0, 1]$",
+        "key_idea_en": "For decreasing $h$, $M_i = h(x_{i-1})$ and $m_i = h(x_i)$, so the uniform-partition gap telescopes to $\\frac{h(0) - h(1)}{n}$."
       }
     ],
     "reference_status": "curated",
@@ -339,7 +396,9 @@
     "paired_core_id": "dar_core_04",
     "latex_statement": "Suppose $f: [a, b] \\to \\mathbb{R}$ is Lipschitz with constant $K \\ge 0$, meaning $|f(x) - f(y)| \\le K|x - y|$ for all $x, y \\in [a, b]$. Prove using the Darboux $\\varepsilon$-criterion that $f$ is integrable on $[a, b]$.",
     "answer_type": "proof",
-    "valid_strategies": ["darboux_epsilon_lipschitz"],
+    "valid_strategies": [
+      "darboux_epsilon_lipschitz"
+    ],
     "reference_proof": "First, $f$ is bounded on $[a, b]$: for any $x \\in [a, b]$, $|f(x)| \\le |f(a)| + |f(x) - f(a)| \\le |f(a)| + K(b - a)$. Let $\\varepsilon > 0$ be arbitrary. Choose an integer $n \\ge 1$ such that $\\frac{(K + 1)(b - a)^2}{n} < \\varepsilon$, and let $P_n$ be the regular partition with $\\Delta x_i = \\frac{b - a}{n}$. On each subinterval $[x_{i-1}, x_i]$, for any $u, v \\in [x_{i-1}, x_i]$ we have $f(u) - f(v) \\le K|u - v| \\le K \\frac{b - a}{n}$, so $f(u) \\le f(v) + K\\frac{b-a}{n}$. Taking the supremum over $u$ and infimum over $v$ gives $M_i - m_i \\le K \\frac{b - a}{n}$. Summing over $i = 1, \\dots, n$ yields $U(f, P_n) - L(f, P_n) = \\sum_{i=1}^n (M_i - m_i)\\frac{b - a}{n} \\le \\sum_{i=1}^n K\\frac{(b - a)^2}{n^2} = \\frac{K(b - a)^2}{n} < \\varepsilon$. By the Darboux $\\varepsilon$-criterion, $f$ is integrable on $[a, b]$.",
     "common_misconceptions": [
       "Dividing by $K$ without guarding against $K = 0$",
@@ -348,7 +407,10 @@
     "patch_family": "darboux_monotone_telescoping",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "epsilon_criterion"],
+    "proof_methods": [
+      "direct",
+      "epsilon_criterion"
+    ],
     "assumptions": [
       "$|f(x) - f(y)| \\le K|x - y|$ for all $x, y \\in [a, b]$ with $K \\ge 0$."
     ],
@@ -365,7 +427,9 @@
         "kind": "technique",
         "statement_latex": "若对任意 $u, v \\in I$ 有 $f(u) - f(v) \\le C$，则 $\\sup_I f - \\inf_I f \\le C$。",
         "when_to_use": "非单调函数（如 Lipschitz 或一致连续函数）在子区间上控制 $M_i - m_i$。",
-        "mandatory_hypotheses": ["对子区间内任意两点 $u, v$ 均成立"],
+        "mandatory_hypotheses": [
+          "对子区间内任意两点 $u, v$ 均成立"
+        ],
         "common_trap": "漏用 $K+1$ 导致 $K=0$ 时除零。"
       }
     ],
@@ -382,7 +446,9 @@
     "paired_core_id": null,
     "latex_statement": "Fix $c \\in (0, 1)$ and define $f: [0, 1] \\to \\mathbb{R}$ by $f(c) = 1$ and $f(x) = 0$ for all $x \\neq c$. Prove using Darboux sums that $f$ is integrable on $[0, 1]$ and $\\int_0^1 f(x)\\,dx = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["narrow_cage_partition"],
+    "valid_strategies": [
+      "narrow_cage_partition"
+    ],
     "reference_proof": "Clearly $0 \\le f(x) \\le 1$ on $[0, 1]$, so $f$ is bounded. For any partition $P$ of $[0, 1]$, every subinterval $[x_{i-1}, x_i]$ has positive length and hence contains points distinct from $c$, so $m_i = 0$ and $L(f, P) = 0$. Thus $\\underline{\\int_0^1} f = 0$. Now let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\min\\left\\{\\frac{c}{2}, \\frac{1 - c}{2}, \\frac{\\varepsilon}{4}\\right\\} > 0$, so $0 < c - \\delta < c + \\delta < 1$. Consider the partition $P = \\{0, c - \\delta, c + \\delta, 1\\}$. On $[0, c - \\delta]$ and $[c + \\delta, 1]$, $f$ is identically $0$, so $M_1 = M_3 = 0$. On $[c - \\delta, c + \\delta]$, $M_2 = 1$ and the interval length is $2\\delta$. Therefore $U(f, P) = 0 + 1 \\cdot (2\\delta) + 0 = 2\\delta \\le \\frac{\\varepsilon}{2} < \\varepsilon$, and $U(f, P) - L(f, P) = 2\\delta < \\varepsilon$. Since $\\varepsilon > 0$ was arbitrary, $0 = \\underline{\\int_0^1} f \\le \\overline{\\int_0^1} f \\le U(f, P) < \\varepsilon$ forces $\\overline{\\int_0^1} f = 0$. Hence $f$ is integrable on $[0, 1]$ and $\\int_0^1 f(x)\\,dx = 0$.",
     "common_misconceptions": [
       "Choosing $c - \\delta$ or $c + \\delta$ without ensuring both lie strictly inside $(0, 1)$",
@@ -391,7 +457,10 @@
     "patch_family": "darboux_narrow_cage_partition",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "epsilon_criterion"],
+    "proof_methods": [
+      "direct",
+      "epsilon_criterion"
+    ],
     "assumptions": [
       "$c \\in (0, 1)$, $f(c) = 1$, and $f(x) = 0$ for $x \\in [0, 1] \\setminus \\{c\\}$."
     ],
@@ -408,16 +477,20 @@
         "kind": "technique",
         "statement_latex": "将异常点 $c$ 罩在宽度 $< \\frac{\\varepsilon}{2M}$ 的小区间 $[c-\\delta, c+\\delta] \\subset (a, b)$ 内，其余区间振幅为 $0$。",
         "when_to_use": "有限个间断点或阶跃函数的 Darboux 可积性证明。",
-        "mandatory_hypotheses": ["必须确保 $a < c - \\delta < c + \\delta < b$，不越出闭区间边界"],
+        "mandatory_hypotheses": [
+          "必须确保 $a < c - \\delta < c + \\delta < b$，不越出闭区间边界"
+        ],
         "common_trap": "直接写 $P = \\{0, c - \\varepsilon/2, c + \\varepsilon/2, 1\\}$，当 $\\varepsilon$ 很大时端点顺序颠倒甚至越出 $[0, 1]$！"
       }
     ],
     "worked_examples": [
       {
         "title": "端点跳变单点函数在 $[0, 1]$ 上可积且积分为 $0$",
-        "statement_latex": "设 $h(0) = 5$ 且对所有 $x \\in (0, 1]$ 有 $h(x) = 0$，用 Darboux 定义证明 $\\int_0^1 h(x)\\,dx = 0$。",
+        "statement_latex": "Let $h(0) = 5$ and $h(x) = 0$ for all $x \\in (0, 1]$. Prove from the Darboux definition that $h$ is integrable on $[0, 1]$ with $\\int_0^1 h(x)\\,dx = 0$.",
         "key_idea": "异常点在左端点 $0$，只需构造两段分划 $P = \\{0, \\delta, 1\\}$，使 $5\\delta < \\varepsilon$ 且 $\\delta < 1$。",
-        "short_proof": "对任意分划 $P$，每段都含正数故 $m_i = 0$，$L(h, P) = 0$。任取 $\\varepsilon > 0$，取 $\\delta = \\min\\left\\{\\frac{1}{2}, \\frac{\\varepsilon}{10}\\right\\} \\in (0, 1)$，作分划 $P = \\{0, \\delta, 1\\}$。则 $M_1 = 5, M_2 = 0$，故 $U(h, P) = 5\\delta \\le \\frac{\\varepsilon}{2} < \\varepsilon$。由此得 $0 = \\underline{\\int_0^1} h = \\overline{\\int_0^1} h$。"
+        "short_proof": "For every partition $P$, each subinterval contains positive points, so $m_i = 0$ and $L(h, P) = 0$. Given $\\varepsilon > 0$, choose $\\delta = \\min\\left\\{\\frac{1}{2}, \\frac{\\varepsilon}{10}\\right\\} \\in (0, 1)$ and set $P = \\{0, \\delta, 1\\}$. Then $M_1 = 5$ and $M_2 = 0$, so $U(h, P) = 5\\delta \\le \\frac{\\varepsilon}{2} < \\varepsilon$. Hence $0 = \\underline{\\int_0^1} h = \\overline{\\int_0^1} h$.",
+        "title_en": "Example: Single Endpoint Spike Has Integral $0$",
+        "key_idea_en": "Trap the single outlier at $x = 0$ inside a two-piece partition $P = \\{0, \\delta, 1\\}$ with $5\\delta < \\varepsilon$ and $\\delta < 1$."
       }
     ],
     "reference_status": "curated",
@@ -432,7 +505,10 @@
     "paired_core_id": "dar_core_05",
     "latex_statement": "Define $g: [0, 2] \\to \\mathbb{R}$ by $g(x) = 0$ for $0 \\le x < 1$ and $g(x) = 3$ for $1 \\le x \\le 2$. Prove using Darboux sums that $g$ is integrable on $[0, 2]$ and $\\int_0^2 g(x)\\,dx = 3$.",
     "answer_type": "proof",
-    "valid_strategies": ["narrow_cage_partition", "partition_including_jump"],
+    "valid_strategies": [
+      "narrow_cage_partition",
+      "partition_including_jump"
+    ],
     "reference_proof": "Clearly $0 \\le g(x) \\le 3$ on $[0, 2]$, so $g$ is bounded. Let $\\varepsilon > 0$ be arbitrary, and choose $\\delta = \\min\\left\\{\\frac{1}{2}, \\frac{\\varepsilon}{6}\\right\\} > 0$, so $0 < 1 - \\delta < 1 < 2$. Consider the partition $P = \\{0, 1 - \\delta, 1, 2\\}$. On $[0, 1 - \\delta]$, $g \\equiv 0$, so $m_1 = M_1 = 0$. On $[1 - \\delta, 1]$, $m_2 = 0$ and $M_2 = 3$. On $[1, 2]$, $g \\equiv 3$, so $m_3 = M_3 = 3$. Hence $L(g, P) = 0 + 0 + 3(1) = 3$ and $U(g, P) = 0 + 3\\delta + 3(1) = 3 + 3\\delta \\le 3 + \\frac{\\varepsilon}{2} < 3 + \\varepsilon$. Therefore $3 = L(g, P) \\le \\underline{\\int_0^2} g \\le \\overline{\\int_0^2} g \\le U(g, P) < 3 + \\varepsilon$ for every $\\varepsilon > 0$. This forces $\\underline{\\int_0^2} g = \\overline{\\int_0^2} g = 3$, proving that $g$ is integrable on $[0, 2]$ with integral $3$.",
     "common_misconceptions": [
       "Thinking $P = \\{0, 1, 2\\}$ already gives $U(g, P) = 3$ (on $[0, 1]$, $g(1) = 3$, so $M_1 = 3$ and $U(g, \\{0, 1, 2\\}) = 6$, not $3$!)",
@@ -441,7 +517,10 @@
     "patch_family": "darboux_narrow_cage_partition",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "epsilon_criterion"],
+    "proof_methods": [
+      "direct",
+      "epsilon_criterion"
+    ],
     "assumptions": [
       "$g(x) = 0$ on $[0, 1)$ and $g(x) = 3$ on $[1, 2]$."
     ],
@@ -458,7 +537,9 @@
         "kind": "technique",
         "statement_latex": "因为闭区间 $[0, 1]$ 包含右端点 $1$，直接取 $P=\\{0,1,2\\}$ 会让 $[0, 1]$ 上 $M_1=3$；需插入 $1-\\delta$ 将跳变压在长度 $\\delta$ 内。",
         "when_to_use": "证明阶跃函数在闭区间上的可积性与积分值。",
-        "mandatory_hypotheses": ["取 $\\delta = \\min\\{1/2, \\varepsilon/6\\}$ 保证 $0 < 1 - \\delta < 1$"],
+        "mandatory_hypotheses": [
+          "取 $\\delta = \\min\\{1/2, \\varepsilon/6\\}$ 保证 $0 < 1 - \\delta < 1$"
+        ],
         "common_trap": "误以为 $[0, 1]$ 不含点 $1$ 而错算 $M_1 = 0$。"
       }
     ],
@@ -475,7 +556,9 @@
     "paired_core_id": null,
     "latex_statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous with $f(x) \\ge 0$ for all $x \\in [a, b]$. Prove that if $\\int_a^b f(x)\\,dx = 0$, then $f(x) = 0$ for all $x \\in [a, b]$.",
     "answer_type": "proof",
-    "valid_strategies": ["contradiction_continuity_sign_preservation"],
+    "valid_strategies": [
+      "contradiction_continuity_sign_preservation"
+    ],
     "reference_proof": "Suppose for contradiction that there exists $c \\in [a, b]$ such that $f(c) > 0$. Set $\\varepsilon = \\frac{f(c)}{2} > 0$. Since $f$ is continuous at $c$, there exists $\\delta > 0$ such that for all $x \\in [a, b]$ with $|x - c| < \\delta$, we have $|f(x) - f(c)| < \\frac{f(c)}{2}$, which implies $f(x) > \\frac{f(c)}{2}$. Let $[u, v] = [a, b] \\cap \\left[c - \\frac{\\delta}{2}, c + \\frac{\\delta}{2}\\right]$. Because $a < b$ and $c \\in [a, b]$, this intersection is a non-degenerate closed subinterval $[u, v] \\subseteq [a, b]$ with $v - u > 0$, and $f(x) \\ge \\frac{f(c)}{2}$ for all $x \\in [u, v]$. Now form the partition $P = \\{a, u, v, b\\}$ (removing duplicates if $u = a$ or $v = b$). Since $f \\ge 0$ everywhere on $[a, b]$, every subinterval has $m_i \\ge 0$, and on $[u, v]$ we have $m_{[u, v]} \\ge \\frac{f(c)}{2}$. Therefore $\\int_a^b f(x)\\,dx \\ge L(f, P) \\ge \\frac{f(c)}{2}(v - u) > 0$, contradicting $\\int_a^b f(x)\\,dx = 0$. Hence $f(x) = 0$ for all $x \\in [a, b]$.",
     "common_misconceptions": [
       "Assuming $[c - \\delta, c + \\delta] \\subseteq [a, b]$ without intersecting with $[a, b]$ (fails if $c = a$ or $c = b$)",
@@ -484,7 +567,10 @@
     "patch_family": "darboux_continuity_positive_bump",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["contradiction", "epsilon_delta"],
+    "proof_methods": [
+      "contradiction",
+      "epsilon_delta"
+    ],
     "assumptions": [
       "$f: [a, b] \\to \\mathbb{R}$ is continuous on $[a, b]$ with $a < b$.",
       "$f(x) \\ge 0$ for all $x \\in [a, b]$ and $\\int_a^b f(x)\\,dx = 0$."
@@ -502,16 +588,20 @@
         "kind": "theorem",
         "statement_latex": "若 $f$ 在 $c \\in [a, b]$ 处连续且 $f(c) > 0$，则存在闭子区间 $[u, v] \\subseteq [a, b]$（$u < v$）使 $f(x) \\ge \\frac{f(c)}{2}$ 在 $[u, v]$ 上恒成立。",
         "when_to_use": "由连续函数在某点严格为正推出其积分严格大于 $0$。",
-        "mandatory_hypotheses": ["必须有连续性前提，并对端点 $c=a$ 或 $c=b$ 取与 $[a, b]$ 的交集"],
+        "mandatory_hypotheses": [
+          "必须有连续性前提，并对端点 $c=a$ 或 $c=b$ 取与 $[a, b]$ 的交集"
+        ],
         "common_trap": "直接写 $[c-\\delta, c+\\delta] \\subseteq [a, b]$，忽略了 $c$ 恰好是端点 $a$ 或 $b$ 的情况。"
       }
     ],
     "worked_examples": [
       {
         "title": "严格正连续函数的定积分严格大于零",
-        "statement_latex": "设 $h: [0, 2] \\to \\mathbb{R}$ 连续且满足 $h(x) \\ge 0$，同时 $h(1) = 4$。证明 $\\int_0^2 h(x)\\,dx > 0$。",
+        "statement_latex": "Suppose $h: [0, 2] \\to \\mathbb{R}$ is continuous, $h(x) \\ge 0$ everywhere, and $h(1) = 4$. Prove that $\\int_0^2 h(x)\\,dx > 0$.",
         "key_idea": "取 $\\varepsilon = 2$，由连续性在 $1$ 附近找到区间 $[1-\\delta, 1+\\delta] \\subseteq [0, 2]$ 使 $h(x) > 2$，再用下和给正下界。",
-        "short_proof": "因 $h$ 在 $1$ 处连续且 $h(1) = 4$，对 $\\varepsilon = 2$ 存在 $\\delta \\in (0, 1)$ 使 $|x-1| \\le \\delta$ 时 $h(x) \\ge 2$。取分划 $P = \\{0, 1-\\delta, 1+\\delta, 2\\}$，因 $h \\ge 0$，有 $\\int_0^2 h \\ge L(h, P) \\ge 2 \\cdot (2\\delta) = 4\\delta > 0$。"
+        "short_proof": "By continuity at $x = 1$ with $\\varepsilon = 2$, there exists $\\delta \\in (0, 1)$ such that $|x - 1| \\le \\delta \\implies h(x) \\ge 2$. Taking $P = \\{0, 1 - \\delta, 1 + \\delta, 2\\}$ and using $h \\ge 0$, we obtain $\\int_0^2 h(x)\\,dx \\ge L(h, P) \\ge 2 \\cdot (2\\delta) = 4\\delta > 0$.",
+        "title_en": "Example: Positive Continuous Function Has Strictly Positive Integral",
+        "key_idea_en": "Use continuity at $x = 1$ with $\\varepsilon = 2$ to find $[1 - \\delta, 1 + \\delta] \\subseteq [0, 2]$ where $h(x) \\ge 2$, then bound below by a lower sum."
       }
     ],
     "reference_status": "curated",
@@ -526,7 +616,9 @@
     "paired_core_id": "dar_core_06",
     "latex_statement": "Suppose $f, g: [a, b] \\to \\mathbb{R}$ are continuous, $f(x) \\le g(x)$ for all $x \\in [a, b]$, and there exists $c \\in [a, b]$ such that $f(c) < g(c)$. Prove that $\\int_a^b f(x)\\,dx < \\int_a^b g(x)\\,dx$.",
     "answer_type": "proof",
-    "valid_strategies": ["difference_function_positive_bump"],
+    "valid_strategies": [
+      "difference_function_positive_bump"
+    ],
     "reference_proof": "Define $h(x) = g(x) - f(x)$ on $[a, b]$. Then $h$ is continuous, $h(x) \\ge 0$ for all $x \\in [a, b]$, and $h(c) = g(c) - f(c) > 0$. By continuity of $h$ at $c$ with $\\varepsilon = \\frac{h(c)}{2} > 0$, there exists $\\delta > 0$ such that $h(x) > \\frac{h(c)}{2}$ whenever $x \\in [a, b]$ and $|x - c| < \\delta$. Let $[u, v] = [a, b] \\cap \\left[c - \\frac{\\delta}{2}, c + \\frac{\\delta}{2}\\right]$; since $a < b$ and $c \\in [a, b]$, we have $u < v$ and $h(x) \\ge \\frac{h(c)}{2}$ on $[u, v]$. Forming the partition $P = \\{a, u, v, b\\}$ (deduplicating endpoints) and using $h \\ge 0$ everywhere gives $\\int_a^b h(x)\\,dx \\ge L(h, P) \\ge \\frac{h(c)}{2}(v - u) > 0$. By linearity of the integral, $\\int_a^b g(x)\\,dx - \\int_a^b f(x)\\,dx = \\int_a^b h(x)\\,dx > 0$, hence $\\int_a^b f(x)\\,dx < \\int_a^b g(x)\\,dx$.",
     "common_misconceptions": [
       "Asserting that $f(c) < g(c)$ at a single point automatically implies strict integral inequality without invoking continuity",
@@ -535,7 +627,10 @@
     "patch_family": "darboux_continuity_positive_bump",
     "unit_id": "mat139_darboux",
     "domain": "MAT139H5 · Darboux Integrability",
-    "proof_methods": ["direct", "epsilon_delta"],
+    "proof_methods": [
+      "direct",
+      "epsilon_delta"
+    ],
     "assumptions": [
       "$f, g$ are continuous on $[a, b]$, $f \\le g$ everywhere, and $f(c) < g(c)$ for some $c \\in [a, b]$."
     ],
@@ -552,7 +647,9 @@
         "kind": "technique",
         "statement_latex": "令 $h = g - f \\ge 0$，由 $h$ 连续且 $h(c) > 0$ 导出 $\\int_a^b h > 0$，再用积分线性性拆回。",
         "when_to_use": "将两个连续函数的严格积分不等式转化为单函数正积分问题。",
-        "mandatory_hypotheses": ["$f, g$ 连续（从而 $h = g - f$ 连续且可积）"],
+        "mandatory_hypotheses": [
+          "$f, g$ 连续（从而 $h = g - f$ 连续且可积）"
+        ],
         "common_trap": "漏处理 $c$ 为端点时的区间交集。"
       }
     ],

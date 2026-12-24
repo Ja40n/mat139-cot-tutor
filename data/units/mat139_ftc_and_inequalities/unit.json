@@ -1,14 +1,21 @@
 {
   "unit_id": "mat139_ftc_and_inequalities",
   "title": "MAT139 · 2. 微积分基本定理与积分不等式证明",
+  "title_en": "MAT139 · 2. FTC & Integral Inequality Proofs",
   "domain": "MAT139H5 · FTC & Integral Inequalities",
   "course": "MAT139H5",
   "display_order": 20,
   "description": "UTM MAT139H5 核心定理与积分结构证明：FTC Part 1 变上限求导与链式法则、FTC Part 2 连续性陷阱与分段修复、积分中值定理、积分比较与三角不等式、对称换元恒等式、分部递推与 Cauchy-Schwarz（6 对 / 12 道配对证明题）。",
+  "description_en": "UTM MAT139H5 core integral theorems: FTC Part 1 with Chain Rule, FTC Part 2 continuity traps and piecewise repairs, MVT for Integrals, comparison and triangle inequalities, symmetry identities, IBP reduction, and Cauchy-Schwarz (6 pairs / 12 proofs).",
   "default_checks": [
     "应用 FTC Part 1 前显式说明被积函数在对应区间上连续",
     "应用 FTC Part 2 前显式核验被积函数在闭区间 [a, b] 上连续（无奇点或跳跃）",
     "应用积分中值定理或换元/分部积分时注明连续/可微前提与边界点"
+  ],
+  "default_checks_en": [
+    "Verify continuity of the integrand before applying FTC Part 1 (and include Chain Rule factors)",
+    "Check that the integrand has no unbounded singularities on $[a, b]$ before applying FTC Part 2",
+    "State continuity, differentiability, and interval orientation $a < b$ in MVT for Integrals and inequality proofs"
   ],
   "is_builtin": true
 }

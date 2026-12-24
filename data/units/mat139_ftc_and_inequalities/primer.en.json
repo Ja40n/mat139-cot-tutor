@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_ftc_and_inequalities",
+  "title": "MAT139 · FTC & Integral Inequalities Primer",
+  "subtitle": "5-minute foundations: strict hypotheses of FTC I/II, MVT for Integrals, comparison/triangle bounds, and symmetry/Cauchy-Schwarz proofs",
+  "definitions": [
+    {
+      "id": "ftc_part1",
+      "title": "1. Fundamental Theorem of Calculus, Part 1 (FTC I)",
+      "intuition": "View the area function $F(x) = \\int_a^x f(t)\\,dt$ as accumulated area up to $x$: whenever the height function $f$ is continuous, the instantaneous rate of area growth equals the current height $f(x)$.",
+      "formal_latex": "If $f$ is continuous on $[a, b]$ and $F(x) = \\int_a^x f(t)\\,dt$, then $F$ is continuous on $[a, b]$, differentiable on $(a, b)$, and $F'(x) = f(x)$ for all $x \\in (a, b)$.",
+      "example_latex": "For $H(x) = \\int_0^{x^2} \\cos(t^3)\\,dt$, define $F(u) = \\int_0^u \\cos(t^3)\\,dt$; by FTC I and the Chain Rule, $H'(x) = F'(x^2) \\cdot 2x = 2x\\cos(x^6)$.",
+      "common_trap": "Forgetting the Chain Rule factor $g'(x)$ for a variable upper bound $g(x)$, or failing to split $\\int_{h(x)}^{g(x)}$ at a constant."
+    },
+    {
+      "id": "ftc_part2",
+      "title": "2. Fundamental Theorem of Calculus, Part 2 (FTC II)",
+      "intuition": "As long as $f$ is well-behaved across the entire closed interval $[a, b]$ with an antiderivative $F$, the definite integral equals the net change $F(b) - F(a)$.",
+      "formal_latex": "If $f$ is continuous (or integrable) on $[a, b]$ and $F$ is continuous on $[a, b]$ and differentiable on $(a, b)$ with $F'(x) = f(x)$, then $\\int_a^b f(x)\\,dx = F(b) - F(a)$.",
+      "example_latex": "For $\\int_{-1}^1 |x|\\,dx$, split at $0$ into $\\int_{-1}^0 (-x)\\,dx + \\int_0^1 x\\,dx = 1$; never apply $[-1/x]_{-1}^1 = -2$ to $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$!",
+      "common_trap": "Ignoring an interior infinite discontinuity (like $x = 0$ for $1/x^2$) and blindly plugging endpoints into an antiderivative to get a negative integral for a positive integrand."
+    },
+    {
+      "id": "mvt_for_integrals",
+      "title": "3. Mean Value Theorem for Integrals",
+      "intuition": "The area under a continuous curve on $[a, b]$ matches a rectangle of width $b - a$ whose height is some actual function value $f(c)$.",
+      "formal_latex": "If $f$ is continuous on $[a, b]$ ($a < b$), then there exists $c \\in [a, b]$ such that $\\int_a^b f(x)\\,dx = f(c)(b - a)$.",
+      "example_latex": "Proof sketch: EVT gives $m \\le f(x) \\le M$, monotonicity gives $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$, and IVT produces $c \\in [a, b]$.",
+      "common_trap": "Omitting EVT (to ensure $m, M$ are attained) or omitting IVT (to bridge from the average value to an actual $f(c)$)."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "integral_monotonicity_triangle",
+      "title": "Benchmark A: Integral Monotonicity & Triangle Inequality",
+      "formula_latex": "$m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$ and $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$",
+      "converges_when": "With $a \\le b$ and $f, |f|$ integrable, integrating $-|f(x)| \\le f(x) \\le |f(x)|$ immediately yields the triangle inequality",
+      "diverges_when": "Forgetting $a \\le b$ (if $b < a$, monotonicity reverses direction!)",
+      "memory_hook": "Check $a \\le b$ first; integrate $-|f| \\le f \\le |f|$ once to get the triangle inequality."
+    },
+    {
+      "id": "symmetry_ibp_cauchy",
+      "title": "Benchmark B: Symmetry Substitution & Cauchy-Schwarz",
+      "formula_latex": "$\\int_a^b f(x)\\,dx = \\int_a^b f(a+b-x)\\,dx$; $\\left(\\int_a^b fg\\right)^2 \\le \\left(\\int_a^b f^2\\right)\\left(\\int_a^b g^2\\right)$",
+      "converges_when": "For $u = a + b - x$, transform BOTH limits and $du = -dx$; for Cauchy-Schwarz, form the non-negative quadratic $p(t) = \\int_a^b (f(x) + tg(x))^2\\,dx \\ge 0$",
+      "diverges_when": "Dividing by $\\int g^2$ in Cauchy-Schwarz without separately handling the degenerate case $\\int g^2 = 0$",
+      "memory_hook": "Symmetry uses $u = a + b - x$; Cauchy-Schwarz uses a non-negative quadratic with discriminant $\\Delta \\le 0$."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "ftc1_chain_rule",
+      "name": "FTC Part 1 + Chain Rule & Interval Split",
+      "when_to_look_at_it": "Differentiating $\\int_{h(x)}^{g(x)} f(t)\\,dt$ or studying its monotonicity/extrema",
+      "mandatory_hypotheses": ["Verify $f$ is continuous and $g, h$ are differentiable; split at a constant $c$ into $\\int_c^{g(x)} f - \\int_c^{h(x)} f$"],
+      "conclusion_latex": "$\\frac{d}{dx}\\int_{h(x)}^{g(x)} f(t)\\,dt = f(g(x))g'(x) - f(h(x))h'(x)$.",
+      "watch_out": "Never try to find an elementary antiderivative first—integrands like $\\sin(t^2)$ and $e^{-t^2}$ have none!"
+    },
+    {
+      "card_id": "ftc2_piecewise_check",
+      "name": "FTC Part 2 Continuity & Singularity Check",
+      "when_to_look_at_it": "Integrands with zeros in denominators, absolute values, or piecewise jump points",
+      "mandatory_hypotheses": ["Verify continuity/boundedness across $[a, b]$; split at corners or finite jumps into continuous subintervals"],
+      "conclusion_latex": "If an unbounded singularity lies in $[a, b]$, ordinary integration and FTC II fail and improper integrals must be used.",
+      "watch_out": "Always inspect the interior of $[a, b]$ before plugging endpoints into an antiderivative."
+    },
+    {
+      "card_id": "integral_mvt_evt_ivt",
+      "name": "MVT for Integrals (EVT + IVT Bridge)",
+      "when_to_look_at_it": "Proving $\\exists c \\in [a, b]$ such that $\\int_a^b f(x)g(x)\\,dx = f(c)\\int_a^b g(x)\\,dx$",
+      "mandatory_hypotheses": ["$f$ continuous on $[a, b]$; for weighted form, also require $g(x) \\ge 0$ and handle $\\int_a^b g = 0$ separately"],
+      "conclusion_latex": "$m \\int_a^b g \\le \\int_a^b fg \\le M \\int_a^b g \\xrightarrow{\\text{IVT}} \\exists c \\in [a, b]$.",
+      "watch_out": "Do not divide by $\\int_a^b g$ without checking $\\int_a^b g = 0$, and never apply to sign-changing weights $g$."
+    },
+    {
+      "card_id": "ibp_and_quadratic_form",
+      "name": "IBP Reduction & Non-Negative Quadratic Form",
+      "when_to_look_at_it": "Proving integral reduction formulas $I_n$ or the integral Cauchy-Schwarz inequality",
+      "mandatory_hypotheses": ["For IBP, state $C^1$ regularity of $u, v$ and evaluate $[uv]_a^b$; for quadratic form, handle $A = \\int g^2 = 0$ separately"],
+      "conclusion_latex": "$\\int_a^b u\\,dv = [uv]_a^b - \\int_a^b v\\,du$; $At^2 + 2Bt + C \\ge 0\\; (\\forall t \\in \\mathbb{R},\\; A > 0) \\implies B^2 \\le AC$.",
+      "watch_out": "Always specify valid index bounds (e.g., $n \\ge 2$) so exponents remain non-negative."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_ftc1_chain",
+      "prompt_latex": "Let $F(x) = \\int_1^{x^3} e^{-t^2}\\,dt$. Using FTC Part 1, what is $F'(x)$?",
+      "options": [
+        "$e^{-x^6}$",
+        "$3x^2 e^{-x^6}$",
+        "$3x^2 e^{-x^6} - e^{-1}$"
+      ],
+      "correct_index": 1,
+      "explanation": "The lower limit $1$ is constant (derivative $0$), while the upper limit $g(x) = x^3$ contributes the Chain Rule factor $g'(x) = 3x^2$, yielding $3x^2 e^{-x^6}$.",
+      "blindspot_tag": "forgets_ftc1_chain_rule"
+    },
+    {
+      "question_id": "q_ftc2_singularity",
+      "prompt_latex": "A student writes $\\int_{-1}^1 \\frac{1}{x^2}\\,dx = \\left[-\\frac{1}{x}\\right]_{-1}^1 = -1 - 1 = -2$. What is the logical flaw?",
+      "options": [
+        "The antiderivative is wrong; it should be $+\\frac{1}{x}$",
+        "$\\frac{1}{x^2}$ is unbounded and discontinuous at $x = 0 \\in [-1, 1]$, violating the hypotheses of FTC Part 2",
+        "The endpoints were substituted in reverse order"
+      ],
+      "correct_index": 1,
+      "explanation": "FTC Part 2 requires continuity across the entire closed interval $[-1, 1]$; the singularity at $x = 0$ makes this a divergent improper integral ($+\\infty$).",
+      "blindspot_tag": "ignores_ftc2_discontinuity"
+    },
+    {
+      "question_id": "q_ftc_mvt_weight",
+      "prompt_latex": "In the Weighted MVT for Integrals ($\\exists c \\in [a, b]$ with $\\int_a^b f(x)g(x)\\,dx = f(c)\\int_a^b g(x)\\,dx$), what crucial hypothesis must the weight $g$ satisfy?",
+      "options": [
+        "$g$ must be strictly increasing",
+        "$g$ is continuous and does not change sign on $[a, b]$ (e.g., $g(x) \\ge 0$), with $\\int_a^b g = 0$ handled separately",
+        "Only continuity of $g$ is needed, even if $g$ changes sign"
+      ],
+      "correct_index": 1,
+      "explanation": "Non-negativity $g(x) \\ge 0$ is needed so multiplying $m \\le f(x) \\le M$ by $g(x)$ preserves the inequality direction.",
+      "blindspot_tag": "forgets_weight_nonnegativity"
+    },
+    {
+      "question_id": "q_ftc_triangle",
+      "prompt_latex": "What is the cleanest rigorous way to prove $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$ for $a < b$?",
+      "options": [
+        "Integrate $-|f(x)| \\le f(x) \\le |f(x)|$ via monotonicity and use $|A| \\le B \\iff -B \\le A \\le B$",
+        "Compute an antiderivative with FTC and take absolute values",
+        "Assume $f(x) \\ge 0$ to remove absolute value bars"
+      ],
+      "correct_index": 0,
+      "explanation": "Integrating $-|f| \\le f \\le |f|$ on $a < b$ directly yields $-\\int |f| \\le \\int f \\le \\int |f|$ without assuming $f \\ge 0$ or an antiderivative.",
+      "blindspot_tag": "assumes_f_positive_in_triangle"
+    }
+  ]
+}

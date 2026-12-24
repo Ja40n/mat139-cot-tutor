@@ -6,7 +6,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove directly from the $\\varepsilon$-$\\delta$ definition of limit that $\\lim_{x \\to 2} (3x - 1) = 5$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta"],
+    "valid_strategies": [
+      "epsilon_delta"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\frac{\\varepsilon}{3} > 0$. Suppose $x \\in \\mathbb{R}$ satisfies $0 < |x - 2| < \\delta$. Then $|(3x - 1) - 5| = |3x - 6| = 3|x - 2| < 3\\delta = 3 \\cdot \\frac{\\varepsilon}{3} = \\varepsilon$. Since $\\varepsilon > 0$ was arbitrary, by definition $\\lim_{x \\to 2}(3x - 1) = 5$.",
     "common_misconceptions": [
       "Writing the scratchwork backwards (starting from |(3x-1)-5| < epsilon and concluding |x-2| < epsilon/3) as if it were the forward proof",
@@ -15,8 +17,14 @@
     "patch_family": "epsilon_delta_linear",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["epsilon_delta", "direct_proof"],
-    "assumptions": ["Arbitrary $\\varepsilon > 0$ is given first", "$f(x) = 3x - 1$, $a = 2$, $L = 5$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "direct_proof"
+    ],
+    "assumptions": [
+      "Arbitrary $\\varepsilon > 0$ is given first",
+      "$f(x) = 3x - 1$, $a = 2$, $L = 5$"
+    ],
     "goal": "Exhibit $\\delta > 0$ depending only on $\\varepsilon$ such that $0 < |x - 2| < \\delta \\implies |(3x - 1) - 5| < \\varepsilon$.",
     "mandatory_checks": [
       "Introduce arbitrary $\\varepsilon > 0$ first, then define $\\delta = \\frac{\\varepsilon}{3} > 0$",
@@ -29,7 +37,9 @@
         "kind": "definition",
         "statement_latex": "$\\lim_{x\\to a} f(x) = L$ iff $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$.",
         "when_to_use": "Direct-from-definition limit proofs.",
-        "mandatory_hypotheses": ["Quantifier order: arbitrary $\\varepsilon > 0$, then construct $\\delta(\\varepsilon) > 0$, then verify forward implication"],
+        "mandatory_hypotheses": [
+          "Quantifier order: arbitrary $\\varepsilon > 0$, then construct $\\delta(\\varepsilon) > 0$, then verify forward implication"
+        ],
         "common_trap": "Presenting reverse scratchwork instead of the forward implication."
       }
     ],
@@ -38,7 +48,9 @@
         "title": "例题：线性函数的标准 $\\varepsilon$-$\\delta$ 证明写法",
         "statement_latex": "Prove from the $\\varepsilon$-$\\delta$ definition that $\\lim_{x \\to 1} (5x + 2) = 7$.",
         "key_idea": "草稿纸里算出 $|(5x+2)-7| = 5|x-1|$，正式证明必须按“任取 $\\varepsilon > 0$ $\\to$ 令 $\\delta = \\varepsilon/5$ $\\to$ 正向推导”的顺序写。",
-        "short_proof": "Let $\\varepsilon > 0$. Set $\\delta = \\frac{\\varepsilon}{5} > 0$. Whenever $0 < |x - 1| < \\delta$, we have $|(5x + 2) - 7| = |5x - 5| = 5|x - 1| < 5\\delta = \\varepsilon$. Therefore $\\lim_{x\\to 1}(5x + 2) = 7$."
+        "short_proof": "Let $\\varepsilon > 0$. Set $\\delta = \\frac{\\varepsilon}{5} > 0$. Whenever $0 < |x - 1| < \\delta$, we have $|(5x + 2) - 7| = |5x - 5| = 5|x - 1| < 5\\delta = \\varepsilon$. Therefore $\\lim_{x\\to 1}(5x + 2) = 7$.",
+        "title_en": "Example: Forward $\\varepsilon$-$\\delta$ Proof for a Linear Function",
+        "key_idea_en": "Scratchwork finds $|(5x+2)-7| = 5|x-1|$; the formal proof must run forward: arbitrary $\\varepsilon > 0 \\to \\delta = \\varepsilon/5 \\to$ forward implication."
       }
     ],
     "skill_category": "quantifier_and_order",
@@ -52,7 +64,9 @@
     "paired_core_id": "lim_core_01",
     "latex_statement": "Prove directly from the $\\varepsilon$-$\\delta$ definition of limit that $\\lim_{x \\to -1} (4x + 7) = 3$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta"],
+    "valid_strategies": [
+      "epsilon_delta"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\frac{\\varepsilon}{4} > 0$. Suppose $x \\in \\mathbb{R}$ satisfies $0 < |x - (-1)| = |x + 1| < \\delta$. Then $|(4x + 7) - 3| = |4x + 4| = 4|x + 1| < 4\\delta = \\varepsilon$. Hence by definition $\\lim_{x \\to -1}(4x + 7) = 3$.",
     "common_misconceptions": [
       "Writing |x - 1| instead of |x - (-1)| = |x + 1|",
@@ -61,8 +75,14 @@
     "patch_family": "epsilon_delta_linear",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["epsilon_delta", "direct_proof"],
-    "assumptions": ["Arbitrary $\\varepsilon > 0$ is given", "$a = -1$, so $|x - a| = |x + 1|$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "direct_proof"
+    ],
+    "assumptions": [
+      "Arbitrary $\\varepsilon > 0$ is given",
+      "$a = -1$, so $|x - a| = |x + 1|$"
+    ],
     "goal": "Prove $\\lim_{x \\to -1}(4x + 7) = 3$ from the $\\varepsilon$-$\\delta$ definition.",
     "mandatory_checks": [
       "Use $|x - (-1)| = |x + 1| < \\delta$ with $\\delta = \\frac{\\varepsilon}{4} > 0$",
@@ -75,7 +95,9 @@
         "kind": "definition",
         "statement_latex": "$\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$.",
         "when_to_use": "Direct-from-definition linear limit proofs.",
-        "mandatory_hypotheses": ["Check the sign of $a = -1$ inside $|x - a|$"],
+        "mandatory_hypotheses": [
+          "Check the sign of $a = -1$ inside $|x - a|$"
+        ],
         "common_trap": "Sign slip writing $|x - 1|$ instead of $|x + 1|$."
       }
     ],
@@ -91,7 +113,9 @@
     "paired_core_id": null,
     "latex_statement": "Prove directly from the $\\varepsilon$-$\\delta$ definition that $\\lim_{x \\to 3} x^2 = 9$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta"],
+    "valid_strategies": [
+      "epsilon_delta"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\min\\left\\{1, \\frac{\\varepsilon}{7}\\right\\} > 0$. Suppose $0 < |x - 3| < \\delta$. First, since $|x - 3| < \\delta \\le 1$, we have $-1 < x - 3 < 1$, so $2 < x < 4$ and therefore $5 < x + 3 < 7$, giving $|x + 3| < 7$. Second, $|x - 3| < \\delta \\le \\frac{\\varepsilon}{7}$. Combining these two bounds yields $|x^2 - 9| = |x + 3|\\,|x - 3| < 7 \\cdot \\frac{\\varepsilon}{7} = \\varepsilon$. Hence $\\lim_{x \\to 3} x^2 = 9$.",
     "common_misconceptions": [
       "Choosing delta = epsilon / |x + 3| (illegal because delta cannot depend on x)",
@@ -100,8 +124,14 @@
     "patch_family": "epsilon_delta_min_bound",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["epsilon_delta", "inequality_bounding"],
-    "assumptions": ["Arbitrary $\\varepsilon > 0$ is given", "$|x^2 - 9| = |x + 3|\\,|x - 3|$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "Arbitrary $\\varepsilon > 0$ is given",
+      "$|x^2 - 9| = |x + 3|\\,|x - 3|$"
+    ],
     "goal": "Construct a constant-only $\\delta(\\varepsilon) > 0$ via $\\min$ and prove $|x^2 - 9| < \\varepsilon$.",
     "mandatory_checks": [
       "Ensure $\\delta = \\min\\{1, \\frac{\\varepsilon}{7}\\}$ does NOT depend on $x$",
@@ -114,7 +144,9 @@
         "kind": "technique",
         "statement_latex": "Factor $|f(x) - L| = |g(x)|\\,|x - a|$; restrict $|x - a| < 1$ to obtain a constant bound $|g(x)| \\le M$, then set $\\delta = \\min\\{1, \\varepsilon / M\\}$.",
         "when_to_use": "Quadratic, cubic, or rational $\\varepsilon$-$\\delta$ proofs.",
-        "mandatory_hypotheses": ["Both inequalities $|x - a| < 1$ and $|x - a| < \\varepsilon / M$ hold simultaneously only when using $\\min$"],
+        "mandatory_hypotheses": [
+          "Both inequalities $|x - a| < 1$ and $|x - a| < \\varepsilon / M$ hold simultaneously only when using $\\min$"
+        ],
         "common_trap": "Letting $\\delta$ depend on $x$ or using $\\max$ instead of $\\min$."
       }
     ],
@@ -123,7 +155,9 @@
         "title": "例题：用 $\\delta = \\min\\{1, \\varepsilon/M\\}$ 证明二次函数极限",
         "statement_latex": "Prove from the $\\varepsilon$-$\\delta$ definition that $\\lim_{x \\to 2} x^2 = 4$.",
         "key_idea": "因式分解得 $|x^2-4|=|x+2||x-2|$；先用 $|x-2|<1$ 控出 $|x+2|<5$，再取 $\\delta = \\min\\{1, \\varepsilon/5\\}$。",
-        "short_proof": "Let $\\varepsilon > 0$ and set $\\delta = \\min\\{1, \\frac{\\varepsilon}{5}\\} > 0$. If $0 < |x - 2| < \\delta$, then $|x - 2| < 1 \\implies 1 < x < 3 \\implies |x + 2| < 5$, and also $|x - 2| < \\frac{\\varepsilon}{5}$. Thus $|x^2 - 4| = |x + 2||x - 2| < 5 \\cdot \\frac{\\varepsilon}{5} = \\varepsilon$."
+        "short_proof": "Let $\\varepsilon > 0$ and set $\\delta = \\min\\{1, \\frac{\\varepsilon}{5}\\} > 0$. If $0 < |x - 2| < \\delta$, then $|x - 2| < 1 \\implies 1 < x < 3 \\implies |x + 2| < 5$, and also $|x - 2| < \\frac{\\varepsilon}{5}$. Thus $|x^2 - 4| = |x + 2||x - 2| < 5 \\cdot \\frac{\\varepsilon}{5} = \\varepsilon$.",
+        "title_en": "Example: Quadratic Limit via $\\delta = \\min\\{1, \\varepsilon / M\\}$",
+        "key_idea_en": "Factor $|x^2 - 4| = |x + 2|\\,|x - 2|$; clamp $|x - 2| < 1$ to get $|x + 2| < 5$, then pick $\\delta = \\min\\{1, \\varepsilon/5\\}$."
       }
     ],
     "skill_category": "quantifier_and_order",
@@ -137,7 +171,9 @@
     "paired_core_id": "lim_core_02",
     "latex_statement": "Prove directly from the $\\varepsilon$-$\\delta$ definition that $\\lim_{x \\to 2} \\frac{1}{x} = \\frac{1}{2}$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta"],
+    "valid_strategies": [
+      "epsilon_delta"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta = \\min\\{1, 2\\varepsilon\\} > 0$. Suppose $0 < |x - 2| < \\delta$. Since $|x - 2| < 1$, we obtain $1 < x < 3$, so $|x| > 1$ (in particular $x \\neq 0$) and $\\frac{1}{2|x|} < \\frac{1}{2}$. Also $|x - 2| < 2\\varepsilon$. Therefore $\\left|\\frac{1}{x} - \\frac{1}{2}\\right| = \\frac{|x - 2|}{2|x|} < \\frac{2\\varepsilon}{2} = \\varepsilon$. Hence $\\lim_{x \\to 2} \\frac{1}{x} = \\frac{1}{2}$.",
     "common_misconceptions": [
       "Forgetting to bound |x| away from 0 from below (e.g. |x| > 1) before bounding 1/|x| from above",
@@ -146,8 +182,14 @@
     "patch_family": "epsilon_delta_min_bound",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["epsilon_delta", "inequality_bounding"],
-    "assumptions": ["Arbitrary $\\varepsilon > 0$ is given", "$\\left|\\frac{1}{x} - \\frac{1}{2}\\right| = \\frac{|x - 2|}{2|x|}$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "Arbitrary $\\varepsilon > 0$ is given",
+      "$\\left|\\frac{1}{x} - \\frac{1}{2}\\right| = \\frac{|x - 2|}{2|x|}$"
+    ],
     "goal": "Bound $|x|$ strictly away from $0$ and prove $\\lim_{x\\to 2} \\frac{1}{x} = \\frac{1}{2}$.",
     "mandatory_checks": [
       "Use $|x - 2| < 1$ to prove the denominator lower bound $|x| > 1$ (hence $\\frac{1}{|x|} < 1$)",
@@ -160,7 +202,9 @@
         "kind": "technique",
         "statement_latex": "To upper-bound $\\frac{1}{|x|}$, first restrict $|x - a| < \\frac{|a|}{2}$ (or $1$ when $a = 2$) so $|x| > \\frac{|a|}{2} > 0$.",
         "when_to_use": "Reciprocal or rational $\\varepsilon$-$\\delta$ proofs.",
-        "mandatory_hypotheses": ["Reverse inequality direction properly: $|x| > 1 \\implies \\frac{1}{|x|} < 1$"],
+        "mandatory_hypotheses": [
+          "Reverse inequality direction properly: $|x| > 1 \\implies \\frac{1}{|x|} < 1$"
+        ],
         "common_trap": "Using an upper bound on $|x|$ instead of a positive lower bound."
       }
     ],
@@ -176,7 +220,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove rigorously that $\\lim_{x \\to 0} \\sin\\left(\\frac{1}{x}\\right)$ does not exist.",
     "answer_type": "proof",
-    "valid_strategies": ["sequential_dne", "contradiction"],
+    "valid_strategies": [
+      "sequential_dne",
+      "contradiction"
+    ],
     "reference_proof": "Consider the two sequences $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{\\frac{\\pi}{2} + 2\\pi n}$ for $n \\in \\mathbb{Z}^+$. Both satisfy $x_n \\neq 0$, $y_n \\neq 0$, and $\\lim_{n \\to \\infty} x_n = 0 = \\lim_{n \\to \\infty} y_n$. However, $\\sin\\left(\\frac{1}{x_n}\\right) = \\sin(2\\pi n) = 0$ for all $n$, so $\\lim_{n \\to \\infty} \\sin\\left(\\frac{1}{x_n}\\right) = 0$; whereas $\\sin\\left(\\frac{1}{y_n}\\right) = \\sin\\left(\\frac{\\pi}{2} + 2\\pi n\\right) = 1$ for all $n$, so $\\lim_{n \\to \\infty} \\sin\\left(\\frac{1}{y_n}\\right) = 1$. Since $0 \\neq 1$, by the Sequential Criterion for limits (or by contradiction with $\\varepsilon = \\frac{1}{2}$), $\\lim_{x \\to 0} \\sin\\left(\\frac{1}{x}\\right)$ does not exist.",
     "common_misconceptions": [
       "Merely saying 'sin(1/x) oscillates between -1 and 1' without constructing explicit sequences or an epsilon contradiction",
@@ -185,8 +232,13 @@
     "patch_family": "limit_dne_explicit_witness",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["sequential_dne", "contradiction"],
-    "assumptions": ["$f(x) = \\sin(1/x)$ defined for $x \\neq 0$"],
+    "proof_methods": [
+      "sequential_dne",
+      "contradiction"
+    ],
+    "assumptions": [
+      "$f(x) = \\sin(1/x)$ defined for $x \\neq 0$"
+    ],
     "goal": "Prove rigorously that no real number $L$ satisfies $\\lim_{x \\to 0} \\sin(1/x) = L$.",
     "mandatory_checks": [
       "Exhibit two explicit nonzero sequences $x_n, y_n \\to 0$ (or for any $L$ and $\\delta > 0$, exhibit $x_1, x_2 \\in (0, \\delta)$)",
@@ -199,7 +251,11 @@
         "kind": "theorem",
         "statement_latex": "If there exist sequences $x_n, y_n \\to a$ with $x_n, y_n \\neq a$ such that $\\lim_{n\\to\\infty} f(x_n) \\neq \\lim_{n\\to\\infty} f(y_n)$, then $\\lim_{x\\to a} f(x)$ does not exist.",
         "when_to_use": "Wildly oscillatory functions like $\\sin(1/x)$ or $\\cos(1/x)$ near $0$.",
-        "mandatory_hypotheses": ["Verify $x_n \\neq a, y_n \\neq a$", "Prove $x_n \\to a, y_n \\to a$", "Show different image limits"],
+        "mandatory_hypotheses": [
+          "Verify $x_n \\neq a, y_n \\neq a$",
+          "Prove $x_n \\to a, y_n \\to a$",
+          "Show different image limits"
+        ],
         "common_trap": "Hand-waving 'it oscillates' without concrete sequences."
       }
     ],
@@ -208,7 +264,9 @@
         "title": "例题：构造两列证 $\\lim_{x\\to 0} \\cos(1/x)$ 不存在",
         "statement_latex": "Prove rigorously that $\\lim_{x \\to 0} \\cos\\left(\\frac{1}{x}\\right)$ does not exist.",
         "key_idea": "取使 $1/x$ 落在 $2\\pi n$ 和 $(2n+1)\\pi$ 的两列 $x_n, y_n \\to 0$，算出两个不同的函数极限 $1 \\neq -1$。",
-        "short_proof": "Set $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{(2n+1)\\pi}$ for $n \\ge 1$. Both are nonzero and converge to $0$, yet $\\cos(1/x_n) = 1 \\to 1$ while $\\cos(1/y_n) = -1 \\to -1$. Since $1 \\neq -1$, $\\lim_{x\\to 0} \\cos(1/x)$ does not exist."
+        "short_proof": "Set $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{(2n+1)\\pi}$ for $n \\ge 1$. Both are nonzero and converge to $0$, yet $\\cos(1/x_n) = 1 \\to 1$ while $\\cos(1/y_n) = -1 \\to -1$. Since $1 \\neq -1$, $\\lim_{x\\to 0} \\cos(1/x)$ does not exist.",
+        "title_en": "Example: Proving $\\lim_{x\\to 0} \\cos(1/x)$ DNE via Two Sequences",
+        "key_idea_en": "Choose nonzero sequences $x_n, y_n \\to 0$ placing $1/x$ at $2\\pi n$ and $(2n+1)\\pi$ to obtain distinct limits $1 \\neq -1$."
       }
     ],
     "skill_category": "contradiction_and_contrapositive",
@@ -222,7 +280,11 @@
     "paired_core_id": "lim_core_03",
     "latex_statement": "Prove directly using the $\\varepsilon$-$\\delta$ definition (by contradiction) that $\\lim_{x \\to 0} \\frac{|x|}{x}$ does not exist.",
     "answer_type": "proof",
-    "valid_strategies": ["contradiction", "epsilon_delta", "sequential_dne"],
+    "valid_strategies": [
+      "contradiction",
+      "epsilon_delta",
+      "sequential_dne"
+    ],
     "reference_proof": "Suppose for contradiction that $\\lim_{x \\to 0} \\frac{|x|}{x} = L$ for some $L \\in \\mathbb{R}$. Take $\\varepsilon = \\frac{1}{2} > 0$. By definition, there exists $\\delta > 0$ such that $0 < |x| < \\delta \\implies \\left|\\frac{|x|}{x} - L\\right| < \\frac{1}{2}$. Choose $x_1 = \\frac{\\delta}{2}$ and $x_2 = -\\frac{\\delta}{2}$. Both satisfy $0 < |x_i| = \\frac{\\delta}{2} < \\delta$, with $f(x_1) = 1$ and $f(x_2) = -1$. Hence $|1 - L| < \\frac{1}{2}$ and $|-1 - L| < \\frac{1}{2}$. By the triangle inequality, $2 = |1 - (-1)| \\le |1 - L| + |L - (-1)| < \\frac{1}{2} + \\frac{1}{2} = 1$, a contradiction. Thus the limit does not exist.",
     "common_misconceptions": [
       "Forgetting to choose a concrete epsilon (like 1/2) that works for EVERY candidate L",
@@ -231,8 +293,13 @@
     "patch_family": "limit_dne_explicit_witness",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["contradiction", "epsilon_delta"],
-    "assumptions": ["$f(x) = \\frac{|x|}{x}$ equals $1$ for $x > 0$ and $-1$ for $x < 0$"],
+    "proof_methods": [
+      "contradiction",
+      "epsilon_delta"
+    ],
+    "assumptions": [
+      "$f(x) = \\frac{|x|}{x}$ equals $1$ for $x > 0$ and $-1$ for $x < 0$"
+    ],
     "goal": "Negate the $\\varepsilon$-$\\delta$ definition for every candidate $L \\in \\mathbb{R}$.",
     "mandatory_checks": [
       "Fix an arbitrary candidate $L \\in \\mathbb{R}$ and choose a concrete $\\varepsilon$ (e.g., $\\varepsilon = \\frac{1}{2}$ or $1$)",
@@ -245,7 +312,9 @@
         "kind": "technique",
         "statement_latex": "To disprove $\\lim_{x\\to a} f(x) = L$, find one $\\varepsilon_0 > 0$ such that every $\\delta > 0$ admits $x$ with $0 < |x - a| < \\delta$ and $|f(x) - L| \\ge \\varepsilon_0$.",
         "when_to_use": "Jump discontinuities where left and right limits differ by $d > 0$: choose $\\varepsilon_0 \\le d / 2$.",
-        "mandatory_hypotheses": ["Handle arbitrary $L \\in \\mathbb{R}$, not just $L = \\pm 1$"],
+        "mandatory_hypotheses": [
+          "Handle arbitrary $L \\in \\mathbb{R}$, not just $L = \\pm 1$"
+        ],
         "common_trap": "Picking $\\varepsilon$ too large (e.g. $\\varepsilon = 2$), where $L = 0$ would not fail."
       }
     ],
@@ -261,7 +330,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove rigorously that $\\lim_{x \\to 0} x^2 \\cos\\left(\\frac{1}{x}\\right) = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["squeeze_theorem", "epsilon_delta"],
+    "valid_strategies": [
+      "squeeze_theorem",
+      "epsilon_delta"
+    ],
     "reference_proof": "For every $x \\neq 0$, we have $-1 \\le \\cos\\left(\\frac{1}{x}\\right) \\le 1$. Since $x^2 > 0$ for all $x \\neq 0$, multiplying through preserves the inequalities: $-x^2 \\le x^2 \\cos\\left(\\frac{1}{x}\\right) \\le x^2$. Moreover, $\\lim_{x \\to 0} (-x^2) = 0$ and $\\lim_{x \\to 0} x^2 = 0$. Therefore, by the Squeeze Theorem, $\\lim_{x \\to 0} x^2 \\cos\\left(\\frac{1}{x}\\right) = 0$.",
     "common_misconceptions": [
       "Splitting lim(x^2 cos(1/x)) into (lim x^2)(lim cos(1/x)), which violates the product law because lim cos(1/x) does not exist",
@@ -270,8 +342,14 @@
     "patch_family": "squeeze_oscillatory_zero",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["squeeze_theorem", "inequality_bounding"],
-    "assumptions": ["$x \\neq 0$ in a punctured neighborhood of $0$", "$-1 \\le \\cos(1/x) \\le 1$"],
+    "proof_methods": [
+      "squeeze_theorem",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "$x \\neq 0$ in a punctured neighborhood of $0$",
+      "$-1 \\le \\cos(1/x) \\le 1$"
+    ],
     "goal": "Prove $\\lim_{x \\to 0} x^2 \\cos(1/x) = 0$ without illegally splitting the product limit.",
     "mandatory_checks": [
       "Establish $-x^2 \\le x^2 \\cos(1/x) \\le x^2$ for all $x \\neq 0$, noting $x^2 \\ge 0$",
@@ -284,7 +362,10 @@
         "kind": "theorem",
         "statement_latex": "If $g(x) \\le f(x) \\le h(x)$ for all $x$ in a punctured neighborhood of $a$ and $\\lim_{x\\to a} g(x) = \\lim_{x\\to a} h(x) = L$, then $\\lim_{x\\to a} f(x) = L$.",
         "when_to_use": "Product of a vanishing factor and a bounded non-convergent oscillatory factor.",
-        "mandatory_hypotheses": ["Justify the inequality sign when multiplying by a non-negative factor", "Check both outer limits equal $L$"],
+        "mandatory_hypotheses": [
+          "Justify the inequality sign when multiplying by a non-negative factor",
+          "Check both outer limits equal $L$"
+        ],
         "common_trap": "Applying the product rule when one factor's limit does not exist."
       }
     ],
@@ -293,7 +374,9 @@
         "title": "例题：用夹逼定理避免非法拆分震荡极限",
         "statement_latex": "Prove rigorously that $\\lim_{x \\to 0} x^4 \\sin\\left(\\frac{1}{x^3}\\right) = 0$.",
         "key_idea": "$\\sin(1/x^3)$ 在 $0$ 处极限不存在，不能拆乘积；利用 $-1 \\le \\sin(1/x^3) \\le 1$ 与 $x^4 > 0$ 套夹逼定理。",
-        "short_proof": "For all $x \\neq 0$, $-1 \\le \\sin(1/x^3) \\le 1$ and $x^4 > 0$, so $-x^4 \\le x^4 \\sin(1/x^3) \\le x^4$. Since $\\lim_{x\\to 0}(-x^4) = 0 = \\lim_{x\\to 0} x^4$, by the Squeeze Theorem $\\lim_{x\\to 0} x^4 \\sin(1/x^3) = 0$."
+        "short_proof": "For all $x \\neq 0$, $-1 \\le \\sin(1/x^3) \\le 1$ and $x^4 > 0$, so $-x^4 \\le x^4 \\sin(1/x^3) \\le x^4$. Since $\\lim_{x\\to 0}(-x^4) = 0 = \\lim_{x\\to 0} x^4$, by the Squeeze Theorem $\\lim_{x\\to 0} x^4 \\sin(1/x^3) = 0$.",
+        "title_en": "Example: Squeeze Theorem Avoiding Illegal Product Splitting",
+        "key_idea_en": "Because $\\lim_{x\\to 0} \\sin(1/x^3)$ does not exist, do not split the product; squeeze with $-x^4 \\le x^4\\sin(1/x^3) \\le x^4$."
       }
     ],
     "skill_category": "inequality_and_bounds",
@@ -307,7 +390,10 @@
     "paired_core_id": "lim_core_04",
     "latex_statement": "Prove rigorously that $\\lim_{x \\to 0} x \\sin\\left(\\frac{1}{x^2}\\right) = 0$.",
     "answer_type": "proof",
-    "valid_strategies": ["squeeze_theorem", "epsilon_delta"],
+    "valid_strategies": [
+      "squeeze_theorem",
+      "epsilon_delta"
+    ],
     "reference_proof": "For every $x \\neq 0$, $\\left|\\sin\\left(\\frac{1}{x^2}\\right)\\right| \\le 1$, so $\\left|x \\sin\\left(\\frac{1}{x^2}\\right)\\right| = |x|\\left|\\sin\\left(\\frac{1}{x^2}\\right)\\right| \\le |x|$. Equivalently, $-|x| \\le x \\sin\\left(\\frac{1}{x^2}\\right) \\le |x|$ for all $x \\neq 0$. Since $\\lim_{x \\to 0} (-|x|) = 0$ and $\\lim_{x \\to 0} |x| = 0$, by the Squeeze Theorem $\\lim_{x \\to 0} x \\sin\\left(\\frac{1}{x^2}\\right) = 0$.",
     "common_misconceptions": [
       "Writing -x <= x sin(1/x^2) <= x without absolute value (false when x < 0!)",
@@ -316,8 +402,14 @@
     "patch_family": "squeeze_oscillatory_zero",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["squeeze_theorem", "inequality_bounding"],
-    "assumptions": ["$x \\neq 0$ (note $x$ can be negative!)", "$|\\sin(1/x^2)| \\le 1$"],
+    "proof_methods": [
+      "squeeze_theorem",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "$x \\neq 0$ (note $x$ can be negative!)",
+      "$|\\sin(1/x^2)| \\le 1$"
+    ],
     "goal": "Prove $\\lim_{x \\to 0} x \\sin(1/x^2) = 0$ using valid bounds for both $x > 0$ and $x < 0$.",
     "mandatory_checks": [
       "Use $-|x| \\le x \\sin(1/x^2) \\le |x|$ (not $-x \\le \\cdots \\le x$, which fails for $x < 0$)",
@@ -330,7 +422,9 @@
         "kind": "theorem",
         "statement_latex": "When the vanishing factor $x$ changes sign around $0$, multiply $0 \\le |\\sin(\\cdots)| \\le 1$ by $|x| \\ge 0$ to obtain $-|x| \\le x\\sin(\\cdots) \\le |x|$.",
         "when_to_use": "Odd powers like $x$ or $x^3$ multiplying a bounded oscillatory term near $0$.",
-        "mandatory_hypotheses": ["Keep the inequality valid on both sides $x > 0$ and $x < 0$"],
+        "mandatory_hypotheses": [
+          "Keep the inequality valid on both sides $x > 0$ and $x < 0$"
+        ],
         "common_trap": "Multiplying $-1 \\le \\sin(1/x^2) \\le 1$ by $x$ directly, which reverses the inequality for $x < 0$."
       }
     ],
@@ -346,7 +440,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove directly from the $\\varepsilon$-$N$ definition of sequence convergence that $\\lim_{n \\to \\infty} \\frac{2n + 1}{n + 3} = 2$.",
     "answer_type": "proof",
-    "valid_strategies": ["epsilon_delta", "sequence_limit"],
+    "valid_strategies": [
+      "epsilon_delta",
+      "sequence_limit"
+    ],
     "reference_proof": "Let $\\varepsilon > 0$ be arbitrary. By the Archimedean Property, choose $N \\in \\mathbb{Z}^+$ such that $N > \\frac{5}{\\varepsilon}$. For every integer $n \\ge N$, we have $n + 3 > n \\ge N > \\frac{5}{\\varepsilon}$, and hence $\\left|\\frac{2n + 1}{n + 3} - 2\\right| = \\left|\\frac{2n + 1 - 2n - 6}{n + 3}\\right| = \\frac{5}{n + 3} < \\frac{5}{n} \\le \\frac{5}{N} < \\varepsilon$. Since $\\varepsilon > 0$ was arbitrary, $\\lim_{n \\to \\infty} \\frac{2n + 1}{n + 3} = 2$.",
     "common_misconceptions": [
       "Choosing N to depend on n instead of only epsilon",
@@ -355,8 +452,14 @@
     "patch_family": "sequence_epsilon_n_mct",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["epsilon_delta", "direct_proof"],
-    "assumptions": ["Arbitrary $\\varepsilon > 0$ is given", "$a_n = \\frac{2n + 1}{n + 3}$ for $n \\in \\mathbb{Z}^+$"],
+    "proof_methods": [
+      "epsilon_delta",
+      "direct_proof"
+    ],
+    "assumptions": [
+      "Arbitrary $\\varepsilon > 0$ is given",
+      "$a_n = \\frac{2n + 1}{n + 3}$ for $n \\in \\mathbb{Z}^+$"
+    ],
     "goal": "Find $N \\in \\mathbb{Z}^+$ depending only on $\\varepsilon$ such that $n \\ge N \\implies |a_n - 2| < \\varepsilon$.",
     "mandatory_checks": [
       "Simplify $\\left|\\frac{2n+1}{n+3} - 2\\right| = \\frac{5}{n+3}$ accurately",
@@ -369,7 +472,10 @@
         "kind": "definition",
         "statement_latex": "$\\lim_{n\\to\\infty} a_n = L$ iff $\\forall \\varepsilon > 0,\\ \\exists N \\in \\mathbb{Z}^+$ such that $\\forall n \\ge N,\\ |a_n - L| < \\varepsilon$.",
         "when_to_use": "Proving rational or algebraic sequence limits directly from the definition.",
-        "mandatory_hypotheses": ["Pick $N$ depending only on $\\varepsilon$ (using Archimedean Property)", "Verify forward bound for every $n \\ge N$"],
+        "mandatory_hypotheses": [
+          "Pick $N$ depending only on $\\varepsilon$ (using Archimedean Property)",
+          "Verify forward bound for every $n \\ge N$"
+        ],
         "common_trap": "Allowing $N$ to be negative without ensuring $N \\in \\mathbb{Z}^+$."
       }
     ],
@@ -378,7 +484,9 @@
         "title": "例题：用 $\\varepsilon$-$N$ 定义证明有理数列极限",
         "statement_latex": "Prove from the $\\varepsilon$-$N$ definition that $\\lim_{n \\to \\infty} \\frac{3n - 1}{n + 2} = 3$.",
         "key_idea": "先通分算出 $|a_n - 3| = \\frac{7}{n+2} < \\frac{7}{n}$，再用阿基米德性质取正整数 $N > 7/\\varepsilon$ 即可。",
-        "short_proof": "Let $\\varepsilon > 0$ and pick $N \\in \\mathbb{Z}^+$ with $N > \\frac{7}{\\varepsilon}$. For any $n \\ge N$, $\\left|\\frac{3n-1}{n+2} - 3\\right| = \\frac{7}{n+2} < \\frac{7}{n} \\le \\frac{7}{N} < \\varepsilon$. Hence $\\lim_{n\\to\\infty} \\frac{3n-1}{n+2} = 3$."
+        "short_proof": "Let $\\varepsilon > 0$ and pick $N \\in \\mathbb{Z}^+$ with $N > \\frac{7}{\\varepsilon}$. For any $n \\ge N$, $\\left|\\frac{3n-1}{n+2} - 3\\right| = \\frac{7}{n+2} < \\frac{7}{n} \\le \\frac{7}{N} < \\varepsilon$. Hence $\\lim_{n\\to\\infty} \\frac{3n-1}{n+2} = 3$.",
+        "title_en": "Example: Rational Sequence Limit via $\\varepsilon$-$N$ Definition",
+        "key_idea_en": "Simplify $|a_n - 3| = \\frac{7}{n + 2} < \\frac{7}{n}$ and pick $N \\in \\mathbb{Z}^+$ with $N > 7/\\varepsilon$ by the Archimedean Property."
       }
     ],
     "skill_category": "quantifier_and_order",
@@ -392,7 +500,10 @@
     "paired_core_id": "lim_core_05",
     "latex_statement": "Define a sequence recursively by $a_1 = 1$ and $a_{n+1} = \\sqrt{2 + a_n}$ for $n \\ge 1$. Prove that $(a_n)$ converges and find its limit.",
     "answer_type": "proof",
-    "valid_strategies": ["mct_and_induction", "induction_and_sequence"],
+    "valid_strategies": [
+      "mct_and_induction",
+      "induction_and_sequence"
+    ],
     "reference_proof": "First, we prove by induction that $1 \\le a_n < 2$ for all $n \\ge 1$. Base case: $a_1 = 1$ satisfies $1 \\le 1 < 2$. Inductive step: assume $1 \\le a_k < 2$; then $3 \\le 2 + a_k < 4$, so $1 < \\sqrt{3} \\le a_{k+1} = \\sqrt{2 + a_k} < \\sqrt{4} = 2$. Next, we prove $(a_n)$ is increasing: since $a_n \\in [1, 2)$, we have $a_n^2 - a_n - 2 = (a_n - 2)(a_n + 1) < 0$, so $a_n^2 < 2 + a_n$, and taking positive square roots gives $a_n < \\sqrt{2 + a_n} = a_{n+1}$. Because $(a_n)$ is increasing and bounded above by $2$, the Monotone Convergence Theorem guarantees that $L = \\lim_{n \\to \\infty} a_n$ exists and satisfies $1 \\le L \\le 2$. Taking limits in $a_{n+1} = \\sqrt{2 + a_n}$ (by continuity of $\\sqrt{\\cdot}$) yields $L = \\sqrt{2 + L}$, so $L^2 - L - 2 = (L - 2)(L + 1) = 0$. Since $L \\ge 1$, we reject $L = -1$ and conclude $\\lim_{n \\to \\infty} a_n = 2$.",
     "common_misconceptions": [
       "Setting L = sqrt(2 + L) immediately without first proving that the limit exists via MCT",
@@ -401,8 +512,14 @@
     "patch_family": "sequence_epsilon_n_mct",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["mct_and_induction", "induction"],
-    "assumptions": ["$a_1 = 1$", "$a_{n+1} = \\sqrt{2 + a_n}$ for all $n \\ge 1$"],
+    "proof_methods": [
+      "mct_and_induction",
+      "induction"
+    ],
+    "assumptions": [
+      "$a_1 = 1$",
+      "$a_{n+1} = \\sqrt{2 + a_n}$ for all $n \\ge 1$"
+    ],
     "goal": "Prove $(a_n)$ is bounded above and monotone, invoke MCT for existence of $L$, then solve for $L = 2$.",
     "mandatory_checks": [
       "Prove boundedness ($1 \\le a_n < 2$) and monotonicity ($a_n < a_{n+1}$) BEFORE taking limits",
@@ -415,7 +532,11 @@
         "kind": "theorem",
         "statement_latex": "Every increasing sequence bounded above (or decreasing sequence bounded below) converges to a finite real limit.",
         "when_to_use": "Recursive sequences $a_{n+1} = f(a_n)$ where no closed-form formula is available.",
-        "mandatory_hypotheses": ["Prove boundedness", "Prove monotonicity", "Invoke MCT BEFORE solving $L = f(L)$"],
+        "mandatory_hypotheses": [
+          "Prove boundedness",
+          "Prove monotonicity",
+          "Invoke MCT BEFORE solving $L = f(L)$"
+        ],
         "common_trap": "Assuming $L$ exists before proving convergence (circular reasoning)."
       }
     ],
@@ -431,7 +552,10 @@
     "paired_core_id": null,
     "latex_statement": "Prove by mathematical induction that $2^n < n!$ for every integer $n \\ge 4$.",
     "answer_type": "proof",
-    "valid_strategies": ["induction_and_sequence", "induction"],
+    "valid_strategies": [
+      "induction_and_sequence",
+      "induction"
+    ],
     "reference_proof": "We proceed by induction on $n \\ge 4$. Base case ($n = 4$): $2^4 = 16 < 24 = 4!$, so the claim holds for $n = 4$. Inductive step: let $k \\ge 4$ be an arbitrary integer and assume the inductive hypothesis $2^k < k!$. Since $k \\ge 4$, we have $2 < k + 1$. Multiplying the inductive hypothesis by $2$ and using $2 < k + 1$ gives $2^{k+1} = 2 \\cdot 2^k < 2 \\cdot k! < (k + 1) \\cdot k! = (k + 1)!$. Thus the statement holds for $k + 1$. By mathematical induction, $2^n < n!$ for all integers $n \\ge 4$.",
     "common_misconceptions": [
       "Trying to start the base case at n = 1 (where 2^1 < 1! is false)",
@@ -440,8 +564,12 @@
     "patch_family": "induction_base_and_step",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["induction"],
-    "assumptions": ["$n \\in \\mathbb{Z}$ with $n \\ge 4$"],
+    "proof_methods": [
+      "induction"
+    ],
+    "assumptions": [
+      "$n \\in \\mathbb{Z}$ with $n \\ge 4$"
+    ],
     "goal": "Prove $2^n < n!$ for all integers $n \\ge 4$ via mathematical induction.",
     "mandatory_checks": [
       "Verify the exact base case $n = 4$: $2^4 = 16 < 24 = 4!$",
@@ -454,7 +582,10 @@
         "kind": "theorem",
         "statement_latex": "If $P(n_0)$ holds and $\\forall k \\ge n_0,\\ P(k) \\implies P(k+1)$, then $P(n)$ holds for all integers $n \\ge n_0$.",
         "when_to_use": "Inequalities or identities quantified over all integers $n \\ge n_0$.",
-        "mandatory_hypotheses": ["Check $P(n_0)$ explicitly", "Fix arbitrary $k \\ge n_0$ and derive $P(k+1)$ from $P(k)$"],
+        "mandatory_hypotheses": [
+          "Check $P(n_0)$ explicitly",
+          "Fix arbitrary $k \\ge n_0$ and derive $P(k+1)$ from $P(k)$"
+        ],
         "common_trap": "Writing 'assume $P(k)$ holds for all $k$' (which assumes the conclusion)."
       }
     ],
@@ -463,7 +594,9 @@
         "title": "例题：非 1 起点的归纳不等式（$n \\ge 5$ 时 $n^2 < 2^n$）",
         "statement_latex": "Prove by mathematical induction that $n^2 < 2^n$ for all integers $n \\ge 5$.",
         "key_idea": "基例从 $n = 5$ 开始检验（$25 < 32$），归纳步中必须显式用 $k \\ge 5$ 证明 $2k + 1 < k^2$。",
-        "short_proof": "Base case ($n = 5$): $5^2 = 25 < 32 = 2^5$. Inductive step: fix $k \\ge 5$ and assume $k^2 < 2^k$. Since $k \\ge 5$, $(k-1)^2 \\ge 16 > 2$, so $2k + 1 < k^2$. Hence $(k+1)^2 = k^2 + 2k + 1 < k^2 + k^2 = 2k^2 < 2 \\cdot 2^k = 2^{k+1}$. By induction, $n^2 < 2^n$ for all $n \\ge 5$."
+        "short_proof": "Base case ($n = 5$): $5^2 = 25 < 32 = 2^5$. Inductive step: fix $k \\ge 5$ and assume $k^2 < 2^k$. Since $k \\ge 5$, $(k-1)^2 \\ge 16 > 2$, so $2k + 1 < k^2$. Hence $(k+1)^2 = k^2 + 2k + 1 < k^2 + k^2 = 2k^2 < 2 \\cdot 2^k = 2^{k+1}$. By induction, $n^2 < 2^n$ for all $n \\ge 5$.",
+        "title_en": "Example: Induction Inequality Starting at $n = 5$ ($n^2 < 2^n$)",
+        "key_idea_en": "Verify base case $n = 5$ ($25 < 32$), and explicitly use $k \\ge 5$ in the inductive step to prove $2k + 1 < k^2$."
       }
     ],
     "skill_category": "induction_and_recursion",
@@ -477,7 +610,10 @@
     "paired_core_id": "lim_core_06",
     "latex_statement": "Let $x > -1$ be a fixed real number. Prove by mathematical induction that $(1 + x)^n \\ge 1 + nx$ for every integer $n \\ge 1$.",
     "answer_type": "proof",
-    "valid_strategies": ["induction_and_sequence", "induction"],
+    "valid_strategies": [
+      "induction_and_sequence",
+      "induction"
+    ],
     "reference_proof": "Fix $x > -1$, so $1 + x > 0$. Base case ($n = 1$): $(1 + x)^1 = 1 + 1\\cdot x$, so the inequality holds with equality. Inductive step: let $k \\ge 1$ and assume $(1 + x)^k \\ge 1 + kx$. Because $1 + x > 0$, multiplying both sides by $1 + x$ preserves the inequality: $(1 + x)^{k+1} = (1 + x)^k(1 + x) \\ge (1 + kx)(1 + x) = 1 + (k + 1)x + kx^2$. Since $k \\ge 1$ and $x^2 \\ge 0$, we have $kx^2 \\ge 0$, so $(1 + x)^{k+1} \\ge 1 + (k + 1)x$. By mathematical induction, $(1 + x)^n \\ge 1 + nx$ for all $n \\ge 1$.",
     "common_misconceptions": [
       "Multiplying the inductive hypothesis by (1 + x) without explicitly invoking 1 + x > 0 (from x > -1)",
@@ -486,8 +622,14 @@
     "patch_family": "induction_base_and_step",
     "unit_id": "mat137_logic_and_limits",
     "domain": "MAT137H5 · Logic, Induction & Limits",
-    "proof_methods": ["induction", "inequality_bounding"],
-    "assumptions": ["$x > -1$ is fixed, so $1 + x > 0$", "$n \\in \\mathbb{Z}^+$"],
+    "proof_methods": [
+      "induction",
+      "inequality_bounding"
+    ],
+    "assumptions": [
+      "$x > -1$ is fixed, so $1 + x > 0$",
+      "$n \\in \\mathbb{Z}^+$"
+    ],
     "goal": "Prove $(1 + x)^n \\ge 1 + nx$ for all $n \\ge 1$ by induction.",
     "mandatory_checks": [
       "Verify base case $n = 1$ explicitly",
@@ -500,7 +642,9 @@
         "kind": "theorem",
         "statement_latex": "Multiplying an inequality $A \\ge B$ by $c$ preserves direction iff $c \\ge 0$.",
         "when_to_use": "Inductive inequality proofs with real parameters such as $x > -1$.",
-        "mandatory_hypotheses": ["Explicitly cite $1 + x > 0$ from the hypothesis $x > -1$"],
+        "mandatory_hypotheses": [
+          "Explicitly cite $1 + x > 0$ from the hypothesis $x > -1$"
+        ],
         "common_trap": "Forgetting why the problem requires $x > -1$."
       }
     ],

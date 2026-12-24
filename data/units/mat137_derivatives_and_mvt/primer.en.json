@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat137_derivatives_and_mvt",
+  "title": "MAT137 · Derivatives, Rolle & MVT Primer",
+  "subtitle": "5-minute foundations: difference quotients, IVT + Rolle unique-root splits, MVT inequalities, Zero Derivative connectivity, and L'Hopital traps",
+  "definitions": [
+    {
+      "id": "derivative_definition",
+      "title": "1. Definition of Derivative & Differentiability Implies Continuity",
+      "intuition": "The derivative $f'(a)$ is the limit of secant slopes $\\frac{f(x) - f(a)}{x - a}$ as $x \\to a$; for this ratio to settle to a finite limit as the denominator vanishes, the numerator $f(x) - f(a)$ must vanish too—so differentiability implies continuity (though not vice versa, e.g., $|x|$ at $0$).",
+      "formal_latex": "$f'(a) = \\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a} = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$. If $f'(a)$ exists finitely, then $\\lim_{x\\to a}[f(x) - f(a)] = \\lim_{x\\to a} \\frac{f(x)-f(a)}{x-a}\\cdot(x-a) = f'(a)\\cdot 0 = 0$.",
+      "example_latex": "$f(x) = |x|$ is continuous at $0$, yet its right-hand difference quotient approaches $+1$ while the left-hand approaches $-1$, so $f'(0)$ does not exist.",
+      "common_trap": "Multiplying and dividing by $x - a$ without specifying $x \\neq a$ (the identity holds for $x \\neq a$, which is precisely what the limit as $x \\to a$ examines)."
+    },
+    {
+      "id": "rolle_and_mvt",
+      "title": "2. Rolle's Theorem & Mean Value Theorem (MVT)",
+      "intuition": "On any continuous, smooth journey from $a$ to $b$, some instant achieves the exact average velocity (MVT); if you start and end at the same height, some instant has zero velocity (Rolle).",
+      "formal_latex": "If $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, then $\\exists c \\in (a, b)$ with $f'(c) = \\frac{f(b) - f(a)}{b - a}$. If also $f(a) = f(b)$, then $\\exists c \\in (a, b)$ with $f'(c) = 0$ (Rolle).",
+      "example_latex": "For $|\\sin x - \\sin y| \\le |x - y|$: handle $x = y$ trivially first; for $x < y$, MVT gives $|\\sin x - \\sin y| = |\\cos c|\\,|x - y| \\le |x - y|$.",
+      "common_trap": "Dividing by $x - y$ without handling $x = y$ separately, or omitting 'continuous on $[a, b]$ and differentiable on $(a, b)$'."
+    },
+    {
+      "id": "zero_derivative_and_convexity",
+      "title": "3. Zero Derivative Theorem & Convexity Tangent Inequality",
+      "intuition": "Zero velocity throughout a **single connected interval** keeps you at a single constant position; non-negative acceleration ($f'' \\ge 0$) keeps slopes increasing so the curve always lies above every tangent line.",
+      "formal_latex": "If $I$ is an interval and $f'(x) = 0$ on $I$, then $f$ is constant on $I$. If $f''(x) \\ge 0$ on $I$, then $f(x) \\ge f(a) + f'(a)(x - a)$ for all $x, a \\in I$.",
+      "example_latex": "$g(x) = \\arctan(x) + \\arctan(1/x)$ satisfies $g'(x) = 0$ on $\\mathbb{R} \\setminus \\{0\\}$, yet equals $+\\frac{\\pi}{2}$ on $(0, \\infty)$ and $-\\frac{\\pi}{2}$ on $(-\\infty, 0)$!",
+      "common_trap": "Applying the Zero Derivative Theorem across a disconnected domain like $\\mathbb{R} \\setminus \\{0\\}$ to claim a single global constant."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "unique_root_blueprint",
+      "title": "Benchmark A: Two-Step Blueprint for 'Exactly One Real Root'",
+      "formula_latex": "Step 1 (Existence): exhibit $a < b$ with $f(a) < 0 < f(b)$ and cite continuity + IVT ($\\ge 1$ root). Step 2 (Uniqueness): assume two roots $r_1 < r_2$ and apply Rolle's Theorem to contradict $f'(x) > 0$ ($\\le 1$ root).",
+      "converges_when": "Existence (IVT) and Uniqueness (Rolle) are proved as two explicit, separate steps",
+      "diverges_when": "Showing only $f'(x) > 0$ without proving the graph actually crosses $0$ (counterexample: $e^x > 0$)",
+      "memory_hook": "Unique root = IVT (at least one) + Rolle contradiction (at most one)."
+    },
+    {
+      "id": "lhopital_trap",
+      "title": "Benchmark B: Fermat's Theorem & L'Hopital Failure Trap",
+      "formula_latex": "Fermat: interior local extremum $c$ with $f'(c)$ existing $\\implies f'(c) = 0$ (converse fails: $x^3$ at $0$). L'Hopital applies ONLY when $\\lim \\frac{f'}{g'}$ exists (or is $\\pm\\infty$).",
+      "converges_when": "For $\\lim_{x\\to\\infty} \\frac{x + \\sin x}{x}$, rewrite as $1 + \\frac{\\sin x}{x}$ and apply the Squeeze Theorem to get $1$",
+      "diverges_when": "Seeing $\\lim(1 + \\cos x)$ DNE via L'Hopital and falsely concluding the original limit does not exist!",
+      "memory_hook": "Failure of L'Hopital proves nothing; $f'(c) = 0$ is necessary—not sufficient—for an interior extremum."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "diff_implies_cont",
+      "name": "Difference Quotient & One-Sided Derivatives",
+      "when_to_look_at_it": "Proving differentiability implies continuity or testing differentiability at a corner/piecewise junction",
+      "mandatory_hypotheses": ["Start from $\\lim_{x\\to a} \\frac{f(x) - f(a)}{x - a}$; to disprove differentiability, evaluate both left- and right-hand difference quotients"],
+      "conclusion_latex": "Differentiable $\\implies$ continuous; continuous $\\not\\implies$ differentiable (e.g., $|x|$ at $0$).",
+      "watch_out": "Never differentiate piecewise formulas blindly at a junction point $x = 0$—use the limit definition!"
+    },
+    {
+      "card_id": "ivt_plus_rolle",
+      "name": "IVT + Rolle Unique-Root Combo",
+      "when_to_look_at_it": "Proving an equation has **exactly one** real root",
+      "mandatory_hypotheses": ["Existence: continuity + opposite endpoint signs + IVT", "Uniqueness: assume $r_1 < r_2$ with $f(r_1) = f(r_2) = 0$, verify Rolle hypotheses, contradict $f' \\neq 0$"],
+      "conclusion_latex": "At least one + at most one $\\iff$ exactly one real root.",
+      "watch_out": "Never jump from $f'(x) > 0$ straight to 'unique root'—$e^x$ has $f' > 0$ and zero real roots!"
+    },
+    {
+      "card_id": "mvt_inequality_tool",
+      "name": "MVT Inequalities & Zero-Derivative Identities",
+      "when_to_look_at_it": "Proving $|f(x) - f(y)| \\le M|x - y|$, $\\frac{x}{1+x} < \\ln(1+x) < x$, or inverse-trig identities",
+      "mandatory_hypotheses": ["Handle degenerate $x = y$ separately", "Verify continuous on $[a, b]$ and differentiable on $(a, b)$", "Use $c \\in (a, b)$ to bound $f'(c)$"],
+      "conclusion_latex": "$f(b) - f(a) = f'(c)(b - a)$ converts increments into derivative bounds.",
+      "watch_out": "Zero Derivative Theorem applies separately on each connected component of the domain."
+    },
+    {
+      "card_id": "fermat_and_lhopital_guard",
+      "name": "Fermat's Theorem & L'Hopital Guardrails",
+      "when_to_look_at_it": "Proving $f'(c) = 0$ at interior extrema, convexity tangent bounds, or L'Hopital counterexamples",
+      "mandatory_hypotheses": ["In Fermat's proof, take both $h \\to 0^+$ and $h \\to 0^-$ difference quotients to squeeze $f'(c) = 0$", "When L'Hopital fails, fall back to algebra + Squeeze Theorem"],
+      "conclusion_latex": "$f'(c) \\le 0$ and $f'(c) \\ge 0 \\implies f'(c) = 0$.",
+      "watch_out": "Never infer 'original limit DNE' from 'derivative-ratio limit DNE' in L'Hopital!"
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_der_unique_root",
+      "prompt_latex": "To prove $f(x) = x^3 + 3x - 2 = 0$ has **exactly one** real root, is it sufficient to prove $f'(x) = 3x^2 + 3 > 0$ for all $x \\in \\mathbb{R}$?",
+      "options": [
+        "Yes, a strictly increasing function always crosses the $x$-axis once",
+        "No: $f' > 0$ proves at most one root (uniqueness); you still need IVT to prove at least one root exists (e.g., $e^x$ has $f' > 0$ and no roots)",
+        "No, you also need $f''(x) > 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "Strict monotonicity guarantees uniqueness (at most one root), not existence; a complete proof requires BOTH IVT and Rolle.",
+      "blindspot_tag": "forgets_existence_in_unique_root"
+    },
+    {
+      "question_id": "q_der_zero_deriv_domain",
+      "prompt_latex": "Since $g(x) = \\arctan(x) + \\arctan(1/x)$ satisfies $g'(x) = 0$ for all $x \\neq 0$, can we conclude $g(x) = \\frac{\\pi}{2}$ for all $x \\neq 0$?",
+      "options": [
+        "Yes, zero derivative everywhere on the domain means globally constant",
+        "No: $\\mathbb{R} \\setminus \\{0\\}$ is not a single interval; $g(x) = \\frac{\\pi}{2}$ on $(0, \\infty)$ but $g(x) = -\\frac{\\pi}{2}$ on $(-\\infty, 0)$",
+        "No, because $\\arctan(x)$ is not differentiable"
+      ],
+      "correct_index": 1,
+      "explanation": "The Zero Derivative Theorem relies on MVT and therefore holds only on each **connected interval** separately.",
+      "blindspot_tag": "ignores_connected_interval_zero_derivative"
+    },
+    {
+      "question_id": "q_der_mvt_equal",
+      "prompt_latex": "When using MVT to prove $|\\sin x - \\sin y| \\le |x - y|$ for all $x, y \\in \\mathbb{R}$, which edge case must be addressed separately?",
+      "options": [
+        "$x = 0$",
+        "$x = y$ (where no non-degenerate interval $[x, y]$ exists for MVT, though $0 \\le 0$ holds trivially)",
+        "$x > \\pi$"
+      ],
+      "correct_index": 1,
+      "explanation": "MVT requires $a < b$; handle $x = y$ first, then assume $x < y$ by symmetry.",
+      "blindspot_tag": "ignores_degenerate_interval_in_mvt"
+    },
+    {
+      "question_id": "q_der_lhopital_fail",
+      "prompt_latex": "For $\\lim_{x\\to\\infty} \\frac{x + \\sin x}{x}$, differentiating top and bottom gives $\\lim_{x\\to\\infty} (1 + \\cos x)$, which does not exist. What does this imply?",
+      "options": [
+        "The original limit does not exist",
+        "Nothing: L'Hopital's Rule is inconclusive when the derivative-ratio limit fails to exist; rewrite as $1 + \\frac{\\sin x}{x}$ and use Squeeze to get $1$",
+        "The original limit equals $0$"
+      ],
+      "correct_index": 1,
+      "explanation": "L'Hopital's Rule is one-directional: if $\\lim f'/g'$ does not exist, the rule simply does not apply.",
+      "blindspot_tag": "misapplies_lhopital_when_derivative_limit_dne"
+    }
+  ]
+}

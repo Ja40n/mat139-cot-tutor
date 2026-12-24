@@ -1,0 +1,133 @@
+{
+  "unit_id": "mat139_improper_and_taylor",
+  "title": "MAT139 · Improper Integrals & Taylor Remainder Primer",
+  "subtitle": "5-minute foundations: Type I/II limit definitions, improper comparison tests, Lagrange remainder error bounds, and power-series endpoint checks",
+  "definitions": [
+    {
+      "id": "type1_type2_improper",
+      "title": "1. Type I and Type II Improper Integrals",
+      "intuition": "Whenever the interval stretches to infinity (Type I) or the integrand blows up at a point (Type II), ordinary definite integration does not apply—truncate to a safe finite interval first and take an explicit limit.",
+      "formal_latex": "Type I: $\\int_a^{\\infty} f(x)\\,dx = \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$. Type II (if $f$ is unbounded at $a^+$): $\\int_a^b f(x)\\,dx = \\lim_{t \\to a^+} \\int_t^b f(x)\\,dx$. For an interior singularity $c \\in (a, b)$, split into $\\int_a^c f + \\int_c^b f$; **both** pieces must converge independently.",
+      "example_latex": "$\\int_{-1}^1 \\frac{1}{x}\\,dx$ must be split as $\\int_{-1}^0 \\frac{dx}{x} + \\int_0^1 \\frac{dx}{x}$; since $\\int_0^1 \\frac{dx}{x} = \\lim_{t\\to 0^+}(-\\ln t) = +\\infty$ diverges, the whole integral diverges (never cancel by symmetry to write $0$!).",
+      "common_trap": "Replacing independent two-sided limits with a symmetric limit $\\lim_{R\\to\\infty}\\int_{-R}^R$ (that is the Cauchy Principal Value, NOT convergence of the improper integral!)."
+    },
+    {
+      "id": "taylor_lagrange_remainder",
+      "title": "2. Taylor's Theorem & Lagrange Remainder",
+      "intuition": "When approximating a smooth function $f(x)$ by its $n$th Taylor polynomial $P_n(x)$, the error looks exactly like the $(n+1)$st term—except the $(n+1)$st derivative is evaluated at an unknown point $c$ strictly between $a$ and $x$.",
+      "formal_latex": "If $f$ is $(n+1)$-times differentiable on a closed interval containing $a$ and $x$, then $f(x) = P_n(x) + R_n(x)$ where $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$ for some $c$ strictly between $a$ and $x$.",
+      "example_latex": "For $\\sin x$ centered at $a = 0$ up to $n = 4$ (since the $x^4$ coefficient is $0$), $|R_4(x)| = \\frac{|\\cos c|}{5!}|x|^5 \\le \\frac{|x|^5}{120}$.",
+      "common_trap": "Omitting the interval where $c$ lies, or plugging $c = a$ instead of finding a uniform upper bound on $|f^{(n+1)}(c)|$ over the entire interval."
+    },
+    {
+      "id": "power_series_interval",
+      "title": "3. Radius and Interval of Convergence",
+      "intuition": "A power series $\\sum c_n (x - a)^n$ converges absolutely inside $|x - a| < R$ and diverges outside $|x - a| > R$, while right on the boundary $x = a \\pm R$ the Ratio/Root Test is inconclusive—so both endpoints must be tested individually.",
+      "formal_latex": "Find $R$ via the Ratio or Root Test to get the open interval $(a - R, a + R)$; then substitute $x = a - R$ and $x = a + R$ separately into the original series and apply standard series tests ($p$-series, AST, LCT, etc.).",
+      "example_latex": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ has $R = 1$: $x = 1$ gives the harmonic series (diverges), while $x = -1$ gives the alternating harmonic series (converges by AST), so the interval of convergence is $[-1, 1)$.",
+      "common_trap": "Stopping at the open interval $(a - R, a + R)$ after finding $R$ and forgetting to check both endpoints."
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "p_integral_benchmarks",
+      "title": "Benchmark A: The Two $p$-Integral Thresholds (Opposite Directions!)",
+      "formula_latex": "$\\int_1^{\\infty} \\frac{1}{x^p}\\,dx$ converges $\\iff p > 1$; $\\quad \\int_0^1 \\frac{1}{x^p}\\,dx$ converges $\\iff p < 1$",
+      "converges_when": "At $\\infty$, decay must be fast enough ($p > 1$); near $0^+$, blow-up must be slow enough ($p < 1$)",
+      "diverges_when": "The boundary $p = 1$ diverges at BOTH ends (since $\\ln x$ blows up as $x \\to \\infty$ and as $x \\to 0^+$)",
+      "memory_hook": "At infinity: $p > 1$; near zero: $p < 1$; at $p = 1$, both ends diverge."
+    },
+    {
+      "id": "improper_comparison_abs",
+      "title": "Benchmark B: Improper Comparison & Absolute Convergence",
+      "formula_latex": "$0 \\le f(x) \\le g(x)$: bigger converges $\\Rightarrow$ smaller converges; $\\int_a^{\\infty} |f(x)|\\,dx$ converges $\\Rightarrow \\int_a^{\\infty} f(x)\\,dx$ converges",
+      "converges_when": "Integrands are continuous and non-negative on $[a, \\infty)$ (strictly positive for LCT with $0 < L < \\infty$)",
+      "diverges_when": "Forgetting to isolate a lower-limit singularity (e.g., split $\\int_0^{\\infty}$ into $\\int_0^1 + \\int_1^{\\infty}$)",
+      "memory_hook": "On $[0, \\infty)$, split at $1$: check $[0, 1]$ for singularities and $[1, \\infty)$ for tail decay; wrap oscillations in $|\\cdot|$."
+    }
+  ],
+  "tool_cards": [
+    {
+      "card_id": "improper_limit_def",
+      "name": "Improper Integral Limit Definition & Splitting",
+      "when_to_look_at_it": "Evaluating concrete improper integrals ($p$-integrals, interior singularities, or $(-\\infty, \\infty)$)",
+      "mandatory_hypotheses": ["Write explicit limits $\\lim_{t \\to \\infty}$ or $\\lim_{t \\to c^{\\pm}}$; split interior singularities into two independent pieces"],
+      "conclusion_latex": "Both limits exist finitely $\\iff$ the improper integral converges.",
+      "watch_out": "For $p$-integrals, always treat $p = 1$ separately (antiderivative is $\\ln x$, not $\\frac{x^{1-p}}{1-p}$)."
+    },
+    {
+      "card_id": "improper_dct_lct",
+      "name": "Improper Comparison Tests (DCT / LCT)",
+      "when_to_look_at_it": "Testing convergence when no elementary antiderivative exists (e.g., $e^{-x^2}$, $\\frac{1}{\\sqrt{x^3+1}}$)",
+      "mandatory_hypotheses": ["State explicitly that both integrands are continuous and non-negative on $[a, \\infty)$ (strictly positive for LCT)"],
+      "conclusion_latex": "$0 \\le f \\le g$ with $\\int g$ convergent $\\implies \\int f$ converges; $\\lim_{x\\to\\infty} f(x)/g(x) = L \\in (0, \\infty) \\implies$ same behavior.",
+      "watch_out": "If the lower limit is $0$ and $g(x) = 1/x^p$ blows up at $0$, split off the proper integral $\\int_0^1$ first before comparing on $[1, \\infty)$."
+    },
+    {
+      "card_id": "taylor_error_bound",
+      "name": "Taylor Lagrange Remainder Error Bound",
+      "when_to_look_at_it": "Proving transcendental inequalities ($\\sin x, \\cos x, e^x$) or polynomial approximation bounds",
+      "mandatory_hypotheses": ["Verify $(n+1)$-times differentiability on the interval joining $a$ and $x$; state $c$ lies between $a$ and $x$ and bound $|f^{(n+1)}(c)| \\le M$ uniformly"],
+      "conclusion_latex": "$|f(x) - P_n(x)| = |R_n(x)| \\le \\frac{M}{(n+1)!}|x - a|^{n+1}$.",
+      "watch_out": "The denominator is $(n+1)!$, not $n!$; if the $(n+1)$st polynomial term is $0$ (e.g., even terms of $\\sin x$), step up one order for a sharper bound."
+    },
+    {
+      "card_id": "power_series_endpoints",
+      "name": "Power Series Radius + Independent Endpoint Checks",
+      "when_to_look_at_it": "Finding the radius and full interval of convergence of $\\sum c_n (x - a)^n$",
+      "mandatory_hypotheses": ["Use Ratio/Root Test ($L(x) < 1$) to find $(a - R, a + R)$, then substitute $x = a - R$ and $x = a + R$ separately"],
+      "conclusion_latex": "State exact endpoint closure ($(,), [,], [,), (,]$) with the series test justifying each endpoint.",
+      "watch_out": "Ratio/Root Test gives $L = 1$ (inconclusive) at both endpoints—endpoint checks can never be skipped."
+    }
+  ],
+  "readiness_quiz": [
+    {
+      "question_id": "q_imp_p_type2",
+      "prompt_latex": "Does the Type II improper integral $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ converge or diverge?",
+      "options": [
+        "Diverges, because $p = \\frac{1}{2} \\le 1$",
+        "Converges, because a Type II $p$-integral near $0^+$ converges whenever $p = \\frac{1}{2} < 1$",
+        "Diverges, because the integrand is unbounded at $x = 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "Near $0^+$, $\\int_0^1 x^{-p}\\,dx$ converges iff $p < 1$ (the opposite direction of $\\int_1^{\\infty} x^{-p}\\,dx$, which requires $p > 1$).",
+      "blindspot_tag": "confuses_type1_and_type2_p_threshold"
+    },
+    {
+      "question_id": "q_imp_split",
+      "prompt_latex": "Which statement is correct for $\\int_{-1}^1 \\frac{1}{x}\\,dx$?",
+      "options": [
+        "It converges to $0$ because $\\frac{1}{x}$ is an odd function",
+        "It diverges because splitting at $x = 0$ gives $\\int_{-1}^0 \\frac{dx}{x} + \\int_0^1 \\frac{dx}{x}$, and $\\int_0^1 \\frac{dx}{x} = +\\infty$ diverges",
+        "By FTC it equals $\\ln|1| - \\ln|-1| = 0$"
+      ],
+      "correct_index": 1,
+      "explanation": "Odd-function cancellation applies only when the integral exists (or both sides converge independently); one divergent half makes the whole improper integral diverge.",
+      "blindspot_tag": "cauchy_principal_value_fallacy"
+    },
+    {
+      "question_id": "q_imp_taylor_c",
+      "prompt_latex": "In the Lagrange remainder $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$, what do we know about $c$?",
+      "options": [
+        "$c$ is always the midpoint $\\frac{a + x}{2}$",
+        "$c$ is an unknown point strictly between $a$ and $x$, so we must uniformly bound $|f^{(n+1)}(t)| \\le M$ across the interval",
+        "$c$ always equals the center $a$"
+      ],
+      "correct_index": 1,
+      "explanation": "Taylor's Theorem guarantees existence of some $c$ between $a$ and $x$, not its exact location, so we bound $|f^{(n+1)}|$ over the whole interval.",
+      "blindspot_tag": "fixes_lagrange_point_c"
+    },
+    {
+      "question_id": "q_imp_power_end",
+      "prompt_latex": "After the Ratio Test shows a power series converges absolutely for $|x - 2| < 3$ and diverges for $|x - 2| > 3$, what else is required to determine the interval of convergence?",
+      "options": [
+        "Nothing else; the interval is $(-1, 5)$",
+        "Substitute both endpoints $x = -1$ and $x = 5$ separately into the original series and test each one",
+        "Test only $x = 5$ since endpoints behave symmetrically"
+      ],
+      "correct_index": 1,
+      "explanation": "The Ratio Test is inconclusive ($L = 1$) at both endpoints, and one endpoint is often alternating while the other is positive—both must be checked individually.",
+      "blindspot_tag": "skips_power_series_endpoints"
+    }
+  ]
+}
