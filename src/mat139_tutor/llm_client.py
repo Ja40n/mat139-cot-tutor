@@ -348,6 +348,41 @@ def _extract_non_calculus_context(user_prompt: str) -> dict | None:
     return _extract_non_series_context(user_prompt)
 
 
+def _humanize_strategy_label(raw: str) -> str:
+    cleaned = (raw or "").strip()
+    if not cleaned:
+        return "按定义逐步展开推导"
+    mapping = {
+        "single_point_refinement_induction": "单点加细与归纳构造 (Partition Refinement)",
+        "darboux_criterion": "Darboux ε-可积准则 (U(f,P) - L(f,P) < ε)",
+        "darboux_integrability": "Darboux 上/下和与可积准则",
+        "ftc_part1": "微积分基本定理 Part 1 + 链式法则",
+        "ftc_part2": "微积分基本定理 Part 2（分段连续核验）",
+        "ftc_antiderivative": "微积分基本定理 (FTC I / II)",
+        "mvt_for_integrals": "积分中值定理 (EVT + IVT)",
+        "integral_inequality": "积分单调性与不等式估计",
+        "improper_limit_def": "反常积分极限定义与奇点拆分",
+        "improper_dct_lct": "反常积分比较判别法 (DCT / LCT)",
+        "taylor_error_bound": "Taylor Lagrange 余项误差估计",
+        "power_series_endpoints": "幂级数收敛半径与两端点独立检验",
+        "epsilon_delta": "ε-δ 定义与量词控界",
+        "sequential_dne": "双序列判别法证极限不存在",
+        "squeeze_theorem": "夹逼定理 (Squeeze Theorem)",
+        "mct_and_induction": "数学归纳法与单调有界定理 (MCT)",
+        "continuity_ivt_evt": "连续性、IVT/EVT 与一致连续",
+        "mvt_rolle": "Rolle 定理与拉格朗日中值定理 (MVT)",
+        "ivt_plus_rolle": "IVT（存在性）+ Rolle（唯一性）两步法",
+        "diff_implies_cont": "导数差商定义与可微必连续",
+        "fermat_and_lhopital_guard": "Fermat 局部极值与 L'Hôpital 前提核验",
+        "supremum_card": "上确界两步证法（上界 + ε-最小上界）",
+    }
+    if cleaned.lower() in mapping:
+        return mapping[cleaned.lower()]
+    if "_" in cleaned and cleaned.isascii():
+        return cleaned.replace("_", " ").title()
+    return cleaned
+
+
 def _mock_str_list(value: object) -> list[str]:
     if isinstance(value, str):
         cleaned = value.strip()
@@ -658,35 +693,43 @@ def _build_strategy_signal_text(user_prompt: str) -> tuple[str, list[str], str]:
 def _detect_mock_strategy(user_prompt: str) -> str:
     low, strat_tags, domain = _build_strategy_signal_text(user_prompt)
     strat_set = set(strat_tags)
+    primary_strat = strat_tags[0] if strat_tags else ""
 
-    # 1. MAT139 Darboux & Riemann integrability
-    if (
-        "darboux" in domain
-        or "darboux_integrability" in strat_set
-        or any(
-            k in low
-            for k in (
-                "darboux",
-                "upper sum",
-                "lower sum",
-                "u(f, p)",
-                "l(f, p)",
-                "u(f,p)",
-                "l(f,p)",
-                "riemann integr",
-                "dirichlet",
-                "refinement",
-            )
-        )
-    ):
+    def _route_series() -> str:
+        if "\\sin(n)" in low or "\\cos^2(n)" in low or "dct_bounded_oscillation" in low:
+            return "dct_oscillation"
+        if "(-1)" in low or primary_strat == "alternating_series" or "alternating_series" in strat_set or "alternating series" in low:
+            return "ast"
+        if primary_strat == "root_test" or "root_test_nth_power" in low or "(\\ln n)^n" in low:
+            return "root"
+        if primary_strat == "ratio_test" or "n!" in low or "ratio_test" in strat_set or "ratio test" in low:
+            return "ratio"
+        if "root_test" in strat_set or "root test" in low:
+            return "root"
+        if "\\ln(n)" in low or "(\\ln n)^2" in low or "integral_test" in strat_set or "integral test" in low:
+            return "integral"
+        if "divergence_test" in strat_set or "divergence test" in low or "(1 + \\frac{1}{n})^n" in low:
+            return "divergence"
+        if (
+            "\\sqrt{n^2 - 1}" in low
+            or "dct_lower_bound" in low
+            or ("direct comparison" in low and "harmonic" in low and "limit comparison" not in low)
+        ):
+            return "dct_lower_bound"
+        return "lct"
+
+    # Domain-first fast lanes so cross-topic remarks (e.g. L'Hopital inside a series proof,
+    # or "without circularly invoking FTC" inside Zero Derivative Theorem) never hijack routing.
+    if "infinite series" in domain:
+        return _route_series()
+    if "darboux" in domain:
         return "darboux_integrability"
-
-    # 2. MAT139 Taylor Remainder & Power Series (check before FTC/Improper so Taylor/Power Series never leak)
-    if (
-        "taylor_remainder" in strat_set
-        or "taylor_error_bound" in strat_set
-        or "power_series_endpoints" in strat_set
-        or any(
+    if "derivatives" in domain:
+        return "mvt_rolle"
+    if "continuity" in domain or "supremum" in domain:
+        return "continuity_ivt_evt"
+    if "improper" in domain:
+        if any(
             k in low
             for k in (
                 "lagrange remainder",
@@ -694,136 +737,84 @@ def _detect_mock_strategy(user_prompt: str) -> str:
                 "radius of convergence",
                 "interval of convergence",
                 "power series",
+                "taylor_error_bound",
+                "power_series_endpoints",
             )
-        )
+        ):
+            return "taylor_remainder"
+        return "improper_integral"
+    if "ftc" in domain or "integral inequalities" in domain:
+        if (
+            primary_strat in {"ftc_antiderivative", "ftc_part1", "ftc_part2"}
+            or any(k in strat_set for k in ("ftc_antiderivative", "ftc_part1", "ftc_part2"))
+            or ("fundamental theorem" in low and "mvt_for_integrals" not in strat_set and "integral_inequality" not in strat_set)
+        ):
+            return "ftc_antiderivative"
+        return "integral_inequality"
+    if "limits" in domain:
+        if (
+            "induction_and_sequence" in strat_set
+            or "mct_and_induction" in strat_set
+            or "induction" in strat_set
+            or any(k in low for k in ("mathematical induction", "monotone convergence", "bernoulli", "recursively"))
+        ):
+            return "induction_and_sequence"
+        return "epsilon_delta"
+
+    # Generic fallback when domain is empty or custom-supplied
+    if "darboux_integrability" in strat_set or any(
+        k in low for k in ("darboux", "upper sum", "lower sum", "u(f, p)", "l(f, p)", "u(f,p)", "l(f,p)", "riemann integr", "dirichlet")
+    ):
+        return "darboux_integrability"
+
+    if (
+        "taylor_remainder" in strat_set
+        or "taylor_error_bound" in strat_set
+        or "power_series_endpoints" in strat_set
+        or any(k in low for k in ("lagrange remainder", "taylor", "radius of convergence", "interval of convergence", "power series"))
     ):
         return "taylor_remainder"
 
-    # 3. MAT139 Improper Integrals (check before FTC because improper proofs mention FTC on [a, t])
     if (
         "improper_integral" in strat_set
         or "improper_limit_def" in strat_set
         or "improper_dct_lct" in strat_set
-        or ("improper" in domain)
-        or (
-            "improper" in low
-            and "integral_test" not in strat_set
-            and "integral test" not in low
-            and "\\sum" not in low
-        )
+        or ("improper" in low and "integral_test" not in strat_set and "integral test" not in low and "\\sum" not in low)
     ):
         return "improper_integral"
 
-    # 4. MAT139 FTC & Integral Inequalities
     if (
         "ftc_antiderivative" in strat_set
         or "ftc_part1" in strat_set
         or "ftc_part2" in strat_set
-        or (
-            ("fundamental theorem" in low or "ftc" in domain or "ftc" in low)
-            and "integral_test" not in strat_set
-            and "integral test" not in low
-            and "mvt_for_integrals" not in strat_set
-            and "integral_inequality" not in strat_set
-            and "cauchy-schwarz" not in low
-            and "king's property" not in low
-            and "periodic" not in low
-            and "reduction formula" not in low
-            and "triangle inequality" not in low
-            and "monotonicity" not in low
-        )
+        or ("fundamental theorem" in low and "integral_test" not in strat_set)
     ):
         return "ftc_antiderivative"
 
-    if (
-        "integral_inequality" in strat_set
-        or "mvt_for_integrals" in strat_set
-        or "cauchy_schwarz" in strat_set
-        or "symmetry_substitution" in strat_set
-        or "ibp_reduction" in strat_set
-        or ("ftc" in domain or "inequalities" in domain)
-    ):
+    if any(k in strat_set for k in ("integral_inequality", "mvt_for_integrals", "cauchy_schwarz", "symmetry_substitution", "ibp_reduction")):
         return "integral_inequality"
 
-    # 5. MAT137 Induction & Recursive Sequences (check before generic epsilon-delta)
-    if (
-        "induction_and_sequence" in strat_set
-        or "mct_and_induction" in strat_set
-        or "induction" in strat_set
-        or any(k in low for k in ("mathematical induction", "monotone convergence", "bernoulli", "recursively"))
+    if any(k in strat_set for k in ("induction_and_sequence", "mct_and_induction", "induction")) or any(
+        k in low for k in ("mathematical induction", "monotone convergence", "bernoulli", "recursively")
     ):
         return "induction_and_sequence"
 
-    # 6. MAT137 Derivatives, Rolle & MVT (check before IVT-only continuity)
-    if (
-        "mvt_rolle" in strat_set
-        or "ivt_plus_rolle" in strat_set
-        or "mvt_inequality_tool" in strat_set
-        or "diff_implies_cont" in strat_set
-        or "fermat_and_lhopital_guard" in strat_set
-        or "derivatives" in domain
-        or "mvt" in domain
-        or any(k in low for k in ("rolle", "mean value theorem", "fermat", "zero derivative", "l'hopital", "differentiable"))
+    if any(k in strat_set for k in ("mvt_rolle", "ivt_plus_rolle", "mvt_inequality_tool", "diff_implies_cont", "fermat_and_lhopital_guard")) or (
+        "\\sum" not in low and any(k in low for k in ("rolle", "mean value theorem", "fermat", "zero derivative", "differentiable"))
     ):
         return "mvt_rolle"
 
-    # 7. MAT137 Continuity, IVT/EVT, Uniform Continuity & Supremum
-    if (
-        "continuity_ivt_evt" in strat_set
-        or "supremum_card" in strat_set
-        or "ivt" in strat_set
-        or "evt" in strat_set
-        or "continuity" in domain
-        or "supremum" in domain
-        or any(
-            k in low
-            for k in (
-                "uniformly continuous",
-                "uniform continuity",
-                "supremum",
-                "\\sup",
-                "intermediate value",
-                "extreme value",
-                "lipschitz",
-            )
-        )
+    if any(k in strat_set for k in ("continuity_ivt_evt", "supremum_card", "ivt", "evt")) or any(
+        k in low for k in ("uniformly continuous", "uniform continuity", "supremum", "\\sup", "intermediate value", "extreme value", "lipschitz")
     ):
         return "continuity_ivt_evt"
 
-    # 8. MAT137 Epsilon-Delta / Epsilon-N / Squeeze / Limit DNE
-    if (
-        "epsilon_delta" in strat_set
-        or "squeeze_theorem" in strat_set
-        or "sequential_dne" in strat_set
-        or "limits" in domain
-        or ("\\varepsilon" in low and ("\\delta" in low or "epsilon-n" in low or "squeeze" in low))
+    if any(k in strat_set for k in ("epsilon_delta", "squeeze_theorem", "sequential_dne")) or (
+        "\\varepsilon" in low and ("\\delta" in low or "epsilon-n" in low or "squeeze" in low)
     ):
         return "epsilon_delta"
 
-    # 9. MAT139 Infinite Series (7 strategies, draft-immune)
-    if "\\sin(n)" in low or "\\cos^2(n)" in low or "dct_bounded_oscillation" in low:
-        return "dct_oscillation"
-    if "(-1)" in low or "alternating_series" in strat_set or "alternating series" in low:
-        return "ast"
-    if "root_test" in strat_set or "root test" in low or "(\\ln n)^n" in low:
-        return "root"
-    if "n!" in low or "ratio_test" in strat_set or "ratio test" in low:
-        return "ratio"
-    if "\\ln(n)" in low or "(\\ln n)^2" in low or "integral_test" in strat_set or "integral test" in low:
-        return "integral"
-    if "divergence_test" in strat_set or "divergence test" in low or "(1 + \\frac{1}{n})^n" in low:
-        return "divergence"
-    if (
-        "\\sqrt{n^2 - 1}" in low
-        or "dct_lower_bound" in low
-        or (
-            "direct comparison" in low
-            and "harmonic" in low
-            and "limit comparison" not in low
-        )
-    ):
-        return "dct_lower_bound"
-    return "lct"
+    return _route_series()
 
 
 class OfflineMockLLMClient:
@@ -885,7 +876,7 @@ class OfflineMockLLMClient:
                             "probe_id": "probe_strategy",
                             "question": f"面对这道 {domain} 证明题，你第一直觉更倾向哪一步？",
                             "options": [
-                                f"优先尝试：{strategies[0]}",
+                                f"优先尝试：{_humanize_strategy_label(strategies[0])}",
                                 "先逐条展开已知定义和待证目标",
                                 "尝试反证法或逆否命题",
                             ],
@@ -1356,13 +1347,46 @@ class OfflineMockLLMClient:
                 },
             }
             tpl = templates[strat]
+            is_series_strat = strat in {
+                "dct_oscillation",
+                "dct_lower_bound",
+                "ratio",
+                "integral",
+                "ast",
+                "divergence",
+                "root",
+                "lct",
+            }
+            payload_obj = _parse_json_dict_safe(user_prompt) or {}
+            checks = _mock_str_list(payload_obj.get("mandatory_checks"))
+            if is_series_strat:
+                keep_student = "先观察通项主导结构与收敛趋势"
+                keep_master = "保留这个直觉：它帮你锁定了核心比较对象"
+                think_open = "草稿直觉：先识别主导结构或符号特征"
+                think_close = "补齐前提并收尾写出结论"
+                formal_col = [
+                    "显式验证所选判别法的全部前提条件。",
+                    "计算所需极限/不等式/积分，并明确与临界值比较。",
+                    "引用定理名称写出最终敛散结论。",
+                ]
+            else:
+                domain_label = str(payload_obj.get("domain") or "微积分证明").strip()
+                keep_student = f"先识别 {domain_label} 中的核心对象、定义与待证目标结构"
+                keep_master = "保留这个起手直觉：它已帮你锁定了正确的证明入口"
+                think_open = f"草稿直觉：展开 {domain_label} 题设定义与关键量词"
+                think_close = "核对所有边界条件与定理前提后收束到目标结论"
+                formal_col = [
+                    f"写出题设条件与 {domain_label} 核心定义。",
+                    *(checks[:2] if checks else ["逐条验证所用定理的硬前提并完成关键放缩/构造。"]),
+                    "将各步衔接起来，明确写出最终待证结论。",
+                ]
             return {
                 "thinking_diff": [
                     {
                         "step_index": 1,
                         "kind": "keep",
-                        "student_segment": "先观察通项主导结构与收敛趋势",
-                        "master_segment": "保留这个直觉：它帮你锁定了核心比较对象",
+                        "student_segment": keep_student,
+                        "master_segment": keep_master,
                         "rationale": "起手方向准确，无需推翻重来",
                     },
                     {
@@ -1380,15 +1404,11 @@ class OfflineMockLLMClient:
                     "do_instead": tpl["do_instead"],
                 },
                 "think_column": [
-                    "草稿直觉：先识别主导结构或符号特征",
+                    think_open,
                     f"最小转折：{tpl['master_seg']}",
-                    "补齐前提并收尾写出结论",
+                    think_close,
                 ],
-                "formal_column": [
-                    "显式验证所选判别法的全部前提条件。",
-                    "计算所需极限/不等式/积分，并明确与临界值比较。",
-                    "引用定理名称写出最终敛散结论。",
-                ],
+                "formal_column": formal_col,
                 "cloze_prompt": tpl["cloze"],
                 "cloze_expected_concept": tpl["concept"],
             }

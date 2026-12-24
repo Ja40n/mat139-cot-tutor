@@ -307,4 +307,60 @@ def test_ui_mat137_139_optgroups_worked_examples_and_latex_toolbar(tmp_path: Pat
     assert "去做对应练习题" in html
 
 
+def test_all_96_problems_route_inside_unit_under_poisoned_draft(tmp_path: Path):
+    allowed = {
+        "mat139_darboux": {"darboux_integrability"},
+        "mat139_ftc_and_inequalities": {"ftc_antiderivative", "integral_inequality"},
+        "mat139_improper_and_taylor": {"improper_integral", "taylor_remainder"},
+        "mat139_series": {"lct", "dct_oscillation", "dct_lower_bound", "divergence", "ratio", "integral", "ast", "root"},
+        "mat137_logic_and_limits": {"epsilon_delta", "induction_and_sequence"},
+        "mat137_continuity_and_bounds": {"continuity_ivt_evt", "epsilon_delta"},
+        "mat137_derivatives_and_mvt": {"mvt_rolle"},
+    }
+    poisoned = "I tried direct comparison, Darboux sums, FTC, Taylor remainder, L'Hopital, and alternating series."
+    reg = UnitRegistry(tmp_path / "data")
+    checked = 0
+    for uid, valid_strats in allowed.items():
+        for p in reg.list_problems(uid):
+            payload = json.dumps(
+                {
+                    "domain": p.domain,
+                    "title": p.title,
+                    "problem": p.latex_statement,
+                    "valid_strategies": p.valid_strategies,
+                    "proof_methods": p.proof_methods,
+                    "patch_family": p.patch_family,
+                    "reference_proof": p.reference_proof,
+                    "goal": p.goal,
+                    "assumptions": p.assumptions,
+                    "student_draft": poisoned,
+                },
+                ensure_ascii=False,
+            )
+            strat = _detect_mock_strategy(payload)
+            assert strat in valid_strats, f"{uid}/{p.problem_id} misrouted to {strat!r}"
+            checked += 1
+    assert checked == 96
+
+    # Also verify non-series calculus teaching items contain zero series boilerplate and humanized micro-probes
+    app = create_app(data_dir=tmp_path / "qa_ui", llm=OfflineMockLLMClient())
+    client = TestClient(app)
+    tr = client.post(
+        "/api/students/qa_dar/traces",
+        json={"trace_id": "t_dar_1", "problem_id": "dar_core_01", "draft_text": "Try adding one point to P."},
+    )
+    assert tr.status_code == 200
+    probe_text = json.dumps(tr.json().get("micro_probes", []), ensure_ascii=False)
+    assert "single_point_refinement_induction" not in probe_text
+
+    assert client.post("/api/students/qa_dar/dry-run-generate?unit_id=mat139_darboux&max_problems=1").status_code == 200
+    audit = client.get("/api/students/qa_dar/audit?unit_id=mat139_darboux").json()
+    item = audit[0]["item"]
+    joined = json.dumps({"diff": item["thinking_diff"], "formal": item["formal_column"]}, ensure_ascii=False)
+    assert "通项" not in joined
+    assert "敛散结论" not in joined
+
+
+
+
 
