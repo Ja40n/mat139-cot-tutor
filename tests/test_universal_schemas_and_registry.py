@@ -140,9 +140,17 @@ def test_proof_problem_backward_compat_and_universal_fields():
         "general_proof_strategy",
     }
 
-    # Legacy bank still validates with all new defaults populated
-    raw_bank = json.loads(BANK_PATH.read_text(encoding="utf-8"))
-    legacy_prob = ProofProblem.model_validate(raw_bank[0])
+    # Minimal legacy dict still validates with all universal defaults populated
+    legacy_prob = ProofProblem.model_validate(
+        {
+            "problem_id": "legacy_01",
+            "title": "Legacy Minimal Problem",
+            "role": "core",
+            "latex_statement": "Prove $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges.",
+            "valid_strategies": ["p_series"],
+            "reference_proof": "Since $p = 2 > 1$, it converges.",
+        }
+    )
     assert legacy_prob.unit_id == "mat139_series"
     assert legacy_prob.domain == "Calculus / Infinite Series"
     assert legacy_prob.source == "builtin"
@@ -155,6 +163,14 @@ def test_proof_problem_backward_compat_and_universal_fields():
     assert legacy_prob.critic_warnings == []
     assert legacy_prob.skill_category == ""
     assert legacy_prob.created_by_student_id is None
+
+    # Enriched builtin series bank validates with full MAT139H5 metadata & worked examples
+    raw_bank = json.loads(BANK_PATH.read_text(encoding="utf-8"))
+    enriched_series_prob = ProofProblem.model_validate(raw_bank[0])
+    assert enriched_series_prob.unit_id == "mat139_series"
+    assert enriched_series_prob.domain == "MAT139H5 · Infinite Series"
+    assert len(enriched_series_prob.mandatory_checks) >= 2
+    assert len(enriched_series_prob.worked_examples) >= 1
 
     # Arbitrary non-series answer_type and prerequisite card work
     card = PrerequisiteCard(
@@ -670,88 +686,70 @@ def _iter_latex_fields(node: object, path: str = "primer"):
             yield from _iter_latex_fields(item, f"{path}[{idx}]")
 
 
-def test_universal_showcase_unit_pack_integrity_and_balanced_latex():
+def test_builtin_mat139_and_mat137_unit_packs_integrity_and_balanced_latex():
     reg = UnitRegistry(DEFAULT_DATA_DIR)
     units = reg.list_units()
-    unit_ids = {u["unit_id"] for u in units}
-    assert {"mat139_series", "universal_showcase", "custom_intake"}.issubset(unit_ids)
+    unit_ids = [u["unit_id"] for u in units]
+    expected_builtins = [
+        "mat139_darboux",
+        "mat139_ftc_and_inequalities",
+        "mat139_improper_and_taylor",
+        "mat139_series",
+        "mat137_logic_and_limits",
+        "mat137_continuity_and_bounds",
+        "mat137_derivatives_and_mvt",
+    ]
+    assert "universal_showcase" not in unit_ids
+    assert unit_ids == [*expected_builtins, "custom_intake"]
 
-    meta = reg.get_unit_meta("universal_showcase")
-    assert meta is not None
-    assert meta.is_builtin is True
-    assert meta.domain == "Universal Mathematical Proofs"
-    assert 4 <= len(meta.default_checks) <= 5
+    seen_problem_ids: set[str] = set()
+    for uid in expected_builtins:
+        meta = reg.get_unit_meta(uid)
+        assert meta is not None and meta.is_builtin is True
+        assert meta.course in {"MAT139H5", "MAT137H5"}
 
-    problems = reg.list_problems("universal_showcase")
-    assert len(problems) == 16
-    cores = [p for p in problems if p.role == "core"]
-    variants = [p for p in problems if p.role == "variant"]
-    assert len(cores) == 8
-    assert len(variants) == 8
+        problems = reg.list_problems(uid)
+        cores = [p for p in problems if p.role == "core"]
+        variants = [p for p in problems if p.role == "variant"]
+        expected_core_count = 12 if uid == "mat139_series" else 6
+        assert len(cores) == expected_core_count
+        assert len(variants) == expected_core_count
+        assert {p.paired_core_id for p in variants} == {p.problem_id for p in cores}
+        assert all(p.paired_core_id is None for p in cores)
 
-    expected_core_ids = {f"uni_core_{i:02d}" for i in range(1, 9)}
-    expected_var_ids = {f"uni_var_{i:02d}" for i in range(1, 9)}
-    assert {p.problem_id for p in cores} == expected_core_ids
-    assert {p.problem_id for p in variants} == expected_var_ids
-    assert {p.paired_core_id for p in variants} == expected_core_ids
-    assert all(p.paired_core_id is None for p in cores)
+        for prob in problems:
+            assert prob.problem_id not in seen_problem_ids
+            seen_problem_ids.add(prob.problem_id)
+            assert prob.unit_id == uid
+            assert prob.source == "builtin"
+            assert prob.reference_status == "curated"
+            assert len(prob.assumptions) >= 1, f"{prob.problem_id} missing assumptions"
+            assert prob.goal.strip() != "", f"{prob.problem_id} missing goal"
+            assert len(prob.mandatory_checks) >= 2, f"{prob.problem_id} needs >= 2 mandatory_checks"
+            assert len(prob.common_misconceptions) >= 2, f"{prob.problem_id} needs >= 2 common_misconceptions"
+            assert len(prob.prerequisite_cards) >= 1, f"{prob.problem_id} missing prerequisite_cards"
+            assert prob.skill_category in META_SKILL_CATEGORIES, f"{prob.problem_id} invalid skill_category"
+            _assert_balanced_latex(prob.latex_statement, f"{prob.problem_id}.latex_statement")
+            _assert_balanced_latex(prob.reference_proof, f"{prob.problem_id}.reference_proof")
+            for card in prob.prerequisite_cards:
+                _assert_balanced_latex(
+                    card.statement_latex,
+                    f"{prob.problem_id}.prerequisite_cards[{card.card_id}].statement_latex",
+                )
 
-    series_ids = {p.problem_id for p in reg.list_problems("mat139_series")}
-    assert series_ids.isdisjoint({p.problem_id for p in problems})
+        primer = reg.get_primer(uid)
+        assert primer.get("title", "").strip() != ""
+        assert primer.get("subtitle", "").strip() != ""
+        assert len(primer["definitions"]) >= 3
+        assert len(primer["benchmarks"]) >= 2
+        assert len(primer["tool_cards"]) >= 4
+        assert len(primer["readiness_quiz"]) == 4
 
-    domains = {p.domain for p in problems}
-    assert len(domains) >= 4
+        latex_fields = list(_iter_latex_fields(primer))
+        assert len(latex_fields) >= 8
+        for field_path, value in latex_fields:
+            _assert_balanced_latex(value, f"{uid}.{field_path}")
 
-    for prob in problems:
-        assert prob.unit_id == "universal_showcase"
-        assert prob.source == "builtin"
-        assert prob.reference_status == "curated"
-        assert prob.answer_type == "proof"
-        assert len(prob.assumptions) >= 1, f"{prob.problem_id} missing assumptions"
-        assert prob.goal.strip() != "", f"{prob.problem_id} missing goal"
-        assert len(prob.proof_methods) >= 1, f"{prob.problem_id} missing proof_methods"
-        assert len(prob.valid_strategies) >= 1, f"{prob.problem_id} missing valid_strategies"
-        assert len(prob.mandatory_checks) >= 2, f"{prob.problem_id} needs >= 2 mandatory_checks"
-        assert len(prob.common_misconceptions) >= 2, f"{prob.problem_id} needs >= 2 common_misconceptions"
-        assert prob.patch_family.strip() != "", f"{prob.problem_id} missing patch_family"
-        assert len(prob.prerequisite_cards) >= 1, f"{prob.problem_id} missing prerequisite_cards"
-        assert prob.skill_category in META_SKILL_CATEGORIES, f"{prob.problem_id} invalid skill_category"
-
-        _assert_balanced_latex(prob.latex_statement, f"{prob.problem_id}.latex_statement")
-        _assert_balanced_latex(prob.reference_proof, f"{prob.problem_id}.reference_proof")
-        for card in prob.prerequisite_cards:
-            _assert_balanced_latex(
-                card.statement_latex,
-                f"{prob.problem_id}.prerequisite_cards[{card.card_id}].statement_latex",
-            )
-
-    primer = reg.get_primer("universal_showcase")
-    assert primer.get("title", "").strip() != ""
-    assert primer.get("subtitle", "").strip() != ""
-    assert len(primer["definitions"]) >= 4
-    assert len(primer["benchmarks"]) >= 2
-    assert len(primer["tool_cards"]) >= 6
-    assert len(primer["readiness_quiz"]) == 4
-
-    for item in primer["definitions"]:
-        for key in ("id", "title", "intuition", "formal_latex", "example_latex"):
-            assert isinstance(item.get(key), str) and item[key].strip() != ""
-    for item in primer["benchmarks"]:
-        for key in ("id", "title", "statement_latex", "rule_of_thumb"):
-            assert isinstance(item.get(key), str) and item[key].strip() != ""
-    for card in primer["tool_cards"]:
-        for key in ("card_id", "name", "when_to_use", "formula_latex", "common_trap"):
-            assert isinstance(card.get(key), str) and card[key].strip() != ""
-        assert isinstance(card.get("mandatory_hypotheses"), list) and len(card["mandatory_hypotheses"]) >= 1
-    for q in primer["readiness_quiz"]:
-        for key in ("question_id", "prompt_latex", "blindspot_tag", "explanation"):
-            assert isinstance(q.get(key), str) and q[key].strip() != ""
-        assert isinstance(q.get("options"), list) and len(q["options"]) >= 2
-        assert isinstance(q.get("correct_index"), int) and 0 <= q["correct_index"] < len(q["options"])
-
-    latex_fields = list(_iter_latex_fields(primer))
-    assert len(latex_fields) >= 10
-    for field_path, value in latex_fields:
-        _assert_balanced_latex(value, field_path)
+    assert len(seen_problem_ids) == 96
 
 

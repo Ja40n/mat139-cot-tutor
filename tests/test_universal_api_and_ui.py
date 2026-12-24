@@ -138,39 +138,50 @@ def test_units_listing_switching_and_import_export_security(tmp_path: Path):
     app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
     client = TestClient(app)
 
-    # 1. Status keeps backward-compatible mat139_series counts + adds multi-unit metadata
+    # 1. Status keeps backward-compatible mat139_series counts + adds MAT139/MAT137 multi-unit metadata
     status = client.get("/api/status")
     assert status.status_code == 200
     st = status.json()
     assert st["problem_count"] == 24
     assert st["core_count"] == 12
-    assert st["default_unit_id"] == "mat139_series"
-    assert st["unit_count"] == 3  # mat139_series, universal_showcase, custom_intake
-    assert st["total_problem_count"] >= 40
+    assert st["default_unit_id"] == "mat139_darboux"
+    assert st["unit_count"] == 8  # 4 MAT139 + 3 MAT137 + custom_intake
+    assert st["total_problem_count"] == 96
     assert st["custom_problem_count"] == 0
     assert "quantifier_and_order" in st["meta_skill_categories"]
 
-    # 2. Units discovery returns builtin mat139_series, universal_showcase, and custom_intake
+    # 2. Units discovery returns the 7 MAT139/MAT137 builtin units in curriculum order + custom_intake
     units_resp = client.get("/api/units")
     assert units_resp.status_code == 200
     unit_ids = [u["unit_id"] for u in units_resp.json()]
-    assert unit_ids == ["mat139_series", "universal_showcase", "custom_intake"]
+    assert unit_ids == [
+        "mat139_darboux",
+        "mat139_ftc_and_inequalities",
+        "mat139_improper_and_taylor",
+        "mat139_series",
+        "mat137_logic_and_limits",
+        "mat137_continuity_and_bounds",
+        "mat137_derivatives_and_mvt",
+        "custom_intake",
+    ]
 
     # 3. Default /api/problems returns mat139_series only; unit_id switches cleanly
     assert len(client.get("/api/problems").json()) == 24
-    assert len(client.get("/api/problems?unit_id=universal_showcase").json()) == 16
-    assert len(client.get("/api/problems?unit_id=all").json()) == 40
-    assert len(client.get("/api/units/universal_showcase/problems").json()) == 16
+    assert len(client.get("/api/problems?unit_id=mat139_darboux").json()) == 12
+    assert len(client.get("/api/problems?unit_id=all").json()) == 96
+    assert len(client.get("/api/units/mat139_darboux/problems").json()) == 12
     assert client.get("/api/units/does_not_exist/problems").status_code == 404
     assert client.get("/api/units/does_not_exist/primer").status_code == 404
     assert client.get("/api/primer?unit_id=does_not_exist").status_code == 404
     assert client.get("/api/units/does_not_exist/export").status_code == 404
 
     # 4. Primer sanitization hides answers on both /api/primer and /api/units/{id}/primer
-    uni_primer = client.get("/api/units/universal_showcase/primer").json()
-    assert all("correct_index" not in q and "explanation" not in q for q in uni_primer["readiness_quiz"])
-    uni_primer_legacy = client.get("/api/primer?unit_id=universal_showcase").json()
-    assert uni_primer_legacy["title"] == uni_primer["title"]
+    default_primer = client.get("/api/primer").json()
+    assert default_primer["unit_id"] == "mat139_series"
+    dar_primer = client.get("/api/units/mat139_darboux/primer").json()
+    assert all("correct_index" not in q and "explanation" not in q for q in dar_primer["readiness_quiz"])
+    dar_primer_legacy = client.get("/api/primer?unit_id=mat139_darboux").json()
+    assert dar_primer_legacy["title"] == dar_primer["title"]
 
     # 5. Valid JSON import + export round-trip
     json_pack = _make_unit_pack_payload(unit_id="alg_groups_json", core_id="grp_j_core", var_id="grp_j_var")
@@ -532,16 +543,16 @@ def test_export_bundle_includes_problems_snapshot_for_custom_and_filtered_unit(t
     )
 
     # Readiness check isolated per unit
-    uni_primer = client.get("/api/primer?unit_id=universal_showcase").json()
-    uni_ans = {q["question_id"]: 0 for q in uni_primer["readiness_quiz"]}
+    lim_primer = client.get("/api/primer?unit_id=mat137_logic_and_limits").json()
+    lim_ans = {q["question_id"]: 0 for q in lim_primer["readiness_quiz"]}
     assert (
         client.post(
-            "/api/students/bob/readiness-check?unit_id=universal_showcase",
-            json={"answers": uni_ans},
+            "/api/students/bob/readiness-check?unit_id=mat137_logic_and_limits",
+            json={"answers": lim_ans},
         ).status_code
         == 200
     )
-    assert client.get("/api/students/bob/readiness?unit_id=universal_showcase").json()["unit_id"] == "universal_showcase"
+    assert client.get("/api/students/bob/readiness?unit_id=mat137_logic_and_limits").json()["unit_id"] == "mat137_logic_and_limits"
     assert client.get("/api/students/bob/readiness?unit_id=mat139_series").json() is None
 
     # 1. Filtered export for custom_intake contains ONLY custom trace + custom core & paired variant snapshot
@@ -576,63 +587,63 @@ def test_multi_unit_dry_run_preserves_prior_unit_items_and_filters_patchbook_and
     app = create_app(data_dir=tmp_path, bank_path=BANK_PATH, llm=OfflineMockLLMClient())
     client = TestClient(app)
 
-    # Submit traces in both mat139_series and universal_showcase
+    # Submit traces in both mat139_series and mat137_logic_and_limits
     client.post(
         "/api/students/carol/traces",
         json={"trace_id": "t_ser", "problem_id": "ser_core_01", "draft_text": "stuck on minus"},
     )
     client.post(
         "/api/students/carol/traces",
-        json={"trace_id": "t_uni", "problem_id": "uni_core_01", "draft_text": "stuck on delta"},
+        json={"trace_id": "t_lim", "problem_id": "lim_core_01", "draft_text": "stuck on delta"},
     )
 
-    # Run dry-run for mat139_series, then universal_showcase -> prior unit items MUST be preserved!
+    # Run dry-run for mat139_series, then mat137_logic_and_limits -> prior unit items MUST be preserved!
     g1 = client.post("/api/students/carol/dry-run-generate?unit_id=mat139_series&max_problems=1")
     assert g1.status_code == 200 and g1.json()["imported_count"] == 1
 
-    g2 = client.post("/api/students/carol/dry-run-generate?unit_id=universal_showcase&max_problems=1")
+    g2 = client.post("/api/students/carol/dry-run-generate?unit_id=mat137_logic_and_limits&max_problems=1")
     assert g2.status_code == 200 and g2.json()["imported_count"] == 1
 
     all_summaries = client.get("/api/students/carol/teaching-items").json()
-    assert {s["problem_id"] for s in all_summaries} == {"ser_core_01", "uni_core_01"}
-    assert len(client.get("/api/students/carol/teaching-items?unit_id=universal_showcase").json()) == 1
+    assert {s["problem_id"] for s in all_summaries} == {"ser_core_01", "lim_core_01"}
+    assert len(client.get("/api/students/carol/teaching-items?unit_id=mat137_logic_and_limits").json()) == 1
     assert len(client.get("/api/students/carol/audit?unit_id=mat139_series").json()) == 1
 
-    # Submit variant attempt on uni_core_01 only
-    uni_item_id = next(s["item_id"] for s in all_summaries if s["problem_id"] == "uni_core_01")
+    # Submit variant attempt on lim_core_01 only
+    lim_item_id = next(s["item_id"] for s in all_summaries if s["problem_id"] == "lim_core_01")
     v_sub = client.post(
-        f"/api/students/carol/teaching/{uni_item_id}/variant-submit",
-        json={"mode": "treatment", "student_proof": "Step 1: delta = eps/3, direct proof complete."},
+        f"/api/students/carol/teaching/{lim_item_id}/variant-submit",
+        json={"mode": "treatment", "student_proof": "Step 1: let epsilon > 0, delta = epsilon/4, direct proof complete."},
     )
     assert v_sub.status_code == 200
 
     # Patchbook filtering by unit_id & skill_category
     pb_all = client.get("/api/students/carol/patchbook").json()
     pb_ser = client.get("/api/students/carol/patchbook?unit_id=mat139_series").json()
-    pb_uni = client.get("/api/students/carol/patchbook?unit_id=universal_showcase").json()
+    pb_lim = client.get("/api/students/carol/patchbook?unit_id=mat137_logic_and_limits").json()
     assert len(pb_all) == 2
     assert len(pb_ser) == 1 and pb_ser[0]["unit_ids"] == ["mat139_series"]
-    assert len(pb_uni) == 1 and pb_uni[0]["unit_ids"] == ["universal_showcase"]
-    uni_skill = pb_uni[0]["skill_category"]
-    pb_skill = client.get(f"/api/students/carol/patchbook?skill_category={uni_skill}").json()
-    assert any(p["patch_id"] == pb_uni[0]["patch_id"] for p in pb_skill)
+    assert len(pb_lim) == 1 and pb_lim[0]["unit_ids"] == ["mat137_logic_and_limits"]
+    lim_skill = pb_lim[0]["skill_category"]
+    pb_skill = client.get(f"/api/students/carol/patchbook?skill_category={lim_skill}").json()
+    assert any(p["patch_id"] == pb_lim[0]["patch_id"] for p in pb_skill)
 
     # Analytics metrics, CSV, and Markdown filtering by unit_id
     m_all = client.get("/api/analytics/metrics").json()
     m_ser = client.get("/api/analytics/metrics?unit_id=mat139_series").json()
-    m_uni = client.get("/api/analytics/metrics?unit_id=universal_showcase").json()
+    m_lim = client.get("/api/analytics/metrics?unit_id=mat137_logic_and_limits").json()
     assert m_all["total_teaching_items"] == 2
     assert m_ser["total_teaching_items"] == 1
-    assert m_uni["total_teaching_items"] == 1
+    assert m_lim["total_teaching_items"] == 1
     assert m_ser["transfer"]["treatment"]["unique_item_count"] == 0
-    assert m_uni["transfer"]["treatment"]["unique_item_count"] == 1
+    assert m_lim["transfer"]["treatment"]["unique_item_count"] == 1
 
-    csv_uni = client.get("/api/analytics/export.csv?unit_id=universal_showcase").text
-    assert "uni_core_01" in csv_uni
-    assert "ser_core_01" not in csv_uni
+    csv_lim = client.get("/api/analytics/export.csv?unit_id=mat137_logic_and_limits").text
+    assert "lim_core_01" in csv_lim
+    assert "ser_core_01" not in csv_lim
 
-    md_uni = client.get("/api/analytics/export.md?unit_id=universal_showcase").text
-    assert "universal_showcase" in md_uni
+    md_lim = client.get("/api/analytics/export.md?unit_id=mat137_logic_and_limits").text
+    assert "mat137_logic_and_limits" in md_lim
 
 
 def test_frontend_universal_ui_contracts(tmp_path: Path):

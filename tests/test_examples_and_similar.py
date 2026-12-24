@@ -47,11 +47,11 @@ def test_similar_problem_api_generates_and_persists_without_phantom_student(tmp_
     # Unknown problem -> 404
     assert client.post("/api/problems/no_such_problem/similar").status_code == 404
 
-    # Generate similar problem from a cross-domain problem (uni_core_01)
-    r1 = client.post("/api/problems/uni_core_01/similar")
+    # Generate similar problem from a MAT139 integral proof problem (dar_core_01)
+    r1 = client.post("/api/problems/dar_core_01/similar")
     assert r1.status_code == 200
     data = r1.json()
-    assert data["source_problem_id"] == "uni_core_01"
+    assert data["source_problem_id"] == "dar_core_01"
     sim_core = data["core"]
     sim_var = data["variant"]
     assert sim_core["problem_id"].startswith("custom_")
