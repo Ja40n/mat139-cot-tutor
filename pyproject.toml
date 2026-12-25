@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mat139-cot-tutor"
-version = "0.3.0"
+version = "0.4.0"
 description = "UTM MAT137H5 / MAT139H5 Calculus Proof Studio — personalized proof thinking-chain distillation and minimal-edit tutoring system"
 requires-python = ">=3.10"
 dependencies = [

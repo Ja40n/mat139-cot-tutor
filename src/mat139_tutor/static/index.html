@@ -2575,7 +2575,9 @@
     function renderPrimerSection() {
       if (!primerData) return;
       document.getElementById("primerTitle").textContent = getUnitLabel(currentUnitId);
-      document.getElementById("primerSubtitle").textContent = primerData.subtitle || t("primer.subtitle");
+      const subtitleEl = document.getElementById("primerSubtitle");
+      subtitleEl.innerHTML = formatProofHtml(primerData.subtitle || t("primer.subtitle"));
+      renderMath(subtitleEl);
 
       const defs = primerData.definitions || [];
       const defsCard = document.getElementById("primerDefsCard");
