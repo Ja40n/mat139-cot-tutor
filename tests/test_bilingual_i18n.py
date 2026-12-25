@@ -294,3 +294,33 @@ def test_all_7_units_english_dry_run_produces_zero_cjk(tmp_path: Path):
         for row in items:
             tv = client.get(f"/api/students/{sid}/teaching/{row['item_id']}?lang=en").json()
             _assert_no_cjk(json.dumps(tv, ensure_ascii=False), f"{uid}.{row['item_id']}.en")
+
+
+def test_frontend_index_html_bilingual_contract_and_zero_hardcoded_cjk():
+    html_path = Path(__file__).resolve().parents[1] / "src" / "mat139_tutor" / "static" / "index.html"
+    text = html_path.read_text(encoding="utf-8")
+    for token in (
+        'id="langToggle"',
+        'id="langBtnEn"',
+        'id="langBtnZh"',
+        "function setLanguage(",
+        "const I18N = {",
+        "X-App-Lang",
+        "status.default_lang",
+        "MAT139H5 · Integral Calculus & Series",
+        "MAT137H5 · Differential Calculus & Limits",
+        "MAT139H5 · 积分与级数证明",
+        "MAT137H5 · 微分与极限证明",
+    ):
+        assert token in text, f"Missing frontend i18n contract token: {token}"
+
+    # Verify zero hardcoded CJK outside the I18N.zh dictionary and the '中文' switcher button
+    lines = text.splitlines()
+    zh_start = next(i for i, l in enumerate(lines) if "      zh: {" in l)
+    zh_end = next(i for i in range(zh_start, len(lines)) if lines[i].strip() == "};")
+    stray = [
+        (i + 1, l.strip()[:120])
+        for i, l in enumerate(lines)
+        if _CJK_RE.search(l) and not (zh_start <= i <= zh_end) and 'id="langBtnZh"' not in l and 'const sep = currentLang === "zh"' not in l
+    ]
+    assert not stray, f"Found hardcoded CJK outside I18N.zh: {stray}"

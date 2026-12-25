@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UTM MAT137 / MAT139 · Proof Studio</title>
-  <meta name="description" content="UTM MAT137 / MAT139 · Proof Studio — 微积分证明思维工作台（MAT139 积分与级数 + MAT137 微分与极限证明）" />
+  <meta name="description" content="UTM MAT137 / MAT139 · Proof Studio — Bilingual Calculus Proof Workbench (MAT139 Integrals & Series + MAT137 Limits & Derivatives)" />
   <link rel="icon" href="/assets/nailong-study.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -556,22 +556,26 @@
     <div class="brand-group">
       <img class="brand-logo" src="/assets/nailong-study.png" alt="UTM MAT137 / MAT139 Proof Studio" />
       <span class="brand-title">UTM MAT137 / MAT139 · Proof Studio</span>
-      <select id="unitSelect" onchange="onUnitChanged()" aria-label="证明单元"></select>
-      <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()">＋ 录题</button>
+      <select id="unitSelect" onchange="onUnitChanged()" data-i18n-aria="aria.unitSelect" aria-label="Proof Unit"></select>
+      <button id="openIntakeBtn" class="intake-cta" type="button" onclick="openIntakeModal()" data-i18n="header.intake">+ Add Problem</button>
     </div>
     <div class="toolbar">
-      <input type="text" id="studentId" value="friend_01" aria-label="学生 ID" title="当前用户 ID" onchange="onStudentChanged()" />
+      <div id="langToggle" class="seg-tabs" role="group" aria-label="Language">
+        <button id="langBtnEn" type="button" onclick="setLanguage('en')">EN</button>
+        <button id="langBtnZh" type="button" onclick="setLanguage('zh')">中文</button>
+      </div>
+      <input type="text" id="studentId" value="friend_01" data-i18n-aria="aria.studentId" data-i18n-title="title.studentId" aria-label="Student ID" title="Current User ID" onchange="onStudentChanged()" />
       <div class="more-menu-wrap">
-        <button id="moreMenuBtn" class="secondary" type="button" onclick="toggleMoreMenu(event)" aria-label="更多操作">⋯</button>
+        <button id="moreMenuBtn" class="secondary" type="button" onclick="toggleMoreMenu(event)" data-i18n-aria="aria.moreActions" aria-label="More actions">⋯</button>
         <div id="moreMenuDropdown" class="more-dropdown">
           <div class="menu-meta">
-            <span>模式</span>
-            <span id="apiModeBadge" class="badge">连接中...</span>
+            <span data-i18n="header.mode">Mode</span>
+            <span id="apiModeBadge" class="badge" data-i18n="header.connecting">Connecting...</span>
           </div>
           <div class="menu-sep"></div>
-          <button id="dryDemoBtn" class="menu-item" type="button" onclick="closeMoreMenu(); runLocalDryDemo();">生成教学补丁</button>
-          <button id="exportBundleBtn" class="menu-item" type="button" onclick="closeMoreMenu(); exportStudentBundle();">导出数据包 (.zip)</button>
-          <label id="importUnitLabel" class="menu-item" for="importUnitInput">导入单元包</label>
+          <button id="dryDemoBtn" class="menu-item" type="button" onclick="closeMoreMenu(); runLocalDryDemo();" data-i18n="header.generatePatches">Generate Teaching Patches</button>
+          <button id="exportBundleBtn" class="menu-item" type="button" onclick="closeMoreMenu(); exportStudentBundle();" data-i18n="header.exportBundle">Export Data Bundle (.zip)</button>
+          <label id="importUnitLabel" class="menu-item" for="importUnitInput" data-i18n="header.importUnit">Import Unit Pack</label>
           <input type="file" id="importUnitInput" accept=".json,.zip" style="display:none;" onchange="closeMoreMenu(); importUnitPack(event)" />
         </div>
       </div>
@@ -580,11 +584,11 @@
   <div id="globalToast" class="toast-bar"></div>
 
   <nav class="tabs">
-    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)">例题</button>
-    <button id="tabBtn-capture" onclick="switchTab('capture', this)">做题</button>
-    <button id="tabBtn-audit" onclick="switchTab('audit', this)">抽检</button>
-    <button id="tabBtn-teach" onclick="switchTab('teach', this)">精学</button>
-    <button id="tabBtn-report" onclick="switchTab('report', this)">补丁本</button>
+    <button id="tabBtn-primer" class="active" onclick="switchTab('primer', this)" data-i18n="nav.primer">Examples</button>
+    <button id="tabBtn-capture" onclick="switchTab('capture', this)" data-i18n="nav.capture">Practice</button>
+    <button id="tabBtn-audit" onclick="switchTab('audit', this)" data-i18n="nav.audit">Audit</button>
+    <button id="tabBtn-teach" onclick="switchTab('teach', this)" data-i18n="nav.teach">Learn</button>
+    <button id="tabBtn-report" onclick="switchTab('report', this)" data-i18n="nav.report">Patchbook</button>
   </nav>
 
   <main>
@@ -593,18 +597,18 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div>
-            <h3 id="primerTitle" style="margin:0 0 2px;">先看几道例题</h3>
+            <h3 id="primerTitle" style="margin:0 0 2px;" data-i18n="primer.defaultTitle">Worked Examples</h3>
             <div id="primerSubtitle" class="muted"></div>
           </div>
           <div class="toolbar">
             <div class="seg-tabs" role="tablist">
-              <button id="primerSubExamplesBtn" class="active" type="button" onclick="switchPrimerSubTab('examples')">典型例题</button>
-              <button id="primerSubToolsBtn" type="button" onclick="switchPrimerSubTab('tools')">概念与工具</button>
-              <button id="primerSubQuizBtn" type="button" onclick="switchPrimerSubTab('quiz')">热身</button>
+              <button id="primerSubExamplesBtn" class="active" type="button" onclick="switchPrimerSubTab('examples')" data-i18n="primer.subExamples">Examples</button>
+              <button id="primerSubToolsBtn" type="button" onclick="switchPrimerSubTab('tools')" data-i18n="primer.subTools">Concepts &amp; Tools</button>
+              <button id="primerSubQuizBtn" type="button" onclick="switchPrimerSubTab('quiz')" data-i18n="primer.subQuiz">Warm-up</button>
             </div>
-            <span id="readinessBadge" class="pill">未热身</span>
-            <button type="button" onclick="goToCaptureTab()">开始做题</button>
-            <button id="primerSimilarBtn" type="button" class="good" onclick="generateSimilarFromCurrentUnit()">举一反三</button>
+            <span id="readinessBadge" class="pill" data-i18n="primer.notWarmedUp">Not started</span>
+            <button type="button" onclick="goToCaptureTab()" data-i18n="primer.startPractice">Start Practice</button>
+            <button id="primerSimilarBtn" type="button" class="good" onclick="generateSimilarFromCurrentUnit()" data-i18n="primer.similar">Similar Problem</button>
           </div>
         </div>
       </div>
@@ -617,15 +621,15 @@
       <!-- Sub-panel: Concepts & Tool Cards -->
       <div id="primerSubTools" style="display:none;">
         <div id="primerDefsCard" class="card">
-          <h3 id="primerDefsTitle">核心定义</h3>
+          <h3 id="primerDefsTitle" data-i18n="primer.defsTitle">Core Definitions</h3>
           <div id="primerDefs" class="grid-3"></div>
         </div>
         <div id="primerBenchmarksCard" class="card">
-          <h3 id="primerBenchmarksTitle">常用标尺</h3>
+          <h3 id="primerBenchmarksTitle" data-i18n="primer.benchmarksTitle">Standard Benchmarks</h3>
           <div id="primerBenchmarks" class="grid-2"></div>
         </div>
         <div id="primerToolCardsCard" class="card">
-          <h3 id="primerToolCardsTitle">证明工具</h3>
+          <h3 id="primerToolCardsTitle" data-i18n="primer.toolCardsTitle">Proof Toolkit</h3>
           <div id="primerToolCards" class="grid-2"></div>
         </div>
       </div>
@@ -633,19 +637,19 @@
       <!-- Sub-panel: Quick Readiness / Custom Mini Primer -->
       <div id="primerSubQuiz" style="display:none;">
         <div id="primerQuizCard" class="card">
-          <h3>快速热身</h3>
+          <h3 data-i18n="primer.quizTitle">Quick Warm-up</h3>
           <div id="primerQuiz"></div>
           <div class="toolbar" style="margin-top:12px;">
-            <button id="readinessSubmitBtn" class="good" onclick="submitReadinessQuiz()">核对答案</button>
-            <button class="secondary" onclick="goToCaptureTab()">去做题</button>
+            <button id="readinessSubmitBtn" class="good" onclick="submitReadinessQuiz()" data-i18n="primer.checkAnswers">Check Answers</button>
+            <button class="secondary" onclick="goToCaptureTab()" data-i18n="primer.goPractice">Go to Practice</button>
           </div>
           <div id="readinessResult" class="status-line"></div>
         </div>
 
         <div id="customMiniPrimerCard" class="card" style="display:none;">
           <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
-            <h3 style="margin:0;">自录题前置卡片</h3>
-            <button class="secondary" onclick="goToCaptureTab()">去做题</button>
+            <h3 style="margin:0;" data-i18n="primer.customCardsTitle">Custom Prerequisite Cards</h3>
+            <button class="secondary" onclick="goToCaptureTab()" data-i18n="primer.goPractice">Go to Practice</button>
           </div>
           <div id="customMiniPrimerList"></div>
         </div>
@@ -657,18 +661,18 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <select id="problemSelect" class="select-wide" onchange="handleProblemSelectChange()" aria-label="选择题目"></select>
+            <select id="problemSelect" class="select-wide" onchange="handleProblemSelectChange()" data-i18n-aria="aria.selectProblem" aria-label="Select Problem"></select>
             <span id="problemDomainPill" class="pill domain" style="display:none;"></span>
             <span id="progressPill" class="pill">0 / 0</span>
           </div>
           <div class="toolbar">
-            <button id="captureSimilarBtn" type="button" class="secondary" onclick="generateSimilarFromSelected()">举一反三</button>
-            <span id="traceEventCounter" class="muted">0 事件</span>
+            <button id="captureSimilarBtn" type="button" class="secondary" onclick="generateSimilarFromSelected()" data-i18n="primer.similar">Similar Problem</button>
+            <span id="traceEventCounter" class="muted">0 events</span>
           </div>
         </div>
         <div id="problemStatement" class="math-hero"></div>
         <details id="problemMetaDetails" class="meta-details" style="display:none;">
-          <summary>前提与目标</summary>
+          <summary data-i18n="capture.metaSummary">Assumptions &amp; Goal</summary>
           <div id="problemMetaBody" style="margin-top:6px;"></div>
         </details>
         <div id="openBookToolbox" class="toolbox-bar"></div>
@@ -678,15 +682,15 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;margin-bottom:12px;">
           <div class="seg-tabs" role="tablist">
-            <button id="workModeTextBtn" class="active" type="button" onclick="switchWorkMode('text')">文字草稿</button>
-            <button id="workModeCanvasBtn" type="button" onclick="switchWorkMode('canvas')">手写 / 拍照</button>
+            <button id="workModeTextBtn" class="active" type="button" onclick="switchWorkMode('text')" data-i18n="capture.textDraft">Text Draft</button>
+            <button id="workModeCanvasBtn" type="button" onclick="switchWorkMode('canvas')" data-i18n="capture.handwriting">Handwriting / Photo</button>
           </div>
-          <button id="submitTraceBtn" onclick="submitTrace()">提交草稿</button>
+          <button id="submitTraceBtn" onclick="submitTrace()" data-i18n="capture.submitDraft">Submit Draft</button>
         </div>
 
         <div id="workPanelText">
-          <div id="latexQuickBar" class="latex-quick-bar" aria-label="微积分 LaTeX 快捷符号栏">
-            <span class="latex-quick-label">快捷符号：</span>
+          <div id="latexQuickBar" class="latex-quick-bar" data-i18n-aria="aria.latexQuickBar" aria-label="Calculus LaTeX Quick Insert Bar">
+            <span class="latex-quick-label" data-i18n="capture.quickSymbols">Quick LaTeX:</span>
             <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\int_a^b ')">\int_a^b</button>
             <button type="button" class="latex-chip" onclick="insertLatexSnippet('U(f,P)')">U(f,P)</button>
             <button type="button" class="latex-chip" onclick="insertLatexSnippet('L(f,P)')">L(f,P)</button>
@@ -701,29 +705,29 @@
             <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\implies ')">\implies</button>
             <button type="button" class="latex-chip" onclick="insertLatexSnippet('\\frac{}{}')">\frac{}{}</button>
           </div>
-          <textarea id="draftText" rows="7" style="width:100%" placeholder="写下你的证明思路、前提核验或卡点（支持 $...$ 公式，可点上方快捷符号插入）..."></textarea>
-          <div id="draftPreview" class="preview-box muted">公式预览</div>
+          <textarea id="draftText" rows="7" style="width:100%" data-i18n-placeholder="capture.draftPlaceholder" placeholder="Write your proof intuition, hypothesis checks, or stuck points (supports $...$ LaTeX; click chips above to insert)..."></textarea>
+          <div id="draftPreview" class="preview-box muted" data-i18n="capture.previewEmpty">Formula preview</div>
         </div>
 
         <div id="workPanelCanvas" style="display:none;">
           <canvas id="scratchpad" width="600" height="280"></canvas>
           <div class="toolbar" style="margin-top:10px;justify-content:space-between;">
             <div class="toolbar">
-              <button class="secondary" onclick="toggleEraser()" id="eraserBtn">橡皮</button>
-              <button class="secondary" onclick="undoCanvas()">撤销</button>
+              <button class="secondary" onclick="toggleEraser()" id="eraserBtn" data-i18n="capture.eraser">Eraser</button>
+              <button class="secondary" onclick="undoCanvas()" data-i18n="capture.undo">Undo</button>
               <select id="penWidth" style="padding:5px 8px;">
-                <option value="2">细</option>
-                <option value="3.5" selected>中</option>
-                <option value="5.5">粗</option>
+                <option value="2" data-i18n="capture.penThin">Thin</option>
+                <option value="3.5" selected data-i18n="capture.penMed">Medium</option>
+                <option value="5.5" data-i18n="capture.penThick">Thick</option>
               </select>
-              <button class="secondary" onclick="clearCanvas(true)">清空</button>
+              <button class="secondary" onclick="clearCanvas(true)" data-i18n="capture.clear">Clear</button>
             </div>
             <div class="toolbar">
               <label class="secondary" style="display:inline-flex;align-items:center;padding:6px 11px;border-radius:8px;cursor:pointer;font-size:13px;background:var(--subtle);">
-                拍照
+                <span data-i18n="capture.photo">Photo</span>
                 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="ocrUploadedPhoto(event)" />
               </label>
-              <button id="ocrCanvasBtn" onclick="ocrCanvas()">识图</button>
+              <button id="ocrCanvasBtn" onclick="ocrCanvas()" data-i18n="capture.ocr">OCR</button>
             </div>
           </div>
           <div id="ocrResult" class="status-line"></div>
@@ -732,9 +736,9 @@
       </div>
 
       <div id="followupCard" class="card" style="display:none;">
-        <h3>补充几个小问题</h3>
+        <h3 data-i18n="capture.followupTitle">Quick Follow-up Questions</h3>
         <div id="followupContainer"></div>
-        <button class="good" onclick="saveFollowups()" style="margin-top:12px;">保存</button>
+        <button class="good" onclick="saveFollowups()" style="margin-top:12px;" data-i18n="common.save">Save</button>
       </div>
     </section>
 
@@ -743,45 +747,45 @@
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="toolbar">
-            <select id="auditUnitFilter" onchange="loadAuditList()" aria-label="抽检单元筛选">
-              <option value="current">当前单元</option>
-              <option value="all">全部单元</option>
+            <select id="auditUnitFilter" onchange="loadAuditList()" data-i18n-aria="aria.auditFilter" aria-label="Audit Unit Filter">
+              <option value="current" data-i18n="common.currentUnit">Current Unit</option>
+              <option value="all" data-i18n="common.allUnits">All Units</option>
             </select>
-            <button class="secondary" onclick="loadAuditList()">刷新</button>
+            <button class="secondary" onclick="loadAuditList()" data-i18n="common.refresh">Refresh</button>
           </div>
           <div class="toolbar">
-            <select id="studentGroupAssign" onchange="saveStudentGroupConfig()" aria-label="实验分组">
-              <option value="treatment">实验组</option>
-              <option value="control">对照组</option>
+            <select id="studentGroupAssign" onchange="saveStudentGroupConfig()" data-i18n-aria="aria.experimentGroup" aria-label="Experiment Group">
+              <option value="treatment" data-i18n="audit.groupTreatment">Treatment</option>
+              <option value="control" data-i18n="audit.groupControl">Control</option>
             </select>
-            <button class="secondary" onclick="copyBlindedStudentLink()">复制盲法链接</button>
+            <button class="secondary" onclick="copyBlindedStudentLink()" data-i18n="audit.copyBlindedLink">Copy Blinded Link</button>
           </div>
         </div>
         <div id="groupConfigStatus" class="status-line"></div>
       </div>
 
       <details class="compact-details">
-        <summary>导入教学包 / 网页 AI 桥接</summary>
+        <summary data-i18n="audit.bridgeSummary">Import Teaching Bundle / Web AI Bridge</summary>
         <div class="grid-2" style="margin-top:12px;">
           <div>
-            <h4>导入教学包 (.zip)</h4>
+            <h4 data-i18n="audit.importBundleTitle">Import Teaching Bundle (.zip)</h4>
             <div class="toolbar">
               <input type="file" id="bundleUpload" accept=".zip" />
-              <button onclick="uploadTeachingBundle()">导入</button>
+              <button onclick="uploadTeachingBundle()" data-i18n="common.import">Import</button>
             </div>
             <div id="auditStatus" class="status-line"></div>
           </div>
           <div>
-            <h4>网页 AI 手动桥接</h4>
+            <h4 data-i18n="audit.byoTitle">Web AI Manual Bridge (BYO-Chat)</h4>
             <div class="toolbar" style="margin-bottom:8px;">
               <select id="byoProblemSelect" class="select-mid"></select>
-              <button class="secondary" onclick="copyByoProfilePrompt()">画像 Prompt</button>
-              <button onclick="copyByoTeachingPrompt()">教学 Prompt</button>
+              <button class="secondary" onclick="copyByoProfilePrompt()" data-i18n="audit.profilePrompt">Profile Prompt</button>
+              <button onclick="copyByoTeachingPrompt()" data-i18n="audit.teachingPrompt">Teaching Prompt</button>
             </div>
-            <textarea id="byoJsonInput" rows="3" style="width:100%" placeholder="粘贴返回的 JSON..."></textarea>
+            <textarea id="byoJsonInput" rows="3" style="width:100%" data-i18n-placeholder="audit.byoPlaceholder" placeholder="Paste returned JSON here..."></textarea>
             <div class="toolbar" style="margin-top:8px;">
-              <button class="secondary" onclick="importByoProfile()">导入画像</button>
-              <button class="good" onclick="importByoTeaching()">导入教学</button>
+              <button class="secondary" onclick="importByoProfile()" data-i18n="audit.importProfile">Import Profile</button>
+              <button class="good" onclick="importByoTeaching()" data-i18n="audit.importTeaching">Import Teaching</button>
             </div>
             <div id="byoStatus" class="status-line"></div>
           </div>
@@ -793,25 +797,25 @@
 
     <!-- TAB 3: TEACH & VARIANT TRANSFER -->
     <section id="tab-teach" class="panel">
-      <div id="offlineModeNotice" class="notice-banner" style="display:none;">
-        离线模拟模式（配置 <code>.env</code> API Key 后启用真实判题）。
+      <div id="offlineModeNotice" class="notice-banner" style="display:none;" data-i18n="teach.offlineNotice">
+        Offline Mock Mode (configure API key in .env to enable live AI verification).
       </div>
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;">
           <div class="filter-bar">
-            <select id="teachUnitFilter" onchange="loadTeachingItems()" aria-label="教学单元范围">
-              <option value="all">全部单元</option>
-              <option value="current">当前单元</option>
+            <select id="teachUnitFilter" onchange="loadTeachingItems()" data-i18n-aria="aria.teachFilter" aria-label="Teaching Unit Scope">
+              <option value="all" data-i18n="common.allUnits">All Units</option>
+              <option value="current" data-i18n="common.currentUnit">Current Unit</option>
             </select>
-            <select id="teachItemSelect" class="select-wide" onchange="loadTeachingView()" aria-label="选择教学项"></select>
+            <select id="teachItemSelect" class="select-wide" onchange="loadTeachingView()" data-i18n-aria="aria.selectTeachingItem" aria-label="Select Teaching Item"></select>
             <span id="groupModeWrap" class="toolbar">
-              <select id="groupModeSelect" onchange="onGroupDropdownChange()" aria-label="视图模式">
-                <option value="treatment">实验组（Diff + 补丁）</option>
-                <option value="control">对照组（标准证明）</option>
+              <select id="groupModeSelect" onchange="onGroupDropdownChange()" data-i18n-aria="aria.viewMode" aria-label="View Mode">
+                <option value="treatment" data-i18n="teach.modeTreatment">Treatment (Diff + Patch)</option>
+                <option value="control" data-i18n="teach.modeControl">Control (Standard Proof)</option>
               </select>
             </span>
           </div>
-          <button class="secondary" onclick="refreshTeachingItems()">刷新</button>
+          <button class="secondary" onclick="refreshTeachingItems()" data-i18n="common.refresh">Refresh</button>
         </div>
       </div>
       <div id="teachContent"></div>
@@ -821,16 +825,16 @@
     <section id="tab-report" class="panel">
       <div class="card">
         <div class="toolbar" style="justify-content:space-between;gap:10px;">
-          <h3 style="margin:0;">思维补丁本</h3>
+          <h3 style="margin:0;" data-i18n="report.patchbookTitle">Thinking Patchbook</h3>
           <div class="filter-bar no-print">
-            <select id="patchUnitFilter" onchange="loadPatchbookSection()" aria-label="补丁单元筛选">
-              <option value="all">全部单元</option>
+            <select id="patchUnitFilter" onchange="loadPatchbookSection()" data-i18n-aria="aria.patchUnitFilter" aria-label="Patch Unit Filter">
+              <option value="all" data-i18n="common.allUnits">All Units</option>
             </select>
-            <select id="patchSkillFilter" onchange="loadPatchbookSection()" aria-label="补丁元技能筛选">
-              <option value="all">全部元技能</option>
+            <select id="patchSkillFilter" onchange="loadPatchbookSection()" data-i18n-aria="aria.patchSkillFilter" aria-label="Meta-Skill Filter">
+              <option value="all" data-i18n="common.allSkills">All Meta-Skills</option>
             </select>
-            <button class="secondary" onclick="loadPatchbookAndAnalytics()">刷新</button>
-            <button onclick="window.print()">打印</button>
+            <button class="secondary" onclick="loadPatchbookAndAnalytics()" data-i18n="common.refresh">Refresh</button>
+            <button onclick="window.print()" data-i18n="report.print">Print</button>
           </div>
         </div>
         <div id="patchbookContainer" style="margin-top:12px;"></div>
@@ -838,13 +842,13 @@
 
       <div id="analyticsCard" class="card no-print">
         <div class="toolbar" style="justify-content:space-between;gap:10px;">
-          <h3 style="margin:0;">实验数据</h3>
+          <h3 style="margin:0;" data-i18n="report.analyticsTitle">Experiment Analytics</h3>
           <div class="filter-bar">
-            <select id="analyticsUnitFilter" onchange="loadAnalyticsSection()" aria-label="报表单元筛选">
-              <option value="all">全部单元</option>
+            <select id="analyticsUnitFilter" onchange="loadAnalyticsSection()" data-i18n-aria="aria.analyticsFilter" aria-label="Analytics Unit Filter">
+              <option value="all" data-i18n="common.allUnits">All Units</option>
             </select>
             <a id="exportCsvLink" class="btn-link" href="/api/analytics/export.csv">CSV</a>
-            <a id="exportMdLink" class="btn-link good" href="/api/analytics/export.md">报告</a>
+            <a id="exportMdLink" class="btn-link good" href="/api/analytics/export.md" data-i18n="report.exportMd">Report</a>
           </div>
         </div>
         <div id="analyticsContainer" style="margin-top:12px;"></div>
@@ -856,48 +860,48 @@
   <div id="intakeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="intakeModalTitle" onclick="onIntakeBackdropClick(event)">
     <div class="modal-card">
       <div class="toolbar" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 id="intakeModalTitle" style="margin:0;">录入新证明题</h3>
-        <button type="button" class="ghost" onclick="closeIntakeModal()" aria-label="关闭弹窗">✕</button>
+        <h3 id="intakeModalTitle" style="margin:0;" data-i18n="intake.modalTitle">Add New Proof Problem</h3>
+        <button type="button" class="ghost" onclick="closeIntakeModal()" data-i18n-aria="aria.closeModal" aria-label="Close modal">✕</button>
       </div>
 
       <div class="mini-field">
-        <label for="intakeStatement">题干（支持 $...$ 公式，可 Ctrl+V 贴图识题）</label>
-        <textarea id="intakeStatement" rows="3" style="width:100%;" placeholder="输入或粘贴任意数学证明题..." oninput="updateIntakePreview()"></textarea>
-        <div id="intakePreview" class="preview-box muted">公式预览</div>
+        <label for="intakeStatement" data-i18n="intake.stmtLabel">Problem Statement (supports $...$ LaTeX; Ctrl+V to paste image OCR)</label>
+        <textarea id="intakeStatement" rows="3" style="width:100%;" data-i18n-placeholder="intake.stmtPlaceholder" placeholder="Enter or paste any mathematical proof problem..." oninput="updateIntakePreview()"></textarea>
+        <div id="intakePreview" class="preview-box muted" data-i18n="capture.previewEmpty">Formula preview</div>
       </div>
 
       <details class="compact-details" style="margin-bottom:10px;">
-        <summary>选填：学科 / 标题 / 参考解答</summary>
+        <summary data-i18n="intake.optionalSummary">Optional: Subject / Title / Reference Proof</summary>
         <div class="grid-2" style="margin-top:8px;">
           <div class="mini-field">
-            <label for="intakeDomain">学科</label>
-            <input type="text" id="intakeDomain" placeholder="如 Linear Algebra / Number Theory" />
+            <label for="intakeDomain" data-i18n="intake.domainLabel">Subject</label>
+            <input type="text" id="intakeDomain" data-i18n-placeholder="intake.domainPlaceholder" placeholder="e.g., Linear Algebra / Number Theory" />
           </div>
           <div class="mini-field">
-            <label for="intakeTitle">标题</label>
-            <input type="text" id="intakeTitle" placeholder="自动命名" />
+            <label for="intakeTitle" data-i18n="intake.titleLabel">Title</label>
+            <input type="text" id="intakeTitle" data-i18n-placeholder="intake.titlePlaceholder" placeholder="Auto-named" />
           </div>
         </div>
         <div class="mini-field" style="margin-bottom:0;">
-          <label for="intakeReference">参考证明（留空则由 AI 生成并标注待核验）</label>
-          <textarea id="intakeReference" rows="2" style="width:100%;" placeholder="可选粘贴标准解答..."></textarea>
+          <label for="intakeReference" data-i18n="intake.refLabel">Reference Proof (leave blank for AI synthesis marked unverified)</label>
+          <textarea id="intakeReference" rows="2" style="width:100%;" data-i18n-placeholder="intake.refPlaceholder" placeholder="Optionally paste a standard solution..."></textarea>
         </div>
       </details>
 
       <div class="modal-tabs" role="tablist">
-        <button id="intakeModeAiBtn" type="button" class="active" onclick="switchIntakeMode('ai')">自动解析 / 拍题</button>
-        <button id="intakeModeByoBtn" type="button" onclick="switchIntakeMode('byo')">网页 AI 导入</button>
+        <button id="intakeModeAiBtn" type="button" class="active" onclick="switchIntakeMode('ai')" data-i18n="intake.modeAi">Auto Parse / Photo OCR</button>
+        <button id="intakeModeByoBtn" type="button" onclick="switchIntakeMode('byo')" data-i18n="intake.modeByo">Web AI Import</button>
       </div>
 
       <div id="intakePanelAi">
         <div class="toolbar" style="justify-content:space-between;">
           <label class="secondary" style="display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;background:var(--subtle);">
-            上传题图 OCR
+            <span data-i18n="intake.uploadOcr">Upload Photo OCR</span>
             <input type="file" id="intakePhotoInput" accept="image/*" style="display:none;" onchange="ocrIntakePhoto(event)" />
           </label>
           <div class="toolbar">
-            <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
-            <button id="intakeSubmitBtn" type="button" class="good" onclick="submitIntakeProblem()">生成例题与变体</button>
+            <button type="button" class="secondary" onclick="closeIntakeModal()" data-i18n="common.cancel">Cancel</button>
+            <button id="intakeSubmitBtn" type="button" class="good" onclick="submitIntakeProblem()" data-i18n="intake.submitBtn">Generate Examples &amp; Variant</button>
           </div>
         </div>
         <div id="intakeOcrStatus" class="status-line"></div>
@@ -906,17 +910,17 @@
 
       <div id="intakePanelByo" style="display:none;">
         <div class="toolbar" style="margin-bottom:8px;">
-          <button id="intakeByoPromptBtn" type="button" onclick="generateByoIntakePrompt()">生成并复制提示词</button>
-          <button type="button" class="secondary" onclick="copyByoIntakePromptAgain()">再复制</button>
+          <button id="intakeByoPromptBtn" type="button" onclick="generateByoIntakePrompt()" data-i18n="intake.byoGenCopy">Generate &amp; Copy Prompt</button>
+          <button type="button" class="secondary" onclick="copyByoIntakePromptAgain()" data-i18n="intake.byoCopyAgain">Copy Again</button>
         </div>
-        <textarea id="intakeByoPrompt" rows="3" style="width:100%;margin-bottom:8px;" readonly placeholder="点击上方生成提示词，粘贴到 ChatGPT / Gemini..."></textarea>
+        <textarea id="intakeByoPrompt" rows="3" style="width:100%;margin-bottom:8px;" readonly data-i18n-placeholder="intake.byoPromptPlaceholder" placeholder="Click above to generate a prompt, paste into ChatGPT / Gemini..."></textarea>
         <div class="mini-field">
-          <label for="intakeByoJson">粘贴返回的 JSON</label>
+          <label for="intakeByoJson" data-i18n="intake.byoJsonLabel">Paste Returned JSON</label>
           <textarea id="intakeByoJson" rows="4" style="width:100%;" placeholder='{"title": "...", "worked_examples": [...], "variant": {...}}'></textarea>
         </div>
         <div class="toolbar" style="justify-content:flex-end;">
-          <button type="button" class="secondary" onclick="closeIntakeModal()">取消</button>
-          <button id="intakeByoImportBtn" type="button" class="good" onclick="importByoIntakeJson()">导入</button>
+          <button type="button" class="secondary" onclick="closeIntakeModal()" data-i18n="common.cancel">Cancel</button>
+          <button id="intakeByoImportBtn" type="button" class="good" onclick="importByoIntakeJson()" data-i18n="common.import">Import</button>
         </div>
         <div id="intakeByoStatus" class="status-line"></div>
       </div>
@@ -928,6 +932,9 @@
     const IS_STUDENT_VIEW = URL_PARAMS.get("student_view") === "1";
 
     const DEFAULT_UNIT_ID = "mat139_darboux";
+    const LANG_STORAGE_KEY = "proof_studio_lang";
+    let currentLang = "en";
+    let metaSkillCategoriesByLang = {};
     let allUnits = [];
     let currentUnitId = DEFAULT_UNIT_ID;
     let metaSkillCategories = {};
@@ -939,6 +946,749 @@
     let currentAssignedGroup = "treatment";
     let intakeMode = "ai";
     let intakeSubmitting = false;
+
+    const I18N = {
+      en: {
+        "aria.unitSelect": "Proof Unit",
+        "aria.studentId": "Student ID",
+        "title.studentId": "Current User ID",
+        "aria.moreActions": "More actions",
+        "aria.selectProblem": "Select Problem",
+        "aria.latexQuickBar": "Calculus LaTeX Quick Insert Bar",
+        "aria.auditFilter": "Audit Unit Filter",
+        "aria.experimentGroup": "Experiment Group",
+        "aria.teachFilter": "Teaching Unit Scope",
+        "aria.selectTeachingItem": "Select Teaching Item",
+        "aria.viewMode": "View Mode",
+        "aria.patchUnitFilter": "Patch Unit Filter",
+        "aria.patchSkillFilter": "Meta-Skill Filter",
+        "aria.analyticsFilter": "Analytics Unit Filter",
+        "aria.closeModal": "Close modal",
+        "header.intake": "+ Add Problem",
+        "header.mode": "Mode",
+        "header.connecting": "Connecting...",
+        "header.liveMode": "Live API Mode",
+        "header.offlineMode": "Offline Mock (set .env for Live)",
+        "header.generatePatches": "Generate Teaching Patches",
+        "header.generating": "Generating...",
+        "header.exportBundle": "Export Data Bundle (.zip)",
+        "header.importUnit": "Import Unit Pack",
+        "nav.primer": "Examples",
+        "nav.capture": "Practice",
+        "nav.audit": "Audit",
+        "nav.teach": "Learn",
+        "nav.report": "Patchbook",
+        "common.save": "Save",
+        "common.refresh": "Refresh",
+        "common.import": "Import",
+        "common.cancel": "Cancel",
+        "common.currentUnit": "Current Unit",
+        "common.allUnits": "All Units",
+        "common.allUnitsSummary": "All Units Combined",
+        "common.allSkills": "All Meta-Skills",
+        "common.noProblems": "No problems yet",
+        "common.requestFailed": "Request failed (HTTP {status})",
+        "optgroup.mat139": "MAT139H5 · Integral Calculus & Series",
+        "optgroup.mat137": "MAT137H5 · Differential Calculus & Limits",
+        "optgroup.other": "Custom & Imported Packs",
+        "refStatus.aiUnverified": "AI Draft · Needs Verification",
+        "refStatus.aiVerified": "Human Verified",
+        "refStatus.userProvided": "User Reference Proof",
+        "refStatus.curated": "Curated Proof",
+        "cardKind.definition": "Definition",
+        "cardKind.benchmark": "Benchmark",
+        "cardKind.technique": "Technique",
+        "cardKind.theorem": "Theorem",
+        "primer.defaultTitle": "Worked Examples",
+        "primer.subtitle": "Study worked examples first, then practice or generate a similar problem",
+        "primer.subExamples": "Examples",
+        "primer.subTools": "Concepts & Tools",
+        "primer.subQuiz": "Warm-up",
+        "primer.notWarmedUp": "Not started",
+        "primer.customBadge": "Custom",
+        "primer.warmedUpBadge": "Warm-up {score}/{total}",
+        "primer.startPractice": "Start Practice",
+        "primer.similar": "Similar Problem",
+        "primer.defsTitle": "Core Definitions",
+        "primer.defsTitleCount": "Core Definitions ({count})",
+        "primer.benchmarksTitle": "Standard Benchmarks",
+        "primer.benchmarksTitleCount": "Standard Benchmarks ({count})",
+        "primer.toolCardsTitle": "Proof Toolkit",
+        "primer.toolCardsTitleCount": "Proof Toolkit ({count})",
+        "primer.quizTitle": "Quick Warm-up",
+        "primer.checkAnswers": "Check Answers",
+        "primer.goPractice": "Go to Practice",
+        "primer.customCardsTitle": "Custom Prerequisite Cards",
+        "primer.emptyCustomTitle": "No custom problems yet",
+        "primer.emptyCustomDesc": "Add any mathematical proof problem and the workbench will synthesize worked examples and an isomorphic transfer variant.",
+        "primer.addFirstBtn": "+ Add Your First Problem",
+        "primer.exampleLabel": "Example {idx}",
+        "primer.demoExampleLabel": "Worked Example {idx}",
+        "primer.practiceThis": "Practice This",
+        "primer.practicePaired": "Practice Paired Problem",
+        "primer.tryYourself": "Try It Yourself",
+        "primer.ideaLabel": "Idea: ",
+        "primer.keyIdeaLabel": "Key Idea: ",
+        "primer.primaryCheckLabel": "Mandatory Check for Practice: ",
+        "primer.showShortProof": "Show Concise Proof",
+        "primer.showRefProof": "Show Reference Proof",
+        "primer.showNoSpoilerProof": "Expand Example Proof (no spoiler for practice problem)",
+        "primer.fallbackIdeaPrefix": "Consider: ",
+        "primer.fallbackIdeaDefault": "Unfold definitions and verify hypotheses first",
+        "primer.examplePrefix": "e.g. ",
+        "primer.convergesLabel": "Converges: ",
+        "primer.divergesLabel": "Diverges: ",
+        "primer.hypothesesLabel": "Hypotheses: ",
+        "primer.conclusionLabel": "Conclusion: ",
+        "primer.customEmptyNote": "No custom problems yet. Click '+ Add Problem' in the top bar to add any proof problem—prerequisite cards will appear here automatically.",
+        "primer.whenToUse": "When to use: ",
+        "primer.mandatoryHyps": "Mandatory hypotheses: ",
+        "primer.watchOut": "Watch out: ",
+        "primer.noPrereqCards": "No prerequisite cards for this problem yet.",
+        "primer.quizMissing": "Please answer all warm-up questions first (missing: {missing}).",
+        "primer.quizRight": "Correct ✓",
+        "primer.quizWrong": "Review ✗",
+        "primer.quizReady": "Warm-up complete ({score}/{total})! You are ready to jump into Practice.",
+        "primer.quizNotReady": "Warm-up score {score}/{total}. Glance at the explanations above before starting Practice (your initial blindspots were logged to personalize feedback).",
+        "primer.quizFail": "Warm-up submission failed: {msg}",
+        "capture.metaSummary": "Assumptions & Goal",
+        "capture.textDraft": "Text Draft",
+        "capture.handwriting": "Handwriting / Photo",
+        "capture.submitDraft": "Submit Draft",
+        "capture.quickSymbols": "Quick LaTeX:",
+        "capture.draftPlaceholder": "Write your proof intuition, hypothesis checks, or stuck points (supports $...$ LaTeX; click chips above to insert)...",
+        "capture.previewEmpty": "Enter $...$ math to preview rendered formulas",
+        "capture.eraser": "Eraser",
+        "capture.eraserActive": "Eraser On (Switch to Pen)",
+        "capture.undo": "Undo",
+        "capture.penThin": "Thin",
+        "capture.penMed": "Medium",
+        "capture.penThick": "Thick",
+        "capture.clear": "Clear",
+        "capture.photo": "Photo",
+        "capture.ocr": "OCR",
+        "capture.followupTitle": "Quick Follow-up Questions",
+        "capture.eventsCount": "Tracked events: {count}",
+        "capture.progressUnit": "Completed {done} / {total} in unit ({traces} traces total)",
+        "capture.progressEmpty": "No problems in unit ({traces} traces total)",
+        "capture.emptyCustomStmt": "No custom problems yet. Click '+ Add Problem' in the top bar to add any math proof problem.",
+        "capture.emptyUnitStmt": "No core proof problems in this unit yet.",
+        "capture.assumptionsHeading": "Assumptions:",
+        "capture.goalHeading": "Goal: ",
+        "capture.checksHeading": "Mandatory Checks:",
+        "capture.toolboxEmpty": "No unit tool cards here yet; problem-specific prerequisite cards appear above once selected.",
+        "capture.toolboxPrereqPrefix": "Problem · ",
+        "capture.toolboxUnitBadge": "Unit Tool Card",
+        "capture.toolboxWhen": "When to look: ",
+        "capture.toolboxCore": "Core statement: ",
+        "capture.confirmUnitSwitch": "You have an unsaved draft or canvas sketch. Switching units will clear it—continue?",
+        "capture.confirmProblemSwitch": "You have an unsaved draft or canvas sketch. Switching problems will clear it—continue?",
+        "capture.confirmStudentSwitch": "You have an unsaved draft or canvas sketch. Switching student ID will clear it—continue?",
+        "capture.ocrNeedProblem": "Please select or add a problem first.",
+        "capture.ocrRunning": "Transcribing handwritten draft and crossed-out notes...",
+        "capture.ocrDone": "Transcription: {text} | Crossed-out: {crossed}",
+        "capture.ocrNone": "None",
+        "capture.ocrFail": "Scratchpad OCR failed: {msg}",
+        "capture.submitNeedProblem": "No problem in this unit yet. Add a problem or switch units first.",
+        "capture.draftSaved": "Draft saved ({traceId}). Take 1 minute to answer the follow-up questions below:",
+        "capture.layer2Title": "Layer 2: Cued Recall on Pauses & Edits",
+        "capture.layer2Placeholder": "Share the thought or doubt that crossed your mind...",
+        "capture.layer3Title": "Layer 3: Diagnostic Micro-Probes (answer all before saving)",
+        "capture.submitFail": "Submission failed: {msg}",
+        "capture.probeMissing": "Please answer all micro-probes before saving (missing: {missing}).",
+        "capture.probeItem": "Probe #{idx}",
+        "capture.followupsSaved": "All 3 capture layers saved! Move to the next problem or generate teaching patches from the top-right menu.",
+        "capture.followupsToast": "Captured trace and follow-ups saved!",
+        "capture.followupsFail": "Failed to save follow-ups: {msg}",
+        "toast.switchedUnit": "Switched to unit: {label}",
+        "toast.switchUnitFail": "Failed to switch unit: {msg}",
+        "toast.similarNeedProblem": "Please select or add a problem first.",
+        "toast.similarRunning": "Generating an isomorphic 'Similar Problem'...",
+        "toast.similarDone": "Created similar problem: {title}",
+        "toast.similarFail": "Failed to generate similar problem: {msg}",
+        "toast.importUnitDone": "Imported unit pack: {title}!",
+        "toast.importUnitFail": "Failed to import unit pack: {msg}",
+        "toast.exportRunning": "Exporting student_bundle.zip for {sid} ({uid})...",
+        "toast.exportDone": "Downloaded {sid}_{uid}_student_bundle.zip!",
+        "toast.exportFail": "Export failed: {msg}",
+        "toast.dryRunRunning": "Generating teaching patches for {sid} ({label})...",
+        "toast.dryRunDone": "Generated and imported {count} teaching items for {sid}! Open Audit or Learn to review.",
+        "toast.dryRunFail": "Failed to generate teaching patches: {msg}",
+        "toast.initFail": "Initialization failed: {msg}",
+        "audit.groupTreatment": "Treatment",
+        "audit.groupControl": "Control",
+        "audit.copyBlindedLink": "Copy Blinded Link",
+        "audit.bridgeSummary": "Import Teaching Bundle / Web AI Bridge",
+        "audit.importBundleTitle": "Import Teaching Bundle (.zip)",
+        "audit.byoTitle": "Web AI Manual Bridge (BYO-Chat)",
+        "audit.profilePrompt": "Profile Prompt",
+        "audit.teachingPrompt": "Teaching Prompt",
+        "audit.byoPlaceholder": "Paste returned JSON here...",
+        "audit.importProfile": "Import Profile",
+        "audit.importTeaching": "Import Teaching",
+        "audit.groupLocked": "Locked {sid} into {group} group.",
+        "audit.groupSaveFail": "Failed to save group assignment: {msg}",
+        "audit.blindedCopied": "Copied blinded student link: {url}",
+        "audit.copyFail": "Copy failed: {msg}",
+        "audit.byoProfileCopied": "Copied profile prompt for current unit ({count} traces). Paste into ChatGPT/Gemini web.",
+        "audit.byoNeedProblem": "No problem in this unit yet. Add a problem or switch units first.",
+        "audit.byoTeachingCopied": "Copied teaching prompt for {pid}. Paste into ChatGPT/Gemini web and paste the JSON back below.",
+        "audit.byoProfileImported": "Student cognitive profile imported and saved!",
+        "audit.byoTeachingImported": "Teaching item imported: {itemId} (audit status reset to pending).",
+        "audit.importFail": "Import failed: {msg}",
+        "audit.bundleImported": "Imported {count} teaching items (previous audit statuses reset).",
+        "audit.bundleRejected": "Bundle rejected: {msg}",
+        "audit.verifySaved": "Reference proof for {pid} confirmed as Human Verified—live across Audit & Learn!",
+        "audit.verifyToast": "Verified reference proof: {pid}",
+        "audit.verifyFail": "Reference verification failed: {msg}",
+        "audit.verifyVarBtn": "Edit & verify variant reference proof",
+        "audit.verifyCoreBtn": "Edit & verify core reference proof",
+        "audit.verifyRefLabel": "Reference Proof (LaTeX; editable before confirming)",
+        "audit.verifyChecksLabel": "Mandatory Checks (one per line)",
+        "audit.verifyConfirmBtn": "Confirm & Mark Human Verified",
+        "audit.emptyList": "No teaching items to audit yet. Click '⋯ → Generate Teaching Patches', upload a Colab bundle, or use Web AI Bridge above.",
+        "audit.unverifiedBanner": "⚠️ Reference proof pending human verification ({scope} synthesized by AI dual-critic)",
+        "audit.scopeBoth": "core & variant",
+        "audit.scopeCore": "core problem",
+        "audit.scopeVar": "variant problem",
+        "audit.unverifiedHint": "Expand the verification editor below to check rigor and confirm.",
+        "audit.checksHeading": "Mandatory Checks (mandatory_checks):",
+        "audit.variantPreview": "Paired Transfer Variant: {pid} · {title}",
+        "audit.variantChecks": "Variant Mandatory Checks:",
+        "audit.variantRefProof": "Variant Reference Proof:",
+        "audit.statusLine": "{itemId} · Audit: {status}",
+        "audit.masterCotHeading": "Model-Generated Chain of Thought:",
+        "audit.notePlaceholder": "Reviewer note (e.g., rigorous / skipped hypothesis in Step 2)",
+        "audit.btnApprove": "Approve (Zero Fallacy)",
+        "audit.btnRejectFallacy": "Reject (Fallacy)",
+        "audit.btnRejectStyle": "Reject (Off-Style)",
+        "audit.loadFail": "Failed to load audit list: {msg}",
+        "audit.saveFail": "Failed to save audit decision: {msg}",
+        "teach.offlineNotice": "Offline Mock Mode (configure API key in .env to enable live AI grading).",
+        "teach.modeTreatment": "Treatment (Diff + Patch)",
+        "teach.modeControl": "Control (Standard Proof)",
+        "teach.emptyItems": "No teaching items yet. Complete Practice and click '⋯ → Generate Teaching Patches' first.",
+        "teach.tagApproved": " [Approved]",
+        "teach.tagFallacy": " [Blocked: Fallacy]",
+        "teach.tagPending": " [Pending Audit]",
+        "teach.tagUnverified": " [Unverified Ref]",
+        "teach.loadListFail": "Failed to load teaching items: {msg}",
+        "teach.unverifiedBanner": "⚠️ This problem's reference proof was AI-synthesized and has not been human-verified yet—check every step carefully.",
+        "teach.pendingAuditBanner": "Note: This teaching item has not yet been human-audited (status: pending). Audit in Tab 2 before running formal experiments.",
+        "teach.variantTitle": "Transfer Variant Practice",
+        "teach.similarMore": "Generate Similar Problem",
+        "teach.variantPlaceholder": "Write your complete independent proof here (state all theorem hypotheses explicitly)...",
+        "teach.submitCheck": "Submit & Check",
+        "teach.ratingTitle": "Alignment Feedback",
+        "teach.rateFeels": "Feels like my thinking:",
+        "teach.rateClarity": "Clarity:",
+        "teach.rateCommentPlaceholder": "Brief note (optional)",
+        "teach.controlTitle": "Control View (Standard Reference Proof)",
+        "teach.diffTitle": "Problem & Thinking Diff (1–2 Minimal Pivots Highlighted)",
+        "teach.stepKeep": "Keep Your Intuition ✓",
+        "teach.stepEdit": "Minimal Key Pivot ★",
+        "teach.stepCont": "Follow-Through",
+        "teach.oldThought": "Your draft: ",
+        "teach.newThought": "Refined path: ",
+        "teach.reason": "Why: ",
+        "teach.patchTitle": "If-Then Cognitive Patch ({id})",
+        "teach.triggerWhen": "When you see: ",
+        "teach.avoidHabit": "Don't rush to: ",
+        "teach.doInstead": "Do instead: ",
+        "teach.leftColTitle": "Left Column: Following Your Intuition",
+        "teach.rightColTitle": "Right Column: Exam-Ready Formal Steps",
+        "teach.clozeTitle": "Active Recall Cloze Check",
+        "teach.clozePlaceholder": "Fill in the key pivot step in your own words...",
+        "teach.patchReminder": " [Patch Hint: {hint}]",
+        "teach.clozeFail": "Cloze check failed: {msg}",
+        "teach.elapsed": " ({sec}s)",
+        "teach.variantPassed": "Rigorous Pass ✓",
+        "teach.variantFail": "Variant verification failed: {msg}",
+        "teach.ratingSaved": "Alignment rating saved and included in experiment analytics!",
+        "teach.ratingFail": "Failed to save rating: {msg}",
+        "report.patchbookTitle": "Thinking Patchbook",
+        "report.print": "Print",
+        "report.analyticsTitle": "Experiment Analytics",
+        "report.exportMd": "Report",
+        "report.emptyPatches": "No personal cognitive patches recorded for this filter yet.",
+        "report.defaultSkill": "General Proof Strategy & Intuition",
+        "report.patchMeta": "Triggered {count}×{units} · Problems: {probs}",
+        "report.patchUnitPrefix": " · Units: ",
+        "report.patchLoadFail": "Failed to load patchbook: {msg}",
+        "report.scopeLabel": "Scope: ",
+        "report.treatRate": "Treatment Transfer Pass (1st / Eventual)",
+        "report.ctrlRate": "Control Transfer Pass (1st / Eventual)",
+        "report.passSub": "{pass}/{total} items · avg {avg} attempts",
+        "report.liftLabel": "Net Lift (1st-Attempt / Eventual)",
+        "report.meanKl": "Mean KL={kl}",
+        "report.zeroFallacy": "Audited Zero-Fallacy Rate",
+        "report.reviewedCount": "{count} items reviewed",
+        "report.perStudentTitle": "Per-Student Breakdown ({count} students)",
+        "report.thStudent": "Student ID",
+        "report.thGroup": "Group",
+        "report.thTraces": "Traces",
+        "report.thItems": "Teaching Items",
+        "report.thTreatPass": "Treatment Pass",
+        "report.thCtrlPass": "Control Pass",
+        "report.thRatings": "Ratings",
+        "report.noStudents": "No student data yet",
+        "report.analyticsLoadFail": "Failed to load analytics: {msg}",
+        "intake.modalTitle": "Add New Proof Problem",
+        "intake.stmtLabel": "Problem Statement (supports $...$ LaTeX; Ctrl+V to paste image OCR)",
+        "intake.stmtPlaceholder": "Enter or paste any mathematical proof problem...",
+        "intake.optionalSummary": "Optional: Subject / Title / Reference Proof",
+        "intake.domainLabel": "Subject",
+        "intake.domainPlaceholder": "e.g., Linear Algebra / Number Theory",
+        "intake.titleLabel": "Title",
+        "intake.titlePlaceholder": "Auto-named",
+        "intake.refLabel": "Reference Proof (leave blank for AI synthesis marked unverified)",
+        "intake.refPlaceholder": "Optionally paste a standard solution...",
+        "intake.modeAi": "Auto Parse / Photo OCR",
+        "intake.modeByo": "Web AI Import",
+        "intake.uploadOcr": "Upload Photo OCR",
+        "intake.submitBtn": "Generate Examples & Variant",
+        "intake.submittingBtn": "Parsing & Dual-Critic Check...",
+        "intake.byoGenCopy": "Generate & Copy Prompt",
+        "intake.byoCopyAgain": "Copy Again",
+        "intake.byoPromptPlaceholder": "Click above to generate a prompt, paste into ChatGPT / Gemini...",
+        "intake.byoJsonLabel": "Paste Returned JSON",
+        "intake.ocrRunning": "Recognizing problem statement and reference proof from image...",
+        "intake.ocrDone": "Statement recognized! Verify the preview above and click Generate.",
+        "intake.ocrFail": "Statement OCR failed: {msg}",
+        "intake.addedToast": "Added: {title}. Review the worked examples first, then practice or generate a similar problem.",
+        "intake.needStmt": "Please enter or photograph a proof problem statement first.",
+        "intake.synthesizing": "Structuring problem metadata, prerequisite cards, worked examples, and transfer variant...",
+        "intake.fail": "Custom problem intake failed: {msg}",
+        "intake.byoPromptCopied": "Intake prompt generated & copied! Paste into ChatGPT / Gemini web and paste the JSON back below.",
+        "intake.byoPromptFail": "Failed to generate intake prompt: {msg}",
+        "intake.byoNeedPrompt": "Click 'Generate & Copy Prompt' first.",
+        "intake.byoCopiedAgain": "Copied intake prompt again.",
+        "intake.byoNeedJson": "Please paste the JSON returned by ChatGPT / Gemini first.",
+        "intake.byoImportFail": "BYO intake import failed: {msg}"
+      },
+      zh: {
+        "aria.unitSelect": "证明单元",
+        "aria.studentId": "学生 ID",
+        "title.studentId": "当前用户 ID",
+        "aria.moreActions": "更多操作",
+        "aria.selectProblem": "选择题目",
+        "aria.latexQuickBar": "微积分 LaTeX 快捷符号栏",
+        "aria.auditFilter": "抽检单元筛选",
+        "aria.experimentGroup": "实验分组",
+        "aria.teachFilter": "教学单元范围",
+        "aria.selectTeachingItem": "选择教学项",
+        "aria.viewMode": "视图模式",
+        "aria.patchUnitFilter": "补丁单元筛选",
+        "aria.patchSkillFilter": "补丁元技能筛选",
+        "aria.analyticsFilter": "报表单元筛选",
+        "aria.closeModal": "关闭弹窗",
+        "header.intake": "＋ 录题",
+        "header.mode": "模式",
+        "header.connecting": "连接中...",
+        "header.liveMode": "Live API 模式",
+        "header.offlineMode": "离线模拟模式（填 .env 可切 Live）",
+        "header.generatePatches": "生成教学补丁",
+        "header.generating": "生成中...",
+        "header.exportBundle": "导出数据包 (.zip)",
+        "header.importUnit": "导入单元包",
+        "nav.primer": "例题",
+        "nav.capture": "做题",
+        "nav.audit": "抽检",
+        "nav.teach": "精学",
+        "nav.report": "补丁本",
+        "common.save": "保存",
+        "common.refresh": "刷新",
+        "common.import": "导入",
+        "common.cancel": "取消",
+        "common.currentUnit": "当前单元",
+        "common.allUnits": "全部单元",
+        "common.allUnitsSummary": "全部单元汇总",
+        "common.allSkills": "全部元技能",
+        "common.noProblems": "暂无题目",
+        "common.requestFailed": "请求失败 (HTTP {status})",
+        "optgroup.mat139": "MAT139H5 · 积分与级数证明",
+        "optgroup.mat137": "MAT137H5 · 微分与极限证明",
+        "optgroup.other": "自由录题与导入",
+        "refStatus.aiUnverified": "AI 生成·待核验",
+        "refStatus.aiVerified": "人工已核验",
+        "refStatus.userProvided": "用户自带参考证明",
+        "refStatus.curated": "精选核定",
+        "cardKind.definition": "定义",
+        "cardKind.benchmark": "标尺",
+        "cardKind.technique": "技法",
+        "cardKind.theorem": "定理",
+        "primer.defaultTitle": "先看几道例题",
+        "primer.subtitle": "先看例题，再动手或举一反三",
+        "primer.subExamples": "典型例题",
+        "primer.subTools": "概念与工具",
+        "primer.subQuiz": "热身",
+        "primer.notWarmedUp": "未热身",
+        "primer.customBadge": "自录题",
+        "primer.warmedUpBadge": "热身 {score}/{total}",
+        "primer.startPractice": "开始做题",
+        "primer.similar": "举一反三",
+        "primer.defsTitle": "核心定义",
+        "primer.defsTitleCount": "核心定义 ({count})",
+        "primer.benchmarksTitle": "常用标尺",
+        "primer.benchmarksTitleCount": "常用标尺 ({count})",
+        "primer.toolCardsTitle": "证明工具",
+        "primer.toolCardsTitleCount": "证明工具 ({count})",
+        "primer.quizTitle": "快速热身",
+        "primer.checkAnswers": "核对答案",
+        "primer.goPractice": "去做题",
+        "primer.customCardsTitle": "自录题前置卡片",
+        "primer.emptyCustomTitle": "还没有自录题",
+        "primer.emptyCustomDesc": "录入任意数学证明题，系统自动配好典型例题与举一反三变体。",
+        "primer.addFirstBtn": "＋ 录入第一道题",
+        "primer.exampleLabel": "例 {idx}",
+        "primer.demoExampleLabel": "示范例题 {idx}",
+        "primer.practiceThis": "去做这题",
+        "primer.practicePaired": "去做对应练习题",
+        "primer.tryYourself": "自己试试",
+        "primer.ideaLabel": "思路：",
+        "primer.keyIdeaLabel": "关键思路：",
+        "primer.primaryCheckLabel": "对应练习必检前提：",
+        "primer.showShortProof": "看简明证明",
+        "primer.showRefProof": "看参考证明",
+        "primer.showNoSpoilerProof": "展开例题简明证明（不剧透练习题）",
+        "primer.fallbackIdeaPrefix": "优先考虑：",
+        "primer.fallbackIdeaDefault": "先展开定义并核验前提",
+        "primer.examplePrefix": "例：",
+        "primer.convergesLabel": "收敛：",
+        "primer.divergesLabel": "发散：",
+        "primer.hypothesesLabel": "前提：",
+        "primer.conclusionLabel": "结论：",
+        "primer.customEmptyNote": "暂无自录题，点击顶部『＋ 录题』即可添加任意数学证明题。系统会自动为每道题生成专属前置卡片并展示在此处。",
+        "primer.whenToUse": "何时使用：",
+        "primer.mandatoryHyps": "必写前提：",
+        "primer.watchOut": "注意：",
+        "primer.noPrereqCards": "该题暂无前置概念卡片。",
+        "primer.quizMissing": "请先完成全部热身题再提交（未选：{missing}）。",
+        "primer.quizRight": "答对 ✓",
+        "primer.quizWrong": "再留意一下 ✗",
+        "primer.quizReady": "热身完成（{score}/{total}）！你已经具备起跑线概念，可以点击“开始做题”进入练习。",
+        "primer.quizNotReady": "热身得分 {score}/{total}，可以先扫一眼上面的解析再进入做题（系统已记下你的初始盲区，帮助后续更贴合你）。",
+        "primer.quizFail": "热身提交失败：{msg}",
+        "capture.metaSummary": "前提与目标",
+        "capture.textDraft": "文字草稿",
+        "capture.handwriting": "手写 / 拍照",
+        "capture.submitDraft": "提交草稿",
+        "capture.quickSymbols": "快捷符号：",
+        "capture.draftPlaceholder": "写下你的证明思路、前提核验或卡点（支持 $...$ 公式，可点上方快捷符号插入）...",
+        "capture.previewEmpty": "输入含 $...$ 的草稿后自动渲染公式",
+        "capture.eraser": "切换橡皮擦",
+        "capture.eraserActive": "当前：橡皮擦（切回画笔）",
+        "capture.undo": "撤销",
+        "capture.penThin": "细",
+        "capture.penMed": "中",
+        "capture.penThick": "粗",
+        "capture.clear": "清空",
+        "capture.photo": "拍照",
+        "capture.ocr": "识图",
+        "capture.followupTitle": "补充几个小问题",
+        "capture.eventsCount": "已记录过程事件：{count} 条",
+        "capture.progressUnit": "本单元已完成 {done} / {total} 题（总记录 {traces} 条）",
+        "capture.progressEmpty": "当前单元暂无题目（总记录 {traces} 条）",
+        "capture.emptyCustomStmt": "暂无自录题，点击顶部『＋ 录题』即可添加任意数学证明题",
+        "capture.emptyUnitStmt": "当前单元暂无核心证明题。",
+        "capture.assumptionsHeading": "已知前提（Assumptions）：",
+        "capture.goalHeading": "待证目标（Goal）：",
+        "capture.checksHeading": "必写前提自查（Mandatory Checks）：",
+        "capture.toolboxEmpty": "当前单元暂无通用工具卡；选中含前置卡片的题目后将在此置顶显示。",
+        "capture.toolboxPrereqPrefix": "本题专属 · ",
+        "capture.toolboxUnitBadge": "单元工具卡",
+        "capture.toolboxWhen": "何时看它：",
+        "capture.toolboxCore": "核心陈述：",
+        "capture.confirmUnitSwitch": "当前题目有尚未提交的草稿或手写内容，切换单元将会清空，确认切换吗？",
+        "capture.confirmProblemSwitch": "当前题目有尚未提交的草稿或手写内容，切换题目将会清空，确认切换吗？",
+        "capture.confirmStudentSwitch": "当前学生有尚未提交的草稿或手写内容，切换学生 ID 将清空当前草稿，确认切换吗？",
+        "capture.ocrNeedProblem": "请先选择或录入一道题目。",
+        "capture.ocrRunning": "正在识别手写草稿与涂改痕迹...",
+        "capture.ocrDone": "识别结果：{text} | 涂改痕：{crossed}",
+        "capture.ocrNone": "无",
+        "capture.ocrFail": "草稿识别失败：{msg}",
+        "capture.submitNeedProblem": "当前单元暂无题目，请先自由录题或切换单元。",
+        "capture.draftSaved": "草稿已保存（{traceId}），请花 1 分钟回答下方追问与微探针：",
+        "capture.layer2Title": "第 2 层：卡点回放追问",
+        "capture.layer2Placeholder": "说说当时一闪而过的念头...",
+        "capture.layer3Title": "第 3 层：诊断式微探针（请全部选择后再保存）",
+        "capture.submitFail": "提交失败：{msg}",
+        "capture.probeMissing": "请先完成全部微探针选择（未选：{missing}）。",
+        "capture.probeItem": "第 {idx} 题",
+        "capture.followupsSaved": "三层采集保存完成！可切换下一题，或点击右上角 ⋯ 生成教学补丁。",
+        "capture.followupsToast": "本题三层采集数据已保存！",
+        "capture.followupsFail": "保存失败：{msg}",
+        "toast.switchedUnit": "已切换至单元：{label}",
+        "toast.switchUnitFail": "切换单元失败：{msg}",
+        "toast.similarNeedProblem": "请先选择或录入一道题目。",
+        "toast.similarRunning": "正在生成同构「举一反三」新题...",
+        "toast.similarDone": "已生成举一反三新题：{title}",
+        "toast.similarFail": "举一反三生成失败：{msg}",
+        "toast.importUnitDone": "单元包导入成功：{title}！",
+        "toast.importUnitFail": "导入单元包失败：{msg}",
+        "toast.exportRunning": "正在打包导出 {sid}（{uid}）的 student_bundle.zip...",
+        "toast.exportDone": "已下载 {sid}_{uid}_student_bundle.zip！",
+        "toast.exportFail": "导出失败：{msg}",
+        "toast.dryRunRunning": "正在为 {sid}（{label}）模拟生成教学包...",
+        "toast.dryRunDone": "已为 {sid} 生成并导入 {count} 条教学项！可前往抽检或精学查看。",
+        "toast.dryRunFail": "模拟生成失败：{msg}",
+        "toast.initFail": "初始化失败：{msg}",
+        "audit.groupTreatment": "实验组",
+        "audit.groupControl": "对照组",
+        "audit.copyBlindedLink": "复制盲法链接",
+        "audit.bridgeSummary": "导入教学包 / 网页 AI 桥接",
+        "audit.importBundleTitle": "导入教学包 (.zip)",
+        "audit.byoTitle": "网页 AI 手动桥接",
+        "audit.profilePrompt": "画像 Prompt",
+        "audit.teachingPrompt": "教学 Prompt",
+        "audit.byoPlaceholder": "粘贴返回的 JSON...",
+        "audit.importProfile": "导入画像",
+        "audit.importTeaching": "导入教学",
+        "audit.groupLocked": "已将 {sid} 锁定为 {group}。",
+        "audit.groupSaveFail": "保存分组失败：{msg}",
+        "audit.blindedCopied": "已复制盲法学生链接：{url}",
+        "audit.copyFail": "复制失败：{msg}",
+        "audit.byoProfileCopied": "已复制当前单元画像 Prompt（含 {count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。",
+        "audit.byoNeedProblem": "当前单元暂无题目，请先自由录题或切换单元。",
+        "audit.byoTeachingCopied": "已复制 {pid} 的教学 Prompt，粘贴到 ChatGPT/Gemini 网页版后将返回的 JSON 贴回下方即可。",
+        "audit.byoProfileImported": "学生思维画像已导入保存！",
+        "audit.byoTeachingImported": "单题教学项已导入：{itemId}（审核状态已重置为 pending）",
+        "audit.importFail": "导入失败：{msg}",
+        "audit.bundleImported": "导入成功：共 {count} 条教学项（旧审核记录已重置）",
+        "audit.bundleRejected": "导入被拒：{msg}",
+        "audit.verifySaved": "题目 {pid} 的参考证明已确认并更新为“人工已核验”，抽检与精学将实时生效！",
+        "audit.verifyToast": "已核验参考证明：{pid}",
+        "audit.verifyFail": "核验参考证明失败：{msg}",
+        "audit.verifyVarBtn": "展开编辑并核验变体题参考证明",
+        "audit.verifyCoreBtn": "展开编辑并核验核心题参考证明",
+        "audit.verifyRefLabel": "参考证明（LaTeX，确认前可直接修订）",
+        "audit.verifyChecksLabel": "逻辑核验清单（每行一条）",
+        "audit.verifyConfirmBtn": "确认无误并标为人工已核验",
+        "audit.emptyList": "暂无待抽检项。可点右上角 ⋯「生成教学补丁」、上传 Colab 教学包，或使用上方网页 AI 桥接。",
+        "audit.unverifiedBanner": "⚠️ 参考证明待人工核验（{scope}为 AI 双路复核自动生成）",
+        "audit.scopeBoth": "核心题与变体题",
+        "audit.scopeCore": "核心题",
+        "audit.scopeVar": "变体题",
+        "audit.unverifiedHint": "请展开下方核验框检查推导严谨性后一键确认。",
+        "audit.checksHeading": "逻辑核验清单（mandatory_checks）：",
+        "audit.variantPreview": "配对变体题预览：{pid} · {title}",
+        "audit.variantChecks": "变体核验清单：",
+        "audit.variantRefProof": "变体参考证明：",
+        "audit.statusLine": "{itemId} · 抽检状态：{status}",
+        "audit.masterCotHeading": "模型生成的思维链：",
+        "audit.notePlaceholder": "抽检备注（如：严谨无伪证 / 第2步跳步）",
+        "audit.btnApprove": "通过（严谨无伪证）",
+        "audit.btnRejectFallacy": "驳回（存在伪证）",
+        "audit.btnRejectStyle": "驳回（教材化偏离）",
+        "audit.loadFail": "加载抽检列表失败：{msg}",
+        "audit.saveFail": "保存抽检状态失败：{msg}",
+        "teach.offlineNotice": "离线模拟模式（配置 .env API Key 后启用真实判题）。",
+        "teach.modeTreatment": "实验组（Diff + 补丁）",
+        "teach.modeControl": "对照组（标准证明）",
+        "teach.emptyItems": "尚无教学项，请先完成做题并在右上角 ⋯ 点击「生成教学补丁」。",
+        "teach.tagApproved": " [已审通过]",
+        "teach.tagFallacy": " [已拦截伪证]",
+        "teach.tagPending": " [待抽检]",
+        "teach.tagUnverified": " [参考待核验]",
+        "teach.loadListFail": "加载教学列表失败：{msg}",
+        "teach.unverifiedBanner": "⚠️ 本题参考证明由 AI 双路复核自动生成，尚未经人工核验，学习时请仔细核对每一步推导",
+        "teach.pendingAuditBanner": "提示：本题项尚未完成主导者人工抽检（当前状态：待抽检）。正式实验前建议先在抽检页核查零伪证。",
+        "teach.variantTitle": "变体练手",
+        "teach.similarMore": "举一反三 · 再来一道",
+        "teach.variantPlaceholder": "写出完整证明（记得写清定理前提）...",
+        "teach.submitCheck": "提交检查",
+        "teach.ratingTitle": "体验反馈",
+        "teach.rateFeels": "贴合思路：",
+        "teach.rateClarity": "清晰度：",
+        "teach.rateCommentPlaceholder": "一句感受（选填）",
+        "teach.controlTitle": "对照组视图（标准参考证明）",
+        "teach.diffTitle": "原题与思维 Diff（仅高亮 1–2 处最小改动）",
+        "teach.stepKeep": "保留你的直觉 ✓",
+        "teach.stepEdit": "最小关键改动 ★",
+        "teach.stepCont": "顺延收尾",
+        "teach.oldThought": "原思路：",
+        "teach.newThought": "新思路：",
+        "teach.reason": "原因：",
+        "teach.patchTitle": "If-Then 思维补丁（{id}）",
+        "teach.triggerWhen": "当遇到：",
+        "teach.avoidHabit": "别急着：",
+        "teach.doInstead": "改为：",
+        "teach.leftColTitle": "左栏：按你的习惯怎么想通",
+        "teach.rightColTitle": "右栏：作业/考试规范证明步骤",
+        "teach.clozeTitle": "防假懂遮罩回填",
+        "teach.clozePlaceholder": "用你自己的话补全刚才那一步关键转折...",
+        "teach.patchReminder": " 【补丁提醒：{hint}】",
+        "teach.clozeFail": "回填检查失败：{msg}",
+        "teach.elapsed": "（本次耗时 {sec}s）",
+        "teach.variantPassed": "已严谨通过 ✓",
+        "teach.variantFail": "变体检查失败：{msg}",
+        "teach.ratingSaved": "主观贴合度评分已保存，将自动计入实验报表！",
+        "teach.ratingFail": "保存评分失败：{msg}",
+        "report.patchbookTitle": "思维补丁本",
+        "report.print": "打印",
+        "report.analyticsTitle": "实验数据",
+        "report.exportMd": "报告",
+        "report.emptyPatches": "当前筛选条件下尚无沉淀的思维补丁。",
+        "report.defaultSkill": "通用证明策略与直觉",
+        "report.patchMeta": "触发 {count} 次{units} · 关联题：{probs}",
+        "report.patchUnitPrefix": " · 单元：",
+        "report.patchLoadFail": "加载补丁本失败：{msg}",
+        "report.scopeLabel": "统计范围：",
+        "report.treatRate": "实验组变体通过率（首交 / 最终）",
+        "report.ctrlRate": "对照组变体通过率（首交 / 最终）",
+        "report.passSub": "{pass}/{total} 题 · 均尝试 {avg} 次",
+        "report.liftLabel": "净提升（首交 Lift / 最终 Lift）",
+        "report.meanKl": "平均 KL={kl}",
+        "report.zeroFallacy": "人工抽检零伪证率",
+        "report.reviewedCount": "已审 {count} 题",
+        "report.perStudentTitle": "分学生实验进度明细（共 {count} 人）",
+        "report.thStudent": "学生 ID",
+        "report.thGroup": "分组",
+        "report.thTraces": "采集题数",
+        "report.thItems": "教学项数",
+        "report.thTreatPass": "实验组变体通过",
+        "report.thCtrlPass": "对照组变体通过",
+        "report.thRatings": "主观评分数",
+        "report.noStudents": "暂无学生数据",
+        "report.analyticsLoadFail": "加载实验报表失败：{msg}",
+        "intake.modalTitle": "录入新证明题",
+        "intake.stmtLabel": "题干（支持 $...$ 公式，可 Ctrl+V 贴图识题）",
+        "intake.stmtPlaceholder": "输入或粘贴任意数学证明题...",
+        "intake.optionalSummary": "选填：学科 / 标题 / 参考解答",
+        "intake.domainLabel": "学科",
+        "intake.domainPlaceholder": "如 Linear Algebra / Number Theory",
+        "intake.titleLabel": "标题",
+        "intake.titlePlaceholder": "自动命名",
+        "intake.refLabel": "参考证明（留空则由 AI 生成并标注待核验）",
+        "intake.refPlaceholder": "可选粘贴标准解答...",
+        "intake.modeAi": "自动解析 / 拍题",
+        "intake.modeByo": "网页 AI 导入",
+        "intake.uploadOcr": "上传题图 OCR",
+        "intake.submitBtn": "生成例题与变体",
+        "intake.submittingBtn": "解析与双路复核中...",
+        "intake.byoGenCopy": "生成并复制提示词",
+        "intake.byoCopyAgain": "再复制",
+        "intake.byoPromptPlaceholder": "点击上方生成提示词，粘贴到 ChatGPT / Gemini...",
+        "intake.byoJsonLabel": "粘贴返回的 JSON",
+        "intake.ocrRunning": "正在识别题目图片中的题干与参考解答...",
+        "intake.ocrDone": "题干识别完成，请核对上方公式预览后点击生成。",
+        "intake.ocrFail": "题目识图失败：{msg}",
+        "intake.addedToast": "已录入：{title}，先看典型例题再动手或举一反三。",
+        "intake.needStmt": "请先输入或拍照识别数学证明题题干。",
+        "intake.synthesizing": "正在结构化解析题干、生成前置卡片与配对变体题...",
+        "intake.fail": "自由录题失败：{msg}",
+        "intake.byoPromptCopied": "已生成并复制建题提示词！请粘贴至 ChatGPT / Gemini 网页版后，将返回的 JSON 贴回下方。",
+        "intake.byoPromptFail": "生成建题提示词失败：{msg}",
+        "intake.byoNeedPrompt": "请先点击「生成并复制提示词」。",
+        "intake.byoCopiedAgain": "已再次复制建题提示词。",
+        "intake.byoNeedJson": "请先粘贴 ChatGPT / Gemini 返回的 JSON。",
+        "intake.byoImportFail": "BYO 建题导入失败：{msg}"
+      }
+    };
+
+    function normalizeLangClient(raw, fallback = "en") {
+      if (typeof raw === "string" && raw.trim()) {
+        const low = raw.trim().toLowerCase();
+        if (low.startsWith("zh")) return "zh";
+        if (low.startsWith("en")) return "en";
+      }
+      return fallback;
+    }
+
+    function t(key, vars = null) {
+      const dict = I18N[currentLang] || I18N.en;
+      let text = Object.prototype.hasOwnProperty.call(dict, key)
+        ? dict[key]
+        : (I18N.en[key] ?? key);
+      if (vars && typeof vars === "object") {
+        for (const [k, v] of Object.entries(vars)) {
+          text = text.replaceAll(`{${k}}`, String(v ?? ""));
+        }
+      }
+      return text;
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      const enBtn = document.getElementById("langBtnEn");
+      const zhBtn = document.getElementById("langBtnZh");
+      if (enBtn) enBtn.classList.toggle("active", currentLang === "en");
+      if (zhBtn) zhBtn.classList.toggle("active", currentLang === "zh");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key) el.setAttribute("placeholder", t(key));
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach(el => {
+        const key = el.getAttribute("data-i18n-title");
+        if (key) el.setAttribute("title", t(key));
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+        const key = el.getAttribute("data-i18n-aria");
+        if (key) el.setAttribute("aria-label", t(key));
+      });
+
+      const badge = document.getElementById("apiModeBadge");
+      if (badge) {
+        badge.textContent = currentApiMode === "live" ? t("header.liveMode") : t("header.offlineMode");
+      }
+      const eraserBtn = document.getElementById("eraserBtn");
+      if (eraserBtn) {
+        eraserBtn.textContent = eraserMode ? t("capture.eraserActive") : t("capture.eraser");
+      }
+      const counter = document.getElementById("traceEventCounter");
+      if (counter) {
+        counter.textContent = t("capture.eventsCount", { count: traceEvents.length });
+      }
+      const draftTa = document.getElementById("draftText");
+      const draftPrev = document.getElementById("draftPreview");
+      if (draftTa && draftPrev && !draftTa.value.trim()) {
+        draftPrev.textContent = t("capture.previewEmpty");
+      }
+      const intakeTa = document.getElementById("intakeStatement");
+      const intakePrev = document.getElementById("intakePreview");
+      if (intakeTa && intakePrev && !intakeTa.value.trim()) {
+        intakePrev.textContent = t("capture.previewEmpty");
+      }
+    }
+
+    async function setLanguage(nextLang) {
+      const resolved = normalizeLangClient(nextLang, "en");
+      if (resolved === currentLang && allUnits.length) return;
+      currentLang = resolved;
+      try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+      if (metaSkillCategoriesByLang[currentLang]) {
+        metaSkillCategories = metaSkillCategoriesByLang[currentLang];
+      }
+      applyStaticI18n();
+
+      if (!allUnits.length) return;
+      try {
+        allUnits = await fetchJsonChecked(`/api/units?lang=${encodeURIComponent(currentLang)}`);
+        populateUnitSelectors();
+        populateSkillFilter();
+        primerData = await fetchUnitPrimer(currentUnitId);
+        renderPrimerSection();
+        renderPrimerExamples();
+        renderCustomMiniPrimer();
+        await resetAndLoadReadinessUI();
+        await refreshProgressPill();
+        // Refresh Tab 1 metadata/toolbox without clearing an in-progress draft
+        const prob = allProblems.find(p => p.problem_id === currentProblemId) || null;
+        renderProblemMetaAndToolbox(prob);
+
+        const active = document.querySelector(".panel.active")?.id;
+        if (active === "tab-audit") await loadAuditList();
+        if (active === "tab-teach") await loadTeachingItems();
+        if (active === "tab-report") await loadPatchbookAndAnalytics();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
 
     let traceEvents = [];
     let problemOpenedAt = Date.now();
@@ -1000,11 +1750,17 @@
     }
 
     async function fetchJsonChecked(url, options) {
-      const resp = await fetch(url, options);
+      const mergedOptions = { ...(options || {}) };
+      const headers = new Headers(mergedOptions.headers || {});
+      if (!headers.has("X-App-Lang")) {
+        headers.set("X-App-Lang", currentLang);
+      }
+      mergedOptions.headers = headers;
+      const resp = await fetch(url, mergedOptions);
       let data = null;
       try { data = await resp.json(); } catch (_) { data = null; }
       if (!resp.ok) {
-        const msg = (data && data.detail) ? data.detail : `请求失败 (HTTP ${resp.status})`;
+        const msg = (data && data.detail) ? data.detail : t("common.requestFailed", { status: resp.status });
         throw new Error(msg);
       }
       return data;
@@ -1023,7 +1779,9 @@
 
     function getUnitLabel(unitId) {
       const found = allUnits.find(u => u.unit_id === unitId);
-      return found ? (found.title || found.unit_id) : unitId;
+      if (!found) return unitId;
+      if (currentLang === "en") return found.title_en || found.title || found.unit_id;
+      return found.title_zh || found.title || found.unit_id;
     }
 
     function getSkillLabel(skillCategory) {
@@ -1033,22 +1791,22 @@
 
     function getReferenceStatusBadge(status) {
       if (status === "ai_generated_unverified") {
-        return `<span class="pill warn">AI 生成·待核验</span>`;
+        return `<span class="pill warn">${escapeHtml(t("refStatus.aiUnverified"))}</span>`;
       }
       if (status === "ai_verified_by_human") {
-        return `<span class="pill good">人工已核验</span>`;
+        return `<span class="pill good">${escapeHtml(t("refStatus.aiVerified"))}</span>`;
       }
       if (status === "user_provided") {
-        return `<span class="pill good">用户自带参考证明</span>`;
+        return `<span class="pill good">${escapeHtml(t("refStatus.userProvided"))}</span>`;
       }
-      return `<span class="pill good">精选核定</span>`;
+      return `<span class="pill good">${escapeHtml(t("refStatus.curated"))}</span>`;
     }
 
     function getCardKindLabel(kind) {
-      if (kind === "definition") return "定义";
-      if (kind === "benchmark") return "标尺";
-      if (kind === "technique") return "技法";
-      return "定理";
+      if (kind === "definition") return t("cardKind.definition");
+      if (kind === "benchmark") return t("cardKind.benchmark");
+      if (kind === "technique") return t("cardKind.technique");
+      return t("cardKind.theorem");
     }
 
     function renderMath(el) {
@@ -1174,9 +1932,9 @@
       if (!coreProblems.length) {
         box.innerHTML = `
           <div class="card" style="text-align:center;padding:32px 20px;">
-            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">还没有自录题</div>
-            <div class="muted" style="margin-bottom:14px;">录入任意数学证明题，系统自动配好典型例题与举一反三变体。</div>
-            ${IS_STUDENT_VIEW ? "" : `<button type="button" onclick="openIntakeModal()">＋ 录入第一道题</button>`}
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">${escapeHtml(t("primer.emptyCustomTitle"))}</div>
+            <div class="muted" style="margin-bottom:14px;">${escapeHtml(t("primer.emptyCustomDesc"))}</div>
+            ${IS_STUDENT_VIEW ? "" : `<button type="button" onclick="openIntakeModal()">${escapeHtml(t("primer.addFirstBtn"))}</button>`}
           </div>
         `;
         return;
@@ -1184,7 +1942,7 @@
 
       const similarBtnHtml = (pid) => IS_STUDENT_VIEW
         ? ""
-        : `<button type="button" class="secondary" data-similar-id="${escapeHtml(pid)}" onclick="generateSimilarProblem(this.dataset.similarId)">举一反三</button>`;
+        : `<button type="button" class="secondary" data-similar-id="${escapeHtml(pid)}" onclick="generateSimilarProblem(this.dataset.similarId)">${escapeHtml(t("primer.similar"))}</button>`;
 
       // Custom intake unit: highlight each problem's auto-synthesized worked_examples first
       if (currentUnitId === "custom_intake") {
@@ -1195,18 +1953,22 @@
         box.innerHTML = ordered.slice(0, 3).map(p => {
           const examples = p.worked_examples || [];
           const exHtml = examples.length
-            ? examples.map((ex, i) => `
-                <div class="primer-box" style="margin-top:10px;background:#ffffff;">
-                  <div style="font-weight:600;margin-bottom:4px;">例 ${i + 1} · ${escapeHtml(ex.title || "")}</div>
-                  <div>${formatProofHtml(ex.statement_latex || "")}</div>
-                  ${ex.key_idea ? `<div class="example-idea"><strong>思路：</strong>${formatProofHtml(ex.key_idea)}</div>` : ""}
-                  <details class="meta-details">
-                    <summary>看简明证明</summary>
-                    <div style="margin-top:6px;">${formatProofHtml(ex.short_proof || "")}</div>
-                  </details>
-                </div>
-              `).join("")
-            : `<details class="meta-details"><summary>看参考证明</summary><div style="margin-top:6px;">${formatProofHtml(p.reference_proof || "")}</div></details>`;
+            ? examples.map((ex, i) => {
+                const exTitle = currentLang === "en" ? (ex.title_en || ex.title || "") : (ex.title || ex.title_en || "");
+                const exIdea = currentLang === "en" ? (ex.key_idea_en || ex.key_idea || "") : (ex.key_idea || ex.key_idea_en || "");
+                return `
+                  <div class="primer-box" style="margin-top:10px;background:#ffffff;">
+                    <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(t("primer.exampleLabel", { idx: i + 1 }))} · ${escapeHtml(exTitle)}</div>
+                    <div>${formatProofHtml(ex.statement_latex || "")}</div>
+                    ${exIdea ? `<div class="example-idea"><strong>${escapeHtml(t("primer.ideaLabel"))}</strong>${formatProofHtml(exIdea)}</div>` : ""}
+                    <details class="meta-details">
+                      <summary>${escapeHtml(t("primer.showShortProof"))}</summary>
+                      <div style="margin-top:6px;">${formatProofHtml(ex.short_proof || "")}</div>
+                    </details>
+                  </div>
+                `;
+              }).join("")
+            : `<details class="meta-details"><summary>${escapeHtml(t("primer.showRefProof"))}</summary><div style="margin-top:6px;">${formatProofHtml(p.reference_proof || "")}</div></details>`;
           return `
             <div class="example-card">
               <div class="toolbar" style="justify-content:space-between;">
@@ -1216,7 +1978,7 @@
                 </div>
                 <div class="toolbar">
                   ${similarBtnHtml(p.problem_id)}
-                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">去做这题</button>
+                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">${escapeHtml(t("primer.practiceThis"))}</button>
                 </div>
               </div>
               <div class="math-hero">${formatProofHtml(p.latex_statement)}</div>
@@ -1234,25 +1996,27 @@
         const displayCores = coresWithExamples.slice(0, 6);
         box.innerHTML = displayCores.map((p, idx) => {
           const ex = p.worked_examples[0];
+          const exTitle = currentLang === "en" ? (ex.title_en || ex.title || p.title) : (ex.title || ex.title_en || p.title);
+          const exIdea = currentLang === "en" ? (ex.key_idea_en || ex.key_idea || "") : (ex.key_idea || ex.key_idea_en || "");
           const primaryCheck = (p.mandatory_checks && p.mandatory_checks[0]) || "";
           return `
             <div class="example-card">
               <div class="toolbar" style="justify-content:space-between;">
                 <div class="toolbar">
-                  <span class="pill">示范例题 ${idx + 1}</span>
-                  <h4 style="margin:0;">${escapeHtml(ex.title || p.title)}</h4>
+                  <span class="pill">${escapeHtml(t("primer.demoExampleLabel", { idx: idx + 1 }))}</span>
+                  <h4 style="margin:0;">${escapeHtml(exTitle)}</h4>
                   ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
                 </div>
                 <div class="toolbar">
                   ${similarBtnHtml(p.problem_id)}
-                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">去做对应练习题</button>
+                  <button type="button" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">${escapeHtml(t("primer.practicePaired"))}</button>
                 </div>
               </div>
               <div class="math-hero">${formatProofHtml(ex.statement_latex || "")}</div>
-              ${ex.key_idea ? `<div class="example-idea"><strong>关键思路：</strong>${formatProofHtml(ex.key_idea)}</div>` : ""}
-              ${primaryCheck ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px;"><strong>对应练习必检前提：</strong>${formatProofHtml(primaryCheck)}</div>` : ""}
+              ${exIdea ? `<div class="example-idea"><strong>${escapeHtml(t("primer.keyIdeaLabel"))}</strong>${formatProofHtml(exIdea)}</div>` : ""}
+              ${primaryCheck ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px;"><strong>${escapeHtml(t("primer.primaryCheckLabel"))}</strong>${formatProofHtml(primaryCheck)}</div>` : ""}
               <details class="meta-details">
-                <summary>展开例题简明证明（不剧透练习题）</summary>
+                <summary>${escapeHtml(t("primer.showNoSpoilerProof"))}</summary>
                 <div style="margin-top:6px;">${formatProofHtml(ex.short_proof || "")}</div>
               </details>
             </div>
@@ -1266,24 +2030,24 @@
       const sampleCount = Math.min(3, coreProblems.length);
       box.innerHTML = coreProblems.slice(0, sampleCount).map((p, idx) => {
         const keyIdea = (p.mandatory_checks && p.mandatory_checks[0])
-          || (p.valid_strategies && p.valid_strategies.length ? `优先考虑：${p.valid_strategies.join(" / ")}` : "先展开定义并核验前提");
+          || (p.valid_strategies && p.valid_strategies.length ? `${t("primer.fallbackIdeaPrefix")}${p.valid_strategies.join(" / ")}` : t("primer.fallbackIdeaDefault"));
         return `
           <div class="example-card">
             <div class="toolbar" style="justify-content:space-between;">
               <div class="toolbar">
-                <span class="pill">例题 ${idx + 1}</span>
+                <span class="pill">${escapeHtml(t("primer.exampleLabel", { idx: idx + 1 }))}</span>
                 <h4 style="margin:0;">${escapeHtml(p.title)}</h4>
                 ${p.domain ? `<span class="pill domain">${escapeHtml(p.domain)}</span>` : ""}
               </div>
               <div class="toolbar">
                 ${similarBtnHtml(p.problem_id)}
-                <button type="button" class="secondary" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">自己试试</button>
+                <button type="button" class="secondary" data-pid="${escapeHtml(p.problem_id)}" onclick="practiceProblem(this.dataset.pid)">${escapeHtml(t("primer.tryYourself"))}</button>
               </div>
             </div>
             <div class="math-hero">${formatProofHtml(p.latex_statement)}</div>
-            <div class="example-idea"><strong>关键思路：</strong>${formatProofHtml(keyIdea)}</div>
+            <div class="example-idea"><strong>${escapeHtml(t("primer.keyIdeaLabel"))}</strong>${formatProofHtml(keyIdea)}</div>
             <details class="meta-details">
-              <summary>展开参考证明</summary>
+              <summary>${escapeHtml(t("primer.showRefProof"))}</summary>
               <div style="margin-top:6px;">${formatProofHtml(p.reference_proof || "")}</div>
             </details>
           </div>
@@ -1295,22 +2059,22 @@
     async function generateSimilarProblem(sourceProblemId) {
       if (IS_STUDENT_VIEW) return;
       if (!sourceProblemId) {
-        showToast("请先选择或录入一道题目。", true);
+        showToast(t("toast.similarNeedProblem"), true);
         return;
       }
-      showToast("正在生成同构「举一反三」新题...");
+      showToast(t("toast.similarRunning"));
       try {
         const data = await fetchJsonChecked(`/api/problems/${encodeURIComponent(sourceProblemId)}/similar`, {
           method: "POST",
         });
         const newCore = data.core;
-        allUnits = await fetchJsonChecked("/api/units");
+        allUnits = await fetchJsonChecked(`/api/units?lang=${encodeURIComponent(currentLang)}`);
         populateUnitSelectors();
         await loadUnitData("custom_intake", newCore.problem_id);
         goToCaptureTab();
-        showToast(`已生成举一反三新题：${newCore.title}`);
+        showToast(t("toast.similarDone", { title: newCore.title }));
       } catch (err) {
-        showToast(`举一反三生成失败：${err.message}`, true);
+        showToast(t("toast.similarFail", { msg: err.message }), true);
       }
     }
 
@@ -1340,11 +2104,14 @@
           other.push(u);
         }
       }
-      const renderOpt = (u) => `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.title || u.unit_id)}</option>`;
+      const renderOpt = (u) => {
+        const label = currentLang === "en" ? (u.title_en || u.title || u.unit_id) : (u.title_zh || u.title || u.unit_id);
+        return `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(label)}</option>`;
+      };
       const groups = [
-        ["MAT139H5 · 积分与级数证明", mat139],
-        ["MAT137H5 · 微分与极限证明", mat137],
-        ["自由录题与导入", other],
+        [t("optgroup.mat139"), mat139],
+        [t("optgroup.mat137"), mat137],
+        [t("optgroup.other"), other],
       ];
       return groups
         .filter(([, list]) => list.length > 0)
@@ -1366,7 +2133,7 @@
         unitSelect.value = currentUnitId;
       }
 
-      patchUnitFilter.innerHTML = `<option value="all">全部单元</option>${groupedOpts}`;
+      patchUnitFilter.innerHTML = `<option value="all">${escapeHtml(t("common.allUnits"))}</option>${groupedOpts}`;
       if (IS_STUDENT_VIEW) {
         if (allUnits.some(u => u.unit_id === currentUnitId)) {
           patchUnitFilter.value = currentUnitId;
@@ -1377,7 +2144,7 @@
           ? prevPatchUnit : "all";
       }
 
-      analyticsUnitFilter.innerHTML = `<option value="all">全部单元汇总</option>${groupedOpts}`;
+      analyticsUnitFilter.innerHTML = `<option value="all">${escapeHtml(t("common.allUnitsSummary"))}</option>${groupedOpts}`;
       analyticsUnitFilter.value = (prevAnalyticsUnit === "all" || allUnits.some(u => u.unit_id === prevAnalyticsUnit))
         ? prevAnalyticsUnit : "all";
     }
@@ -1386,7 +2153,7 @@
       const sel = document.getElementById("patchSkillFilter");
       const prev = sel.value || "all";
       const entries = Object.entries(metaSkillCategories || {});
-      sel.innerHTML = `<option value="all">全部元技能</option>` + entries.map(([key, label]) =>
+      sel.innerHTML = `<option value="all">${escapeHtml(t("common.allSkills"))}</option>` + entries.map(([key, label]) =>
         `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`
       ).join("");
       sel.value = (prev === "all" || Object.prototype.hasOwnProperty.call(metaSkillCategories, prev)) ? prev : "all";
@@ -1398,8 +2165,8 @@
       const byoSel = document.getElementById("byoProblemSelect");
 
       if (!coreProblems.length) {
-        probSel.innerHTML = `<option value="">暂无题目</option>`;
-        byoSel.innerHTML = `<option value="">暂无题目</option>`;
+        probSel.innerHTML = `<option value="">${escapeHtml(t("common.noProblems"))}</option>`;
+        byoSel.innerHTML = `<option value="">${escapeHtml(t("common.noProblems"))}</option>`;
         return;
       }
       const optionsHtml = coreProblems.map(p => {
@@ -1417,9 +2184,9 @@
 
     async function fetchUnitPrimer(unitId) {
       try {
-        return await fetchJsonChecked(`/api/units/${encodeURIComponent(unitId)}/primer`);
+        return await fetchJsonChecked(`/api/units/${encodeURIComponent(unitId)}/primer?lang=${encodeURIComponent(currentLang)}`);
       } catch (err) {
-        return await fetchJsonChecked(`/api/primer?unit_id=${encodeURIComponent(unitId)}`);
+        return await fetchJsonChecked(`/api/primer?unit_id=${encodeURIComponent(unitId)}&lang=${encodeURIComponent(currentLang)}`);
       }
     }
 
@@ -1445,7 +2212,7 @@
       const nextUid = document.getElementById("unitSelect").value;
       if (nextUid === currentUnitId) return;
       if (hasUnsavedCaptureWork()) {
-        if (!window.confirm("当前题目有尚未提交的草稿或手写内容，切换单元将会清空，确认切换吗？")) {
+        if (!window.confirm(t("capture.confirmUnitSwitch"))) {
           document.getElementById("unitSelect").value = currentUnitId;
           return;
         }
@@ -1456,10 +2223,10 @@
         if (active === "tab-audit") await loadAuditList();
         if (active === "tab-teach") await loadTeachingItems();
         if (active === "tab-report") await loadPatchbookAndAnalytics();
-        showToast(`已切换至单元：${getUnitLabel(nextUid)}`);
+        showToast(t("toast.switchedUnit", { label: getUnitLabel(nextUid) }));
       } catch (err) {
         document.getElementById("unitSelect").value = currentUnitId;
-        showToast(`切换单元失败：${err.message}`, true);
+        showToast(t("toast.switchUnitFail", { msg: err.message }), true);
       }
     }
 
@@ -1477,18 +2244,18 @@
           body: fd,
         });
         const importedUnitId = res.unit && res.unit.unit_id ? res.unit.unit_id : prevUnitId;
-        allUnits = await fetchJsonChecked("/api/units");
+        allUnits = await fetchJsonChecked(`/api/units?lang=${encodeURIComponent(currentLang)}`);
         populateUnitSelectors();
         await loadUnitData(importedUnitId);
         const active = document.querySelector(".panel.active").id;
         if (active === "tab-audit") await loadAuditList();
         if (active === "tab-teach") await loadTeachingItems();
         if (active === "tab-report") await loadPatchbookAndAnalytics();
-        showToast(`单元包导入成功：${(res.unit && res.unit.title) || importedUnitId}！`);
+        showToast(t("toast.importUnitDone", { title: (res.unit && res.unit.title) || importedUnitId }));
       } catch (err) {
         currentUnitId = prevUnitId;
         document.getElementById("unitSelect").value = prevUnitId;
-        showToast(`导入单元包失败：${err.message}`, true);
+        showToast(t("toast.importUnitFail", { msg: err.message }), true);
       } finally {
         input.value = "";
       }
@@ -1523,7 +2290,7 @@
     function updateIntakePreview() {
       const val = document.getElementById("intakeStatement").value;
       const preview = document.getElementById("intakePreview");
-      preview.textContent = val.trim() ? val : "输入含 $...$ 的题干后自动渲染公式";
+      preview.textContent = val.trim() ? val : t("capture.previewEmpty");
       renderMath(preview);
     }
 
@@ -1542,7 +2309,7 @@
     }
 
     async function ocrIntakeStatementImage(imageDataUrl) {
-      setStatus("intakeOcrStatus", "正在识别题目图片中的题干与参考解答...");
+      setStatus("intakeOcrStatus", t("intake.ocrRunning"));
       try {
         const data = await fetchJsonChecked("/api/problems/ocr-statement", {
           method: "POST",
@@ -1559,9 +2326,9 @@
         if (data.extracted_reference_proof) {
           document.getElementById("intakeReference").value = data.extracted_reference_proof;
         }
-        setStatus("intakeOcrStatus", "题干识别完成，请核对上方公式预览后点击解析生成。");
+        setStatus("intakeOcrStatus", t("intake.ocrDone"));
       } catch (err) {
-        setStatus("intakeOcrStatus", `题目识图失败：${err.message}`, true);
+        setStatus("intakeOcrStatus", t("intake.ocrFail", { msg: err.message }), true);
       }
     }
 
@@ -1576,32 +2343,28 @@
 
     async function finishIntakeSuccess(coreProb) {
       const coreId = coreProb.problem_id;
-      const statusNote = coreProb.reference_status === "ai_generated_unverified"
-        ? "（AI 双路复核参考证明已标为“待抽检”，Tab 3 将显示软警告）"
-        : "";
       intakeSubmitting = false;
       resetIntakeForm();
       closeIntakeModal();
-      allUnits = await fetchJsonChecked("/api/units");
+      allUnits = await fetchJsonChecked(`/api/units?lang=${encodeURIComponent(currentLang)}`);
       populateUnitSelectors();
       await loadUnitData("custom_intake", coreId);
       switchTab("primer", document.getElementById("tabBtn-primer"));
       switchPrimerSubTab("examples");
-      showToast(`已录入：${coreProb.title}，先看 2 道同类例题再动手或举一反三。`);
+      showToast(t("intake.addedToast", { title: coreProb.title }));
     }
 
     async function submitIntakeProblem() {
       const statement = document.getElementById("intakeStatement").value.trim();
       if (!statement) {
-        setStatus("intakeStatus", "请先输入或拍照识别数学证明题题干。", true);
+        setStatus("intakeStatus", t("intake.needStmt"), true);
         return;
       }
       const btn = document.getElementById("intakeSubmitBtn");
       btn.disabled = true;
       intakeSubmitting = true;
-      const origText = btn.textContent;
-      btn.textContent = "解析与双路复核中...";
-      setStatus("intakeStatus", "正在结构化解析题干、生成前置卡片与配对变体题...");
+      btn.textContent = t("intake.submittingBtn");
+      setStatus("intakeStatus", t("intake.synthesizing"));
       try {
         const refRaw = document.getElementById("intakeReference").value.trim();
         const res = await fetchJsonChecked("/api/problems/intake", {
@@ -1618,19 +2381,19 @@
         await finishIntakeSuccess(res.core);
       } catch (err) {
         intakeSubmitting = false;
-        setStatus("intakeStatus", `自由录题失败：${err.message}`, true);
-        showToast(`自由录题失败：${err.message}`, true);
+        setStatus("intakeStatus", t("intake.fail", { msg: err.message }), true);
+        showToast(t("intake.fail", { msg: err.message }), true);
       } finally {
         intakeSubmitting = false;
         btn.disabled = false;
-        btn.textContent = origText;
+        btn.textContent = t("intake.submitBtn");
       }
     }
 
     async function generateByoIntakePrompt() {
       const statement = document.getElementById("intakeStatement").value.trim();
       if (!statement) {
-        setStatus("intakeByoStatus", "请先在上方填写题干内容。", true);
+        setStatus("intakeByoStatus", t("intake.needStmt"), true);
         return;
       }
       const btn = document.getElementById("intakeByoPromptBtn");
@@ -1648,9 +2411,9 @@
         });
         document.getElementById("intakeByoPrompt").value = res.prompt || "";
         await copyTextWithFallback(res.prompt || "");
-        setStatus("intakeByoStatus", "已生成并复制建题提示词！请粘贴至 ChatGPT / Gemini 网页版后，将返回的 JSON 贴回下方。");
+        setStatus("intakeByoStatus", t("intake.byoPromptCopied"));
       } catch (err) {
-        setStatus("intakeByoStatus", `生成建题提示词失败：${err.message}`, true);
+        setStatus("intakeByoStatus", t("intake.byoPromptFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
       }
@@ -1659,14 +2422,14 @@
     async function copyByoIntakePromptAgain() {
       const prompt = document.getElementById("intakeByoPrompt").value;
       if (!prompt) {
-        setStatus("intakeByoStatus", "请先点击“生成建题提示词并复制”。", true);
+        setStatus("intakeByoStatus", t("intake.byoNeedPrompt"), true);
         return;
       }
       try {
         await copyTextWithFallback(prompt);
-        setStatus("intakeByoStatus", "已再次复制建题提示词。");
+        setStatus("intakeByoStatus", t("intake.byoCopiedAgain"));
       } catch (err) {
-        setStatus("intakeByoStatus", `复制失败：${err.message}`, true);
+        setStatus("intakeByoStatus", t("audit.copyFail", { msg: err.message }), true);
       }
     }
 
@@ -1674,11 +2437,11 @@
       const statement = document.getElementById("intakeStatement").value.trim();
       const rawJson = document.getElementById("intakeByoJson").value.trim();
       if (!statement) {
-        setStatus("intakeByoStatus", "请先在上方填写题干内容。", true);
+        setStatus("intakeByoStatus", t("intake.needStmt"), true);
         return;
       }
       if (!rawJson) {
-        setStatus("intakeByoStatus", "请先粘贴 ChatGPT / Gemini 返回的 JSON。", true);
+        setStatus("intakeByoStatus", t("intake.byoNeedJson"), true);
         return;
       }
       const btn = document.getElementById("intakeByoImportBtn");
@@ -1699,7 +2462,7 @@
         await finishIntakeSuccess(res.core);
       } catch (err) {
         intakeSubmitting = false;
-        setStatus("intakeByoStatus", `BYO 建题导入失败：${err.message}`, true);
+        setStatus("intakeByoStatus", t("intake.byoImportFail", { msg: err.message }), true);
       } finally {
         intakeSubmitting = false;
         btn.disabled = false;
@@ -1727,9 +2490,10 @@
         });
         currentAssignedGroup = group;
         document.getElementById("groupModeSelect").value = group;
-        setStatus("groupConfigStatus", `已将 ${getStudentId()} 锁定为 ${group === "control" ? "对照组" : "实验组"}。`);
+        const gLabel = group === "control" ? t("audit.groupControl") : t("audit.groupTreatment");
+        setStatus("groupConfigStatus", t("audit.groupLocked", { sid: getStudentId(), group: gLabel }));
       } catch (err) {
-        setStatus("groupConfigStatus", `保存分组失败：${err.message}`, true);
+        setStatus("groupConfigStatus", t("audit.groupSaveFail", { msg: err.message }), true);
       }
     }
 
@@ -1752,12 +2516,12 @@
     async function copyBlindedStudentLink() {
       const sid = encodeURIComponent(getStudentId());
       const unitParam = encodeURIComponent(currentUnitId);
-      const url = `${window.location.origin}/?student=${sid}&unit=${unitParam}&student_view=1`;
+      const url = `${window.location.origin}/?student=${sid}&unit=${unitParam}&lang=${encodeURIComponent(currentLang)}&student_view=1`;
       try {
         await copyTextWithFallback(url);
-        setStatus("groupConfigStatus", `已复制盲法学生链接：${url}`);
+        setStatus("groupConfigStatus", t("audit.blindedCopied", { url }));
       } catch (err) {
-        setStatus("groupConfigStatus", `复制失败：${err.message}`, true);
+        setStatus("groupConfigStatus", t("audit.copyFail", { msg: err.message }), true);
       }
     }
 
@@ -1777,7 +2541,6 @@
     }
 
     async function resetAndLoadReadinessUI() {
-      // Clear all prior student's answers & feedback to prevent answer leakage across participants
       document.querySelectorAll('#primerQuiz input[type="radio"]').forEach(r => { r.checked = false; });
       document.querySelectorAll('[id^="rq_fb_"]').forEach(el => {
         el.className = "muted";
@@ -1788,7 +2551,7 @@
       const badge = document.getElementById("readinessBadge");
       const quiz = (primerData && primerData.readiness_quiz) || [];
       if (!quiz.length) {
-        badge.textContent = "自录题";
+        badge.textContent = t("primer.customBadge");
         return;
       }
       try {
@@ -1796,29 +2559,29 @@
           `/api/students/${encodeURIComponent(getStudentId())}/readiness?unit_id=${encodeURIComponent(currentUnitId)}`
         );
         if (saved && saved.total) {
-          badge.textContent = `热身 ${saved.score}/${saved.total}`;
+          badge.textContent = t("primer.warmedUpBadge", { score: saved.score, total: saved.total });
           for (const [qid, idx] of Object.entries(saved.answers || {})) {
             const radio = findRadioByQuestion(qid, idx);
             if (radio) radio.checked = true;
           }
         } else {
-          badge.textContent = "未热身";
+          badge.textContent = t("primer.notWarmedUp");
         }
       } catch (_) {
-        badge.textContent = "未热身";
+        badge.textContent = t("primer.notWarmedUp");
       }
     }
 
     function renderPrimerSection() {
       if (!primerData) return;
       document.getElementById("primerTitle").textContent = getUnitLabel(currentUnitId);
-      document.getElementById("primerSubtitle").textContent = "先看例题，再动手或举一反三";
+      document.getElementById("primerSubtitle").textContent = primerData.subtitle || t("primer.subtitle");
 
       const defs = primerData.definitions || [];
       const defsCard = document.getElementById("primerDefsCard");
       defsCard.style.display = defs.length ? "block" : "none";
       if (defs.length) {
-        document.getElementById("primerDefsTitle").textContent = `核心定义 (${defs.length})`;
+        document.getElementById("primerDefsTitle").textContent = t("primer.defsTitleCount", { count: defs.length });
         const defsEl = document.getElementById("primerDefs");
         defsEl.innerHTML = defs.map(d => {
           const intuition = d.intuition || d.summary || "";
@@ -1832,7 +2595,7 @@
               <h4>${escapeHtml(d.title || "")}</h4>
               ${intuition ? `<div>${formatProofHtml(intuition)}</div>` : ""}
               ${formal ? `<div style="margin-top:6px;">${formatProofHtml(formal)}</div>` : ""}
-              ${example ? `<div class="muted" style="margin-top:6px;">例：${formatProofHtml(example)}</div>` : ""}
+              ${example ? `<div class="muted" style="margin-top:6px;">${escapeHtml(t("primer.examplePrefix"))}${formatProofHtml(example)}</div>` : ""}
               ${trapHtml}
             </div>
           `;
@@ -1844,7 +2607,7 @@
       const benchCard = document.getElementById("primerBenchmarksCard");
       benchCard.style.display = benchmarks.length ? "block" : "none";
       if (benchmarks.length) {
-        document.getElementById("primerBenchmarksTitle").textContent = `常用标尺 (${benchmarks.length})`;
+        document.getElementById("primerBenchmarksTitle").textContent = t("primer.benchmarksTitleCount", { count: benchmarks.length });
         const benchEl = document.getElementById("primerBenchmarks");
         benchEl.innerHTML = benchmarks.map(b => {
           const stmt = b.formula_latex || b.statement_latex || b.latex || "";
@@ -1853,8 +2616,8 @@
             <div class="primer-box">
               <h4>${escapeHtml(b.title || "")}</h4>
               ${stmt ? `<div class="math-hero" style="margin:6px 0;">${formatProofHtml(stmt)}</div>` : ""}
-              ${b.converges_when ? `<div><strong>收敛：</strong>${formatProofHtml(b.converges_when)}</div>` : ""}
-              ${b.diverges_when ? `<div><strong>发散：</strong>${formatProofHtml(b.diverges_when)}</div>` : ""}
+              ${b.converges_when ? `<div><strong>${escapeHtml(t("primer.convergesLabel"))}</strong>${formatProofHtml(b.converges_when)}</div>` : ""}
+              ${b.diverges_when ? `<div><strong>${escapeHtml(t("primer.divergesLabel"))}</strong>${formatProofHtml(b.diverges_when)}</div>` : ""}
               ${rule ? `<div style="margin-top:6px;">${formatProofHtml(rule)}</div>` : ""}
               ${b.memory_hook ? `<div class="muted" style="margin-top:6px;">${formatProofHtml(b.memory_hook)}</div>` : ""}
             </div>
@@ -1867,7 +2630,7 @@
       const cardsCard = document.getElementById("primerToolCardsCard");
       cardsCard.style.display = toolCards.length ? "block" : "none";
       if (toolCards.length) {
-        document.getElementById("primerToolCardsTitle").textContent = `证明工具 (${toolCards.length})`;
+        document.getElementById("primerToolCardsTitle").textContent = t("primer.toolCardsTitleCount", { count: toolCards.length });
         const cardsEl = document.getElementById("primerToolCards");
         cardsEl.innerHTML = toolCards.map(c => {
           const cardName = c.name || c.title || "";
@@ -1881,8 +2644,8 @@
               <h4>${escapeHtml(cardName)}</h4>
               ${whenToUse ? `<div class="muted">${formatProofHtml(whenToUse)}</div>` : ""}
               ${formula ? `<div style="margin-top:6px;">${formatProofHtml(formula)}</div>` : ""}
-              ${hyps.length ? `<div style="margin-top:6px;"><strong>前提：</strong><ul>${hyps.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
-              ${conclusion ? `<div><strong>结论：</strong>${formatProofHtml(conclusion)}</div>` : ""}
+              ${hyps.length ? `<div style="margin-top:6px;"><strong>${escapeHtml(t("primer.hypothesesLabel"))}</strong><ul>${hyps.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
+              ${conclusion ? `<div><strong>${escapeHtml(t("primer.conclusionLabel"))}</strong>${formatProofHtml(conclusion)}</div>` : ""}
               ${trap ? `<div class="primer-trap">${formatProofHtml(trap)}</div>` : ""}
             </div>
           `;
@@ -1923,7 +2686,7 @@
       const box = document.getElementById("customMiniPrimerList");
       const coreProblems = allProblems.filter(p => p.role === "core");
       if (!coreProblems.length) {
-        box.innerHTML = `<div class="primer-box muted">暂无自录题，点击顶部『＋ 自由录题 / 拍题』即可添加任意数学证明题。系统会自动为每道题生成专属前置卡片并展示在此处。</div>`;
+        box.innerHTML = `<div class="primer-box muted">${escapeHtml(t("primer.customEmptyNote"))}</div>`;
         return;
       }
       box.innerHTML = coreProblems.map(p => {
@@ -1936,12 +2699,12 @@
                   <span class="pill domain">${escapeHtml(getCardKindLabel(c.kind))}</span>
                 </div>
                 <div>${formatProofHtml(c.statement_latex || "")}</div>
-                ${c.when_to_use ? `<div class="muted" style="margin-top:4px;"><strong>何时使用：</strong>${formatProofHtml(c.when_to_use)}</div>` : ""}
-                ${(c.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>必写前提：</strong><ul>${c.mandatory_hypotheses.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
-                ${c.common_trap ? `<div class="primer-trap"><strong>注意：</strong>${formatProofHtml(c.common_trap)}</div>` : ""}
+                ${c.when_to_use ? `<div class="muted" style="margin-top:4px;"><strong>${escapeHtml(t("primer.whenToUse"))}</strong>${formatProofHtml(c.when_to_use)}</div>` : ""}
+                ${(c.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>${escapeHtml(t("primer.mandatoryHyps"))}</strong><ul>${c.mandatory_hypotheses.map(h => `<li>${formatProofHtml(h)}</li>`).join("")}</ul></div>` : ""}
+                ${c.common_trap ? `<div class="primer-trap"><strong>${escapeHtml(t("primer.watchOut"))}</strong>${formatProofHtml(c.common_trap)}</div>` : ""}
               </div>
             `).join("")}</div>`
-          : `<div class="muted" style="margin-top:6px;">该题暂无前置概念卡片。</div>`;
+          : `<div class="muted" style="margin-top:6px;">${escapeHtml(t("primer.noPrereqCards"))}</div>`;
         return `
           <div class="card" style="margin-bottom:12px;">
             <div class="toolbar" style="justify-content:space-between;">
@@ -1975,7 +2738,7 @@
         }
       }
       if (missing.length) {
-        setStatus("readinessResult", `请先完成全部热身题再提交（未选：${missing.join("、")}）。`, true);
+        setStatus("readinessResult", t("primer.quizMissing", { missing: missing.join(", ") }), true);
         return;
       }
 
@@ -1994,20 +2757,20 @@
           const el = document.getElementById(`rq_fb_${fb.question_id}`);
           if (el) {
             el.className = fb.is_correct ? "status-line" : "error-line";
-            el.innerHTML = `${fb.is_correct ? "答对 ✓" : "再留意一下 ✗"}：${formatProofHtml(fb.explanation)}`;
+            el.innerHTML = `${escapeHtml(fb.is_correct ? t("primer.quizRight") : t("primer.quizWrong"))}: ${formatProofHtml(fb.explanation)}`;
             renderMath(el);
           }
         }
-        document.getElementById("readinessBadge").textContent = `热身小测：${res.score} / ${res.total}`;
+        document.getElementById("readinessBadge").textContent = t("primer.warmedUpBadge", { score: res.score, total: res.total });
         setStatus(
           "readinessResult",
           res.ready_for_capture
-            ? `热身完成（${res.score}/${res.total}）！你已经具备起跑线概念，可以点击“进入 Tab 1 开始做题采集”了。`
-            : `热身得分 ${res.score}/${res.total}，可以先扫一眼上面的解析再进入 Tab 1（系统已默默记下你的初始盲区，帮助后续更贴合你）。`,
+            ? t("primer.quizReady", { score: res.score, total: res.total })
+            : t("primer.quizNotReady", { score: res.score, total: res.total }),
           !res.ready_for_capture
         );
       } catch (err) {
-        setStatus("readinessResult", `热身提交失败：${err.message}`, true);
+        setStatus("readinessResult", t("primer.quizFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
       }
@@ -2027,7 +2790,7 @@
           _key: `prereq:${idx}:${c.card_id || idx}`,
           _source: "prereq",
           card_id: c.card_id || `prereq_${idx}`,
-          name: c.title || c.name || "本题前置概念",
+          name: c.title || c.name || t("cardKind.theorem"),
           kind: c.kind || "theorem",
           when_to_use: c.when_to_use || "",
           formula_latex: c.statement_latex || "",
@@ -2043,7 +2806,7 @@
           _key: `unit:${idx}:${c.card_id || idx}`,
           _source: "unit",
           card_id: c.card_id || `unit_card_${idx}`,
-          name: c.name || c.title || "工具卡",
+          name: c.name || c.title || t("capture.toolboxUnitBadge"),
           kind: "technique",
           when_to_use: c.when_to_use || c.when_to_look_at_it || c.trigger || "",
           formula_latex: c.formula_latex || c.core_statement_latex || c.statement_latex || "",
@@ -2054,13 +2817,13 @@
       });
 
       if (!openBookCards.length) {
-        bar.innerHTML = `<span class="muted">当前单元暂无通用工具卡；选中含前置卡片的题目后将在此置顶显示。</span>`;
+        bar.innerHTML = `<span class="muted">${escapeHtml(t("capture.toolboxEmpty"))}</span>`;
         return;
       }
 
       bar.innerHTML = openBookCards.map(c => {
         const shortName = String(c.name || "").split("(")[0].trim() || c.name;
-        const badgeText = c._source === "prereq" ? "本题专属 · " : "";
+        const badgeText = c._source === "prereq" ? t("capture.toolboxPrereqPrefix") : "";
         const extraCls = c._source === "prereq" ? " prereq" : "";
         return `
           <button type="button" class="toolbox-chip${extraCls}" data-card-key="${escapeHtml(c._key)}" onclick="toggleToolboxCard(this)">
@@ -2086,15 +2849,16 @@
       if (!card) return;
       pushEvent("theorem_peek", card.card_id);
       const sourceBadge = card._source === "prereq"
-        ? `<span class="pill domain" style="margin-left:6px;">本题专属 · ${escapeHtml(getCardKindLabel(card.kind))}</span>`
-        : `<span class="pill" style="margin-left:6px;">单元工具卡</span>`;
+        ? `<span class="pill domain" style="margin-left:6px;">${escapeHtml(t("capture.toolboxPrereqPrefix"))}${escapeHtml(getCardKindLabel(card.kind))}</span>`
+        : `<span class="pill" style="margin-left:6px;">${escapeHtml(t("capture.toolboxUnitBadge"))}</span>`;
+      const sep = currentLang === "zh" ? "；" : "; ";
       detail.innerHTML = `
         <div><strong>${escapeHtml(card.name)}</strong>${sourceBadge}</div>
-        ${card.when_to_use ? `<div style="margin-top:4px;"><strong>何时看它：</strong>${formatProofHtml(card.when_to_use)}</div>` : ""}
-        ${card.formula_latex ? `<div style="margin-top:4px;"><strong>核心陈述：</strong>${formatProofHtml(card.formula_latex)}</div>` : ""}
-        ${(card.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>必写前提：</strong>${card.mandatory_hypotheses.map(h => formatProofHtml(h)).join("；")}</div>` : ""}
-        ${card.conclusion_latex ? `<div style="margin-top:4px;"><strong>结论：</strong>${formatProofHtml(card.conclusion_latex)}</div>` : ""}
-        ${card.common_trap ? `<div class="muted" style="margin-top:4px;"><strong>注意：</strong>${formatProofHtml(card.common_trap)}</div>` : ""}
+        ${card.when_to_use ? `<div style="margin-top:4px;"><strong>${escapeHtml(t("capture.toolboxWhen"))}</strong>${formatProofHtml(card.when_to_use)}</div>` : ""}
+        ${card.formula_latex ? `<div style="margin-top:4px;"><strong>${escapeHtml(t("capture.toolboxCore"))}</strong>${formatProofHtml(card.formula_latex)}</div>` : ""}
+        ${(card.mandatory_hypotheses || []).length ? `<div style="margin-top:4px;"><strong>${escapeHtml(t("primer.mandatoryHyps"))}</strong>${card.mandatory_hypotheses.map(h => formatProofHtml(h)).join(sep)}</div>` : ""}
+        ${card.conclusion_latex ? `<div style="margin-top:4px;"><strong>${escapeHtml(t("primer.conclusionLabel"))}</strong>${formatProofHtml(card.conclusion_latex)}</div>` : ""}
+        ${card.common_trap ? `<div class="muted" style="margin-top:4px;"><strong>${escapeHtml(t("primer.watchOut"))}</strong>${formatProofHtml(card.common_trap)}</div>` : ""}
       `;
       detail.style.display = "block";
       renderMath(detail);
@@ -2109,7 +2873,7 @@
     function handleProblemSelectChange() {
       const nextPid = document.getElementById("problemSelect").value;
       if (currentProblemId && nextPid !== currentProblemId && hasUnsavedCaptureWork()) {
-        if (!window.confirm("当前题目有尚未提交的草稿或手写内容，切换题目将会清空，确认切换吗？")) {
+        if (!window.confirm(t("capture.confirmProblemSwitch"))) {
           document.getElementById("problemSelect").value = currentProblemId;
           return;
         }
@@ -2120,7 +2884,7 @@
     async function onStudentChanged() {
       const nextSid = getStudentId();
       if (nextSid !== lastStudentId && hasUnsavedCaptureWork()) {
-        if (!window.confirm("当前学生有尚未提交的草稿或手写内容，切换学生 ID 将清空当前草稿，确认切换吗？")) {
+        if (!window.confirm(t("capture.confirmStudentSwitch"))) {
           document.getElementById("studentId").value = lastStudentId;
           return;
         }
@@ -2147,8 +2911,8 @@
           if (completedSet.has(pid)) unitDone += 1;
         }
         document.getElementById("progressPill").textContent = coreTotal > 0
-          ? `本单元已完成 ${unitDone} / ${coreTotal} 题（总记录 ${sum.trace_count} 条）`
-          : `当前单元暂无题目（总记录 ${sum.trace_count} 条）`;
+          ? t("capture.progressUnit", { done: unitDone, total: coreTotal, traces: sum.trace_count })
+          : t("capture.progressEmpty", { traces: sum.trace_count });
       } catch (_) {}
     }
 
@@ -2162,13 +2926,25 @@
 
         const status = await fetchJsonChecked("/api/status");
         currentApiMode = status.api_mode;
-        metaSkillCategories = status.meta_skill_categories || {};
-        document.getElementById("apiModeBadge").textContent =
-          status.api_mode === "live" ? "Live API 模式" : "离线模拟模式（填 .env 可切 Live）";
+        metaSkillCategoriesByLang = status.meta_skill_categories_by_lang || {
+          en: status.meta_skill_categories || {},
+          zh: status.meta_skill_categories || {},
+        };
+
+        let storedLang = null;
+        try { storedLang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) { storedLang = null; }
+        const urlLang = URL_PARAMS.get("lang");
+        currentLang = normalizeLangClient(
+          urlLang || storedLang || status.default_lang || "en",
+          "en"
+        );
+        metaSkillCategories = metaSkillCategoriesByLang[currentLang] || status.meta_skill_categories || {};
+        applyStaticI18n();
+
         document.getElementById("offlineModeNotice").style.display =
           status.api_mode === "live" ? "none" : "block";
 
-        allUnits = await fetchJsonChecked("/api/units");
+        allUnits = await fetchJsonChecked(`/api/units?lang=${encodeURIComponent(currentLang)}`);
         const urlUnit = URL_PARAMS.get("unit");
         if (urlUnit && allUnits.some(u => u.unit_id === urlUnit)) {
           currentUnitId = urlUnit;
@@ -2196,14 +2972,11 @@
         await loadUnitData(currentUnitId);
         applyStudentViewRestrictions();
       } catch (err) {
-        showToast(`初始化失败：${err.message}`, true);
+        showToast(t("toast.initFail", { msg: err.message }), true);
       }
     }
 
-    function renderSelectedProblem() {
-      const pid = document.getElementById("problemSelect").value;
-      currentProblemId = pid;
-      const prob = allProblems.find(p => p.problem_id === pid) || null;
+    function renderProblemMetaAndToolbox(prob) {
       const box = document.getElementById("problemStatement");
       const domainPill = document.getElementById("problemDomainPill");
       const metaDetails = document.getElementById("problemMetaDetails");
@@ -2213,8 +2986,8 @@
 
       if (!prob) {
         box.innerHTML = currentUnitId === "custom_intake"
-          ? "暂无自录题，点击顶部『＋ 自由录题 / 拍题』即可添加任意数学证明题"
-          : "当前单元暂无核心证明题。";
+          ? escapeHtml(t("capture.emptyCustomStmt"))
+          : escapeHtml(t("capture.emptyUnitStmt"));
         domainPill.style.display = "none";
         metaDetails.style.display = "none";
         submitBtn.disabled = true;
@@ -2234,13 +3007,13 @@
         if (assumptions.length || goal || checks.length) {
           let metaHtml = "";
           if (assumptions.length) {
-            metaHtml += `<div><strong>已知前提（Assumptions）：</strong><ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul></div>`;
+            metaHtml += `<div><strong>${escapeHtml(t("capture.assumptionsHeading"))}</strong><ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul></div>`;
           }
           if (goal) {
-            metaHtml += `<div><strong>待证目标（Goal）：</strong>${formatProofHtml(goal)}</div>`;
+            metaHtml += `<div><strong>${escapeHtml(t("capture.goalHeading"))}</strong>${formatProofHtml(goal)}</div>`;
           }
           if (checks.length) {
-            metaHtml += `<div style="margin-top:6px;"><strong>必写前提自查（Mandatory Checks）：</strong><ul>${checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>`;
+            metaHtml += `<div style="margin-top:6px;"><strong>${escapeHtml(t("capture.checksHeading"))}</strong><ul>${checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>`;
           }
           metaBody.innerHTML = metaHtml;
           renderMath(metaBody);
@@ -2254,6 +3027,13 @@
       }
 
       renderOpenBookToolbox(prob);
+    }
+
+    function renderSelectedProblem() {
+      const pid = document.getElementById("problemSelect").value;
+      currentProblemId = pid;
+      const prob = allProblems.find(p => p.problem_id === pid) || null;
+      renderProblemMetaAndToolbox(prob);
 
       traceEvents = [];
       problemOpenedAt = Date.now();
@@ -2269,13 +3049,13 @@
       currentProbes = [];
       latestOcr = { transcription: "", crossed_out_notes: [] };
       eraserMode = false;
-      document.getElementById("eraserBtn").textContent = "切换橡皮擦";
+      document.getElementById("eraserBtn").textContent = t("capture.eraser");
       document.getElementById("draftText").value = "";
-      document.getElementById("draftPreview").textContent = "输入含 $...$ 的草稿后自动渲染公式";
+      document.getElementById("draftPreview").textContent = t("capture.previewEmpty");
       document.getElementById("photoInput").value = "";
       document.getElementById("ocrResult").textContent = "";
       document.getElementById("captureStatus").textContent = "";
-      document.getElementById("traceEventCounter").textContent = "已记录过程事件：0 条";
+      document.getElementById("traceEventCounter").textContent = t("capture.eventsCount", { count: 0 });
       document.getElementById("followupCard").style.display = "none";
       clearCanvas(false);
     }
@@ -2284,7 +3064,7 @@
       const ev = { timestamp_ms: Math.max(0, Date.now() - problemOpenedAt), kind, payload };
       if (snapshot_b64) ev.snapshot_b64 = snapshot_b64;
       traceEvents.push(ev);
-      document.getElementById("traceEventCounter").textContent = `已记录过程事件：${traceEvents.length} 条`;
+      document.getElementById("traceEventCounter").textContent = t("capture.eventsCount", { count: traceEvents.length });
     }
 
     function extractDeletedSpan(oldText, newText) {
@@ -2343,7 +3123,7 @@
         }
         lastInputTime = now;
         lastDraftValue = val;
-        preview.textContent = val.trim() ? val : "输入含 $...$ 的草稿后自动渲染公式";
+        preview.textContent = val.trim() ? val : t("capture.previewEmpty");
         renderMath(preview);
       });
     }
@@ -2461,7 +3241,7 @@
 
     function toggleEraser() {
       eraserMode = !eraserMode;
-      document.getElementById("eraserBtn").textContent = eraserMode ? "当前：橡皮擦（切回画笔）" : "切换橡皮擦";
+      document.getElementById("eraserBtn").textContent = eraserMode ? t("capture.eraserActive") : t("capture.eraser");
     }
 
     function clearCanvas(recordEvent = true) {
@@ -2478,10 +3258,10 @@
     async function runOcr(imageDataUrl) {
       const pid = document.getElementById("problemSelect").value;
       if (!pid) {
-        setStatus("ocrResult", "请先选择或录入一道题目。", true);
+        setStatus("ocrResult", t("capture.ocrNeedProblem"), true);
         return;
       }
-      setStatus("ocrResult", "正在识别手写草稿与涂改痕迹...");
+      setStatus("ocrResult", t("capture.ocrRunning"));
       try {
         const data = await fetchJsonChecked("/api/ocr-scratchpad", {
           method: "POST",
@@ -2491,10 +3271,13 @@
         latestOcr = data;
         setStatus(
           "ocrResult",
-          `识别结果：${data.transcription} | 涂改痕：${(data.crossed_out_notes || []).join(" ; ") || "无"}`
+          t("capture.ocrDone", {
+            text: data.transcription,
+            crossed: (data.crossed_out_notes || []).join(" ; ") || t("capture.ocrNone"),
+          })
         );
       } catch (err) {
-        setStatus("ocrResult", `草稿识别失败：${err.message}`, true);
+        setStatus("ocrResult", t("capture.ocrFail", { msg: err.message }), true);
       }
     }
 
@@ -2513,7 +3296,7 @@
     async function submitTrace() {
       const pid = document.getElementById("problemSelect").value;
       if (!pid) {
-        setStatus("captureStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        setStatus("captureStatus", t("capture.submitNeedProblem"), true);
         return;
       }
       if (pendingDeletedBuf.trim()) {
@@ -2543,15 +3326,15 @@
         });
         currentRecallQs = data.cued_recall_questions || [];
         currentProbes = data.micro_probes || [];
-        setStatus("captureStatus", `草稿已保存（${currentTraceId}），请花 1 分钟回答下方追问与微探针：`);
+        setStatus("captureStatus", t("capture.draftSaved", { traceId: currentTraceId }));
         await refreshProgressPill();
 
         const container = document.getElementById("followupContainer");
-        let html = "<h4>第 2 层：卡点回放追问</h4>";
+        let html = `<h4>${escapeHtml(t("capture.layer2Title"))}</h4>`;
         currentRecallQs.forEach((q, idx) => {
-          html += `<p><strong>Q${idx + 1}:</strong> ${formatProofHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="说说当时一闪而过的念头..." />`;
+          html += `<p><strong>Q${idx + 1}:</strong> ${formatProofHtml(q)}</p><input type="text" id="recall_${idx}" style="width:100%" placeholder="${escapeHtml(t("capture.layer2Placeholder"))}" />`;
         });
-        html += "<h4 style='margin-top:16px;'>第 3 层：诊断式微探针（请全部选择后再保存）</h4>";
+        html += `<h4 style='margin-top:16px;'>${escapeHtml(t("capture.layer3Title"))}</h4>`;
         currentProbes.forEach((p, idx) => {
           html += `<p><strong>${formatProofHtml(p.question)}</strong></p>`;
           p.options.forEach((opt) => {
@@ -2563,7 +3346,7 @@
         document.getElementById("followupCard").style.display = "block";
       } catch (err) {
         currentTraceId = null;
-        setStatus("captureStatus", `提交失败：${err.message}`, true);
+        setStatus("captureStatus", t("capture.submitFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
       }
@@ -2573,7 +3356,7 @@
       const missingProbes = [];
       const micro_probes = currentProbes.map((p, idx) => {
         const chosen = document.querySelector(`input[name="probe_${idx}"]:checked`);
-        if (!chosen) missingProbes.push(`第 ${idx + 1} 题`);
+        if (!chosen) missingProbes.push(t("capture.probeItem", { idx: idx + 1 }));
         return {
           probe_id: p.probe_id,
           question: p.question,
@@ -2582,7 +3365,7 @@
         };
       });
       if (missingProbes.length) {
-        setStatus("captureStatus", `请先完成全部微探针选择（未选：${missingProbes.join("、")}）。`, true);
+        setStatus("captureStatus", t("capture.probeMissing", { missing: missingProbes.join(", ") }), true);
         return;
       }
 
@@ -2601,10 +3384,10 @@
             body: JSON.stringify({ cued_recall, micro_probes })
           }
         );
-        setStatus("captureStatus", "三层采集保存完成！可切换下一题，或导出 student_bundle.zip 到 Colab。");
-        showToast("本题三层采集数据已保存！");
+        setStatus("captureStatus", t("capture.followupsSaved"));
+        showToast(t("capture.followupsToast"));
       } catch (err) {
-        setStatus("captureStatus", `保存失败：${err.message}`, true);
+        setStatus("captureStatus", t("capture.followupsFail", { msg: err.message }), true);
       }
     }
 
@@ -2612,15 +3395,15 @@
       const studentId = getStudentId();
       const btn = document.getElementById("exportBundleBtn");
       btn.disabled = true;
-      showToast(`正在打包导出 ${studentId}（${currentUnitId}）的 student_bundle.zip...`);
+      showToast(t("toast.exportRunning", { sid: studentId, uid: currentUnitId }));
       try {
         const resp = await fetch(
           `/api/students/${encodeURIComponent(studentId)}/export-bundle?unit_id=${encodeURIComponent(currentUnitId)}`,
-          { method: "POST" }
+          { method: "POST", headers: { "X-App-Lang": currentLang } }
         );
         if (!resp.ok) {
           const errData = await resp.json().catch(() => ({}));
-          throw new Error(errData.detail || `导出失败 (HTTP ${resp.status})`);
+          throw new Error(errData.detail || t("common.requestFailed", { status: resp.status }));
         }
         const blob = await resp.blob();
         const url = URL.createObjectURL(blob);
@@ -2629,9 +3412,9 @@
         a.download = `${studentId}_${currentUnitId}_student_bundle.zip`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`已下载 ${studentId}_${currentUnitId}_student_bundle.zip！`);
+        showToast(t("toast.exportDone", { sid: studentId, uid: currentUnitId }));
       } catch (err) {
-        showToast(`导出失败：${err.message}`, true);
+        showToast(t("toast.exportFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
       }
@@ -2641,24 +3424,23 @@
       const studentId = getStudentId();
       const btn = document.getElementById("dryDemoBtn");
       btn.disabled = true;
-      const origText = btn.textContent;
-      btn.textContent = "生成中...";
-      showToast(`正在为 ${studentId}（${getUnitLabel(currentUnitId)}）模拟生成教学包...`);
+      btn.textContent = t("header.generating");
+      showToast(t("toast.dryRunRunning", { sid: studentId, label: getUnitLabel(currentUnitId) }));
       try {
         const data = await fetchJsonChecked(
           `/api/students/${encodeURIComponent(studentId)}/dry-run-generate?unit_id=${encodeURIComponent(currentUnitId)}&max_problems=4`,
           { method: "POST" }
         );
-        showToast(`已为 ${studentId} 生成并导入 ${data.imported_count} 条教学项！可前往 Tab 2 抽检或 Tab 3 学习。`);
+        showToast(t("toast.dryRunDone", { sid: studentId, count: data.imported_count }));
         const active = document.querySelector(".panel.active").id;
         if (active === "tab-audit") loadAuditList();
         if (active === "tab-teach") loadTeachingItems();
         if (active === "tab-report") loadPatchbookAndAnalytics();
       } catch (err) {
-        showToast(`模拟生成失败：${err.message}`, true);
+        showToast(t("toast.dryRunFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
-        btn.textContent = origText;
+        btn.textContent = t("header.generatePatches");
       }
     }
 
@@ -2670,16 +3452,16 @@
           { method: "POST" }
         );
         await copyTextWithFallback(data.prompt);
-        setStatus("byoStatus", `已复制当前单元画像 Prompt（含 ${data.trace_count} 条采集记录），直接粘贴到 ChatGPT/Gemini 网页版即可。`);
+        setStatus("byoStatus", t("audit.byoProfileCopied", { count: data.trace_count }));
       } catch (err) {
-        setStatus("byoStatus", `复制失败：${err.message}`, true);
+        setStatus("byoStatus", t("audit.copyFail", { msg: err.message }), true);
       }
     }
 
     async function copyByoTeachingPrompt() {
       const pid = document.getElementById("byoProblemSelect").value;
       if (!pid) {
-        setStatus("byoStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        setStatus("byoStatus", t("audit.byoNeedProblem"), true);
         return;
       }
       try {
@@ -2689,9 +3471,9 @@
           body: JSON.stringify({ problem_id: pid })
         });
         await copyTextWithFallback(data.prompt);
-        setStatus("byoStatus", `已复制 ${pid} 的教学 Prompt，粘贴到 ChatGPT/Gemini 网页版后将返回的 JSON 贴回下方即可。`);
+        setStatus("byoStatus", t("audit.byoTeachingCopied", { pid }));
       } catch (err) {
-        setStatus("byoStatus", `复制失败：${err.message}`, true);
+        setStatus("byoStatus", t("audit.copyFail", { msg: err.message }), true);
       }
     }
 
@@ -2703,16 +3485,16 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ raw_json })
         });
-        setStatus("byoStatus", "学生思维画像已导入保存！");
+        setStatus("byoStatus", t("audit.byoProfileImported"));
       } catch (err) {
-        setStatus("byoStatus", `导入失败：${err.message}`, true);
+        setStatus("byoStatus", t("audit.importFail", { msg: err.message }), true);
       }
     }
 
     async function importByoTeaching() {
       const pid = document.getElementById("byoProblemSelect").value;
       if (!pid) {
-        setStatus("byoStatus", "当前单元暂无题目，请先自由录题或切换单元。", true);
+        setStatus("byoStatus", t("audit.byoNeedProblem"), true);
         return;
       }
       const raw_json = document.getElementById("byoJsonInput").value;
@@ -2722,10 +3504,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ problem_id: pid, raw_json })
         });
-        setStatus("byoStatus", `单题教学项已导入：${data.item_id}（审核状态已重置为 pending）`);
+        setStatus("byoStatus", t("audit.byoTeachingImported", { itemId: data.item_id }));
         loadAuditList();
       } catch (err) {
-        setStatus("byoStatus", `导入失败：${err.message}`, true);
+        setStatus("byoStatus", t("audit.importFail", { msg: err.message }), true);
       }
     }
 
@@ -2740,10 +3522,10 @@
           `/api/students/${encodeURIComponent(getStudentId())}/import-teaching-bundle`,
           { method: "POST", body: fd }
         );
-        setStatus("auditStatus", `导入成功：共 ${data.imported_count} 条教学项（旧审核记录已重置）`);
+        setStatus("auditStatus", t("audit.bundleImported", { count: data.imported_count }));
         loadAuditList();
       } catch (err) {
-        setStatus("auditStatus", `导入被拒：${err.message}`, true);
+        setStatus("auditStatus", t("audit.bundleRejected", { msg: err.message }), true);
       }
     }
 
@@ -2770,14 +3552,14 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        setStatus("auditStatus", `题目 ${problemId} 的参考证明已确认并更新为“人工已核验”，Tab 2/3 将实时生效！`);
-        showToast(`已核验参考证明：${problemId}`);
+        setStatus("auditStatus", t("audit.verifySaved", { pid: problemId }));
+        showToast(t("audit.verifyToast", { pid: problemId }));
         allProblems = await fetchJsonChecked(`/api/units/${encodeURIComponent(currentUnitId)}/problems`);
         renderCustomMiniPrimer();
         await loadAuditList();
       } catch (err) {
-        setStatus("auditStatus", `核验参考证明失败：${err.message}`, true);
-        showToast(`核验参考证明失败：${err.message}`, true);
+        setStatus("auditStatus", t("audit.verifyFail", { msg: err.message }), true);
+        showToast(t("audit.verifyFail", { msg: err.message }), true);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -2797,23 +3579,23 @@
       if (!canEdit) return "";
       const refId = `ref_${prefix}_${idx}`;
       const chkId = `checks_${prefix}_${idx}`;
-      const label = prefix === "var" ? "展开编辑并核验变体题参考证明" : "展开编辑并核验核心题参考证明";
+      const label = prefix === "var" ? t("audit.verifyVarBtn") : t("audit.verifyCoreBtn");
       return `
         <details class="meta-details" ${openByDefault ? "open" : ""}>
           <summary>${escapeHtml(label)}</summary>
           <div class="mini-field" style="margin-top:8px;">
-            <label for="${escapeHtml(refId)}">参考证明（LaTeX，确认前可直接修订）</label>
+            <label for="${escapeHtml(refId)}">${escapeHtml(t("audit.verifyRefLabel"))}</label>
             <textarea id="${escapeHtml(refId)}" rows="3" style="width:100%;">${escapeHtml(prob.reference_proof || "")}</textarea>
           </div>
           <div class="mini-field">
-            <label for="${escapeHtml(chkId)}">逻辑核验清单（每行一条）</label>
+            <label for="${escapeHtml(chkId)}">${escapeHtml(t("audit.verifyChecksLabel"))}</label>
             <textarea id="${escapeHtml(chkId)}" rows="2" style="width:100%;">${escapeHtml((prob.mandatory_checks || []).join("\n"))}</textarea>
           </div>
           <button type="button" class="good"
             data-problem-id="${escapeHtml(prob.problem_id)}"
             data-ref-input-id="${escapeHtml(refId)}"
             data-checks-input-id="${escapeHtml(chkId)}"
-            onclick="handleVerifyReferenceClick(this)">确认无误并标为人工已核验</button>
+            onclick="handleVerifyReferenceClick(this)">${escapeHtml(t("audit.verifyConfirmBtn"))}</button>
         </details>
       `;
     }
@@ -2825,7 +3607,7 @@
       try {
         const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/audit${query}`);
         if (!rows.length) {
-          container.innerHTML = "<div class='card muted'>暂无待抽检项。可上传 Colab 的 teaching_bundle.zip、使用右侧 BYO-Chat 导入，或点顶部“本地模拟生成教学包”。</div>";
+          container.innerHTML = `<div class='card muted'>${escapeHtml(t("audit.emptyList"))}</div>`;
           return;
         }
         container.innerHTML = rows.map((row, idx) => {
@@ -2838,17 +3620,20 @@
             if (w && !warnings.includes(w)) warnings.push(w);
           }
 
+          const scopeText = coreUnverified && varUnverified
+            ? t("audit.scopeBoth")
+            : coreUnverified ? t("audit.scopeCore") : t("audit.scopeVar");
           const warnBanner = (coreUnverified || varUnverified) ? `
             <div class="notice-banner">
-              <strong>⚠️ 参考证明待人工核验（${coreUnverified && varUnverified ? "核心题与变体题" : coreUnverified ? "核心题" : "变体题"}为 AI 双路复核自动生成）</strong>
-              ${warnings.length ? `<ul>${warnings.map(w => `<li>${formatProofHtml(w)}</li>`).join("")}</ul>` : `<div style="margin-top:4px;">请展开下方核验框检查推导严谨性后一键确认。</div>`}
+              <strong>${escapeHtml(t("audit.unverifiedBanner", { scope: scopeText }))}</strong>
+              ${warnings.length ? `<ul>${warnings.map(w => `<li>${formatProofHtml(w)}</li>`).join("")}</ul>` : `<div style="margin-top:4px;">${escapeHtml(t("audit.unverifiedHint"))}</div>`}
             </div>
           ` : "";
 
           const checks = (prob && prob.mandatory_checks) || [];
           const checksHtml = checks.length ? `
             <div class="checklist-box">
-              <strong>逻辑核验清单（mandatory_checks）：</strong>
+              <strong>${escapeHtml(t("audit.checksHeading"))}</strong>
               <ul>${checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul>
             </div>
           ` : "";
@@ -2857,10 +3642,10 @@
 
           const variantHtml = vprob ? `
             <details class="meta-details" ${varUnverified ? "open" : ""}>
-              <summary>配对变体题预览：${escapeHtml(vprob.problem_id)} · ${escapeHtml(vprob.title)} ${getReferenceStatusBadge(vprob.reference_status)}</summary>
+              <summary>${escapeHtml(t("audit.variantPreview", { pid: vprob.problem_id, title: vprob.title }))} ${getReferenceStatusBadge(vprob.reference_status)}</summary>
               <div class="math-hero" style="margin-top:8px;">${formatProofHtml(vprob.latex_statement)}</div>
-              ${(vprob.mandatory_checks || []).length ? `<div class="checklist-box"><strong>变体核验清单：</strong><ul>${vprob.mandatory_checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>` : ""}
-              <div style="margin-top:8px;"><strong>变体参考证明：</strong></div>
+              ${(vprob.mandatory_checks || []).length ? `<div class="checklist-box"><strong>${escapeHtml(t("audit.variantChecks"))}</strong><ul>${vprob.mandatory_checks.map(c => `<li>${formatProofHtml(c)}</li>`).join("")}</ul></div>` : ""}
+              <div style="margin-top:8px;"><strong>${escapeHtml(t("audit.variantRefProof"))}</strong></div>
               <div class="cot-box">${formatProofHtml(vprob.reference_proof)}</div>
               ${renderVerifyEditorHtml(vprob, "var", idx, varUnverified)}
             </details>
@@ -2874,27 +3659,27 @@
             <div class="card">
               ${warnBanner}
               <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
-                <h4 style="margin:0;">${escapeHtml(row.item.item_id)} · 抽检状态：${escapeHtml(row.decision.status)} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
+                <h4 style="margin:0;">${escapeHtml(t("audit.statusLine", { itemId: row.item.item_id, status: row.decision.status }))} ${row.item.kl_score != null ? `· KL=${escapeHtml(row.item.kl_score)}` : ""}</h4>
                 <div class="toolbar">${unitBadge}${domainBadge}${refBadge}</div>
               </div>
               <div class="math-hero">${prob ? formatProofHtml(prob.latex_statement) : escapeHtml(row.item.problem_id)}</div>
               ${checksHtml}
               ${coreVerifyHtml}
               ${variantHtml}
-              <p style="margin-top:12px;"><strong>模型生成的思维链：</strong></p>
+              <p style="margin-top:12px;"><strong>${escapeHtml(t("audit.masterCotHeading"))}</strong></p>
               <div class="cot-box">${formatProofHtml(row.item.master_cot)}</div>
               <div class="toolbar">
-                <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="抽检备注（如：严谨无伪证 / 第2步跳步）" style="flex:1;min-width:180px;" />
-                <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">通过（严谨无伪证）</button>
-                <button class="danger" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_fallacy" onclick="handleAuditClick(this)">驳回（存在伪证）</button>
-                <button class="warn" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_off_style" onclick="handleAuditClick(this)">驳回（教材化偏离）</button>
+                <input type="text" id="note_${idx}" value="${escapeHtml(row.decision.reviewer_note || "")}" placeholder="${escapeHtml(t("audit.notePlaceholder"))}" style="flex:1;min-width:180px;" />
+                <button class="good" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="approved" onclick="handleAuditClick(this)">${escapeHtml(t("audit.btnApprove"))}</button>
+                <button class="danger" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_fallacy" onclick="handleAuditClick(this)">${escapeHtml(t("audit.btnRejectFallacy"))}</button>
+                <button class="warn" data-item-id="${escapeHtml(row.item.item_id)}" data-note-idx="${idx}" data-status="rejected_off_style" onclick="handleAuditClick(this)">${escapeHtml(t("audit.btnRejectStyle"))}</button>
               </div>
             </div>
           `;
         }).join("");
         renderMath(container);
       } catch (err) {
-        setStatus("auditStatus", `加载抽检列表失败：${err.message}`, true);
+        setStatus("auditStatus", t("audit.loadFail", { msg: err.message }), true);
       }
     }
 
@@ -2913,7 +3698,7 @@
         );
         loadAuditList();
       } catch (err) {
-        setStatus("auditStatus", `保存抽检状态失败：${err.message}`, true);
+        setStatus("auditStatus", t("audit.saveFail", { msg: err.message }), true);
       }
     }
 
@@ -2927,20 +3712,22 @@
         const rows = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/teaching-items${query}`);
         if (!rows.length) {
           sel.innerHTML = "";
-          box.innerHTML = "<div class='card muted'>尚无教学项，请先完成采集与导入教学包。</div>";
+          box.innerHTML = `<div class='card muted'>${escapeHtml(t("teach.emptyItems"))}</div>`;
           return;
         }
         sel.innerHTML = rows
           .map(r => {
             const scope = `[${r.unit_id || DEFAULT_UNIT_ID}${r.domain ? ` / ${r.domain}` : ""}]`;
-            const auditTag = r.audit_status === "approved" ? " [已审通过]" : r.audit_status === "rejected_fallacy" ? " [已拦截伪证]" : " [待抽检]";
-            const unvTag = r.reference_status === "ai_generated_unverified" ? " [参考待核验]" : "";
-            return `<option value="${escapeHtml(r.item_id)}">${escapeHtml(scope)} ${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}${auditTag}${unvTag}</option>`;
+            const auditTag = r.audit_status === "approved"
+              ? t("teach.tagApproved")
+              : r.audit_status === "rejected_fallacy" ? t("teach.tagFallacy") : t("teach.tagPending");
+            const unvTag = r.reference_status === "ai_generated_unverified" ? t("teach.tagUnverified") : "";
+            return `<option value="${escapeHtml(r.item_id)}">${escapeHtml(scope)} ${escapeHtml(r.item_id)} · ${escapeHtml(r.problem_title)}${escapeHtml(auditTag)}${escapeHtml(unvTag)}</option>`;
           })
           .join("");
         loadTeachingView();
       } catch (err) {
-        box.innerHTML = `<div class='card error-line'>加载教学列表失败：${escapeHtml(err.message)}</div>`;
+        box.innerHTML = `<div class='card error-line'>${escapeHtml(t("teach.loadListFail", { msg: err.message }))}</div>`;
       }
     }
 
@@ -2965,13 +3752,13 @@
         const warnings = data.critic_warnings || [];
         const softWarningBanner = isUnverifiedRef ? `
           <div class="notice-banner" id="unverifiedRefBanner">
-            <strong>⚠️ 本题参考证明由 AI 双路复核自动生成，尚未经人工核验，学习时请仔细核对每一步推导</strong>
+            <strong>${escapeHtml(t("teach.unverifiedBanner"))}</strong>
             ${warnings.length ? `<ul>${warnings.map(w => `<li>${formatProofHtml(w)}</li>`).join("")}</ul>` : ""}
           </div>
         ` : "";
 
         const auditBanner = data.audit_status === "pending"
-          ? `<div class="notice-banner">提示：本题项尚未完成主导者人工抽检（当前状态：待抽检）。正式实验前建议先在 Tab 2 核查零伪证。</div>`
+          ? `<div class="notice-banner">${escapeHtml(t("teach.pendingAuditBanner"))}</div>`
           : "";
 
         const probBadges = `
@@ -2987,34 +3774,34 @@
         const goal = (data.problem && data.problem.goal) || "";
         const metaBlock = (assumptions.length || goal) ? `
           <details class="meta-details">
-            <summary>已知前提与待证目标</summary>
+            <summary>${escapeHtml(t("capture.metaSummary"))}</summary>
             ${assumptions.length ? `<ul>${assumptions.map(a => `<li>${formatProofHtml(a)}</li>`).join("")}</ul>` : ""}
-            ${goal ? `<div><strong>待证目标：</strong>${formatProofHtml(goal)}</div>` : ""}
+            ${goal ? `<div><strong>${escapeHtml(t("capture.goalHeading"))}</strong>${formatProofHtml(goal)}</div>` : ""}
           </details>
         ` : "";
 
         const variantCard = data.variant_problem ? `
           <div class="card">
             <div class="toolbar" style="justify-content:space-between;">
-              <h3 style="margin:0;">变体练手</h3>
-              ${IS_STUDENT_VIEW ? "" : `<button type="button" class="secondary" data-similar-id="${escapeHtml(data.problem ? data.problem.problem_id : data.variant_problem.problem_id)}" onclick="generateSimilarProblem(this.dataset.similarId)">举一反三 · 再来一道</button>`}
+              <h3 style="margin:0;">${escapeHtml(t("teach.variantTitle"))}</h3>
+              ${IS_STUDENT_VIEW ? "" : `<button type="button" class="secondary" data-similar-id="${escapeHtml(data.problem ? data.problem.problem_id : data.variant_problem.problem_id)}" onclick="generateSimilarProblem(this.dataset.similarId)">${escapeHtml(t("teach.similarMore"))}</button>`}
             </div>
             <div class="math-hero">${formatProofHtml(data.variant_problem.latex_statement)}</div>
-            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:10px;" placeholder="写出完整证明（记得写清定理前提）..."></textarea>
+            <textarea id="variantProofInput" rows="5" style="width:100%;margin-top:10px;" placeholder="${escapeHtml(t("teach.variantPlaceholder"))}"></textarea>
             <div class="toolbar" style="margin-top:10px;">
-              <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">提交检查</button>
+              <button id="variantSubmitBtn" class="good" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitVariantProof(this)">${escapeHtml(t("teach.submitCheck"))}</button>
             </div>
             <div id="variantFeedback" class="status-line"></div>
           </div>
           <div class="card">
-            <h3>体验反馈</h3>
+            <h3>${escapeHtml(t("teach.ratingTitle"))}</h3>
             <div class="toolbar">
-              <label>贴合思路：</label>
+              <label>${escapeHtml(t("teach.rateFeels"))}</label>
               <select id="rateFeels"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
-              <label>清晰度：</label>
+              <label>${escapeHtml(t("teach.rateClarity"))}</label>
               <select id="rateClarity"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
-              <input type="text" id="rateComment" placeholder="一句感受（选填）" style="flex:1;min-width:140px;" />
-              <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">保存</button>
+              <input type="text" id="rateComment" placeholder="${escapeHtml(t("teach.rateCommentPlaceholder"))}" style="flex:1;min-width:140px;" />
+              <button class="secondary" data-item-id="${escapeHtml(itemId)}" data-mode="${escapeHtml(mode)}" onclick="submitRating(this)">${escapeHtml(t("common.save"))}</button>
             </div>
             <div id="ratingFeedback" class="status-line"></div>
           </div>
@@ -3025,7 +3812,7 @@
             ${softWarningBanner}
             ${auditBanner}
             <div class="card">
-              <h3>对照组视图（标准参考证明）</h3>
+              <h3>${escapeHtml(t("teach.controlTitle"))}</h3>
               ${probHtml}
               ${metaBlock}
               <p style="margin-top:14px;">${formatProofHtml(data.reference_proof)}</p>
@@ -3038,10 +3825,10 @@
 
         const diffHtml = (data.thinking_diff || []).map(step => `
           <div class="diff-step ${escapeHtml(step.kind)}">
-            <strong>[${step.kind === "keep" ? "保留你的直觉 ✓" : step.kind === "minimal_edit" ? "最小关键改动 ★" : "顺延收尾"}]</strong>
-            <div><span class="muted">原思路：</span>${formatProofHtml(step.student_segment)}</div>
-            <div><strong>新思路：</strong>${formatProofHtml(step.master_segment)}</div>
-            <div class="muted">原因：${formatProofHtml(step.rationale)}</div>
+            <strong>[${escapeHtml(step.kind === "keep" ? t("teach.stepKeep") : step.kind === "minimal_edit" ? t("teach.stepEdit") : t("teach.stepCont"))}]</strong>
+            <div><span class="muted">${escapeHtml(t("teach.oldThought"))}</span>${formatProofHtml(step.student_segment)}</div>
+            <div><strong>${escapeHtml(t("teach.newThought"))}</strong>${formatProofHtml(step.master_segment)}</div>
+            <div class="muted">${escapeHtml(t("teach.reason"))}${formatProofHtml(step.rationale)}</div>
           </div>
         `).join("");
 
@@ -3051,36 +3838,36 @@
           ${softWarningBanner}
           ${auditBanner}
           <div class="card">
-            <h3>原题与思维 Diff（仅高亮 1–2 处最小改动）</h3>
+            <h3>${escapeHtml(t("teach.diffTitle"))}</h3>
             ${probHtml}
             ${metaBlock}
             <div style="margin-top:14px;">${diffHtml}</div>
             <div class="patch-card">
               <div class="toolbar" style="justify-content:space-between;margin-bottom:4px;">
-                <strong>If-Then 思维补丁（${escapeHtml(p.patch_id)}）</strong>
+                <strong>${escapeHtml(t("teach.patchTitle", { id: p.patch_id }))}</strong>
                 ${skillLabel ? `<span class="pill skill">${escapeHtml(skillLabel)}</span>` : ""}
               </div>
-              <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
-              <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
-              <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
+              <div><strong>${escapeHtml(t("teach.triggerWhen"))}</strong>${formatProofHtml(p.trigger_when)}</div>
+              <div><strong>${escapeHtml(t("teach.avoidHabit"))}</strong>${formatProofHtml(p.avoid_habit)}</div>
+              <div><strong>${escapeHtml(t("teach.doInstead"))}</strong>${formatProofHtml(p.do_instead)}</div>
             </div>
           </div>
           <div class="grid-2">
             <div class="card">
-              <h3>左栏：按你的习惯怎么想通</h3>
+              <h3>${escapeHtml(t("teach.leftColTitle"))}</h3>
               <ul>${(data.think_column || []).map(x => `<li>${formatProofHtml(x)}</li>`).join("")}</ul>
             </div>
             <div class="card">
-              <h3>右栏：作业/考试规范证明步骤</h3>
+              <h3>${escapeHtml(t("teach.rightColTitle"))}</h3>
               <ul>${(data.formal_column || []).map(x => `<li>${formatProofHtml(x)}</li>`).join("")}</ul>
             </div>
           </div>
           <div class="card">
-            <h3>防假懂遮罩回填</h3>
+            <h3>${escapeHtml(t("teach.clozeTitle"))}</h3>
             <p>${formatProofHtml(data.cloze_prompt)}</p>
             <div class="toolbar">
-              <input type="text" id="clozeFill" style="flex:1;min-width:180px;" placeholder="用你自己的话补全刚才那一步关键转折..." />
-              <button data-item-id="${escapeHtml(itemId)}" onclick="checkCloze(this)">提交检查</button>
+              <input type="text" id="clozeFill" style="flex:1;min-width:180px;" placeholder="${escapeHtml(t("teach.clozePlaceholder"))}" />
+              <button data-item-id="${escapeHtml(itemId)}" onclick="checkCloze(this)">${escapeHtml(t("teach.submitCheck"))}</button>
             </div>
             <div id="clozeFeedback" class="status-line"></div>
           </div>
@@ -3109,12 +3896,12 @@
         fbEl.className = data.is_correct ? "status-line" : "error-line";
         let html = formatProofHtml(data.feedback);
         if (!data.is_correct && data.patch_hint) {
-          html += ` 【补丁提醒：${formatProofHtml(data.patch_hint.do_instead)}】`;
+          html += t("teach.patchReminder", { hint: formatProofHtml(data.patch_hint.do_instead) });
         }
         fbEl.innerHTML = html;
         renderMath(fbEl);
       } catch (err) {
-        setStatus("clozeFeedback", `回填检查失败：${err.message}`, true);
+        setStatus("clozeFeedback", t("teach.clozeFail", { msg: err.message }), true);
       } finally {
         btn.disabled = false;
       }
@@ -3142,21 +3929,21 @@
         );
         const fbEl = document.getElementById("variantFeedback");
         fbEl.className = data.is_rigorous ? "status-line" : "error-line";
-        let html = `${formatProofHtml(data.feedback)}（本次耗时 ${elapsedSec}s）`;
+        let html = `${formatProofHtml(data.feedback)}${escapeHtml(t("teach.elapsed", { sec: elapsedSec }))}`;
         if (!data.is_rigorous && data.patch_hint) {
           variantUsedPatchHint = true;
-          html += ` 【补丁提示：${formatProofHtml(data.patch_hint.do_instead)}】`;
+          html += t("teach.patchReminder", { hint: formatProofHtml(data.patch_hint.do_instead) });
         }
         fbEl.innerHTML = html;
         renderMath(fbEl);
         variantStartTime = Date.now();
         if (data.is_rigorous) {
-          btn.textContent = "已严谨通过 ✓";
+          btn.textContent = t("teach.variantPassed");
         } else {
           btn.disabled = false;
         }
       } catch (err) {
-        setStatus("variantFeedback", `变体检查失败：${err.message}`, true);
+        setStatus("variantFeedback", t("teach.variantFail", { msg: err.message }), true);
         btn.disabled = false;
       }
     }
@@ -3178,9 +3965,9 @@
             })
           }
         );
-        setStatus("ratingFeedback", "主观贴合度评分已保存，将自动计入实验报表！");
+        setStatus("ratingFeedback", t("teach.ratingSaved"));
       } catch (err) {
-        setStatus("ratingFeedback", `保存评分失败：${err.message}`, true);
+        setStatus("ratingFeedback", t("teach.ratingFail", { msg: err.message }), true);
       }
     }
 
@@ -3195,17 +3982,19 @@
       const params = new URLSearchParams();
       if (unitFilter && unitFilter !== "all") params.set("unit_id", unitFilter);
       if (skillFilter && skillFilter !== "all") params.set("skill_category", skillFilter);
-      const qs = params.toString() ? `?${params.toString()}` : "";
+      params.set("lang", currentLang);
+      const qs = `?${params.toString()}`;
       try {
         const patches = await fetchJsonChecked(`/api/students/${encodeURIComponent(getStudentId())}/patchbook${qs}`);
         if (!patches.length) {
-          pbBox.innerHTML = "<p class='muted'>当前筛选条件下尚无沉淀的思维补丁。</p>";
+          pbBox.innerHTML = `<p class='muted'>${escapeHtml(t("report.emptyPatches"))}</p>`;
           return;
         }
         pbBox.innerHTML = patches.map(p => {
-          const skillBadge = p.skill_label || getSkillLabel(p.skill_category) || "通用证明策略与直觉";
+          const skillBadge = p.skill_label || getSkillLabel(p.skill_category) || t("report.defaultSkill");
           const unitIds = (p.unit_ids || []).join(", ");
           const probIds = (p.problem_ids || []).join(", ");
+          const unitPart = unitIds ? `${t("report.patchUnitPrefix")}${unitIds}` : "";
           return `
             <div class="patch-card">
               <div class="toolbar" style="justify-content:space-between;gap:6px;margin-bottom:4px;">
@@ -3213,17 +4002,17 @@
                   <strong>${escapeHtml(p.patch_id)}</strong>
                   <span class="pill skill">${escapeHtml(skillBadge)}</span>
                 </div>
-                <span class="pill">触发 ${escapeHtml(p.count)} 次${unitIds ? ` · 单元：${escapeHtml(unitIds)}` : ""} · 关联题：${escapeHtml(probIds)}</span>
+                <span class="pill">${escapeHtml(t("report.patchMeta", { count: p.count, units: unitPart, probs: probIds }))}</span>
               </div>
-              <div><strong>当遇到：</strong>${formatProofHtml(p.trigger_when)}</div>
-              <div><strong>别急着：</strong>${formatProofHtml(p.avoid_habit)}</div>
-              <div><strong>改为：</strong>${formatProofHtml(p.do_instead)}</div>
+              <div><strong>${escapeHtml(t("teach.triggerWhen"))}</strong>${formatProofHtml(p.trigger_when)}</div>
+              <div><strong>${escapeHtml(t("teach.avoidHabit"))}</strong>${formatProofHtml(p.avoid_habit)}</div>
+              <div><strong>${escapeHtml(t("teach.doInstead"))}</strong>${formatProofHtml(p.do_instead)}</div>
             </div>
           `;
         }).join("");
         renderMath(pbBox);
       } catch (err) {
-        pbBox.innerHTML = `<div class="error-line">加载补丁本失败：${escapeHtml(err.message)}</div>`;
+        pbBox.innerHTML = `<div class="error-line">${escapeHtml(t("report.patchLoadFail", { msg: err.message }))}</div>`;
       }
     }
 
@@ -3232,41 +4021,44 @@
       const anBox = document.getElementById("analyticsContainer");
       const unitFilter = document.getElementById("analyticsUnitFilter").value || "all";
       const qs = unitFilter !== "all" ? `?unit_id=${encodeURIComponent(unitFilter)}` : "";
+      const mdQs = unitFilter !== "all"
+        ? `?unit_id=${encodeURIComponent(unitFilter)}&lang=${encodeURIComponent(currentLang)}`
+        : `?lang=${encodeURIComponent(currentLang)}`;
       document.getElementById("exportCsvLink").href = `/api/analytics/export.csv${qs}`;
-      document.getElementById("exportMdLink").href = `/api/analytics/export.md${qs}`;
+      document.getElementById("exportMdLink").href = `/api/analytics/export.md${mdQs}`;
       try {
         const m = await fetchJsonChecked(`/api/analytics/metrics${qs}`);
-        const t = m.transfer.treatment;
-        const c = m.transfer.control;
-        const scopeLabel = unitFilter === "all" ? "全部单元汇总" : getUnitLabel(unitFilter);
+        const tGroup = m.transfer.treatment;
+        const cGroup = m.transfer.control;
+        const scopeLabel = unitFilter === "all" ? t("common.allUnitsSummary") : getUnitLabel(unitFilter);
         anBox.innerHTML = `
-          <div class="muted" style="margin-bottom:10px;">统计范围：<strong>${escapeHtml(scopeLabel)}</strong></div>
+          <div class="muted" style="margin-bottom:10px;">${escapeHtml(t("report.scopeLabel"))}<strong>${escapeHtml(scopeLabel)}</strong></div>
           <div class="grid-4">
             <div class="metric-tile">
-              <div class="metric-label">实验组变体通过率（首交 / 最终）</div>
-              <div class="metric-value">${fmtPct(t.first_attempt_pass_rate)} / ${fmtPct(t.eventual_pass_rate)}</div>
-              <div class="muted">${t.pass_count}/${t.unique_item_count} 题 · 均尝试 ${fmtNum(t.avg_attempts)} 次</div>
+              <div class="metric-label">${escapeHtml(t("report.treatRate"))}</div>
+              <div class="metric-value">${fmtPct(tGroup.first_attempt_pass_rate)} / ${fmtPct(tGroup.eventual_pass_rate)}</div>
+              <div class="muted">${escapeHtml(t("report.passSub", { pass: tGroup.pass_count, total: tGroup.unique_item_count, avg: fmtNum(tGroup.avg_attempts) }))}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-label">对照组变体通过率（首交 / 最终）</div>
-              <div class="metric-value">${fmtPct(c.first_attempt_pass_rate)} / ${fmtPct(c.eventual_pass_rate)}</div>
-              <div class="muted">${c.pass_count}/${c.unique_item_count} 题 · 均尝试 ${fmtNum(c.avg_attempts)} 次</div>
+              <div class="metric-label">${escapeHtml(t("report.ctrlRate"))}</div>
+              <div class="metric-value">${fmtPct(cGroup.first_attempt_pass_rate)} / ${fmtPct(cGroup.eventual_pass_rate)}</div>
+              <div class="muted">${escapeHtml(t("report.passSub", { pass: cGroup.pass_count, total: cGroup.unique_item_count, avg: fmtNum(cGroup.avg_attempts) }))}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-label">净提升（首交 Lift / 最终 Lift）</div>
+              <div class="metric-label">${escapeHtml(t("report.liftLabel"))}</div>
               <div class="metric-value">${fmtPct(m.transfer.first_attempt_lift)} / ${fmtPct(m.transfer.transfer_lift)}</div>
-              <div class="muted">平均 KL=${fmtNum(m.alignment.mean_kl_score)}</div>
+              <div class="muted">${escapeHtml(t("report.meanKl", { kl: fmtNum(m.alignment.mean_kl_score) }))}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-label">人工抽检零伪证率</div>
+              <div class="metric-label">${escapeHtml(t("report.zeroFallacy"))}</div>
               <div class="metric-value">${fmtPct(m.audit.zero_fallacy_rate)}</div>
-              <div class="muted">已审 ${m.audit.total_reviewed} 题</div>
+              <div class="muted">${escapeHtml(t("report.reviewedCount", { count: m.audit.total_reviewed }))}</div>
             </div>
           </div>
-          <h4 style="margin-top:18px;">分学生实验进度明细（共 ${m.total_students} 人）</h4>
+          <h4 style="margin-top:18px;">${escapeHtml(t("report.perStudentTitle", { count: m.total_students }))}</h4>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>学生 ID</th><th>分组</th><th>采集题数</th><th>教学项数</th><th>实验组变体通过</th><th>对照组变体通过</th><th>主观评分数</th></tr></thead>
+              <thead><tr><th>${escapeHtml(t("report.thStudent"))}</th><th>${escapeHtml(t("report.thGroup"))}</th><th>${escapeHtml(t("report.thTraces"))}</th><th>${escapeHtml(t("report.thItems"))}</th><th>${escapeHtml(t("report.thTreatPass"))}</th><th>${escapeHtml(t("report.thCtrlPass"))}</th><th>${escapeHtml(t("report.thRatings"))}</th></tr></thead>
               <tbody>
                 ${(m.per_student || []).map(r => `
                   <tr>
@@ -3278,13 +4070,13 @@
                     <td>${escapeHtml(r.control_pass)}</td>
                     <td>${escapeHtml(r.rating_count)}</td>
                   </tr>
-                `).join("") || "<tr><td colspan='7' class='muted'>暂无学生数据</td></tr>"}
+                `).join("") || `<tr><td colspan='7' class='muted'>${escapeHtml(t("report.noStudents"))}</td></tr>`}
               </tbody>
             </table>
           </div>
         `;
       } catch (err) {
-        anBox.innerHTML = `<div class="error-line">加载实验报表失败：${escapeHtml(err.message)}</div>`;
+        anBox.innerHTML = `<div class="error-line">${escapeHtml(t("report.analyticsLoadFail", { msg: err.message }))}</div>`;
       }
     }
 
