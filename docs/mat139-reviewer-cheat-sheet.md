@@ -1,3 +1,7 @@
+<p align="right">
+  <a href="mat139-reviewer-cheat-sheet.en.md">English</a> | <strong>简体中文</strong>
+</p>
+
 # UTM MAT137H5 / MAT139H5 微积分证明——主导者速通与人工抽检防伪证手册
 
 > 本手册专为 Proof Studio 主导者与审校者设计：覆盖 **MAT139H5（积分与无穷级数，主战区）** 与 **MAT137H5（极限、连续性与微分中值体系）** 全部 7 大内置证明单元（96 题），帮助你在抽检页（Tab 2）里一眼揪出学生或 AI 模型的隐蔽伪证与教材化偏离。

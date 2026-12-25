@@ -1,4 +1,4 @@
-# One-click Windows launcher for UTM MAT139H5 Proof Distillation Pilot
+﻿# One-click Windows launcher for UTM MAT137 / MAT139 Proof Studio (EN / 中文)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
@@ -16,7 +16,19 @@ if (-not (Test-Path ".env")) {
     Write-Host "Created .env from .env.example (Offline Mock Mode; edit .env to add your Gemini/OpenAI API key)." -ForegroundColor Yellow
 }
 
-Write-Host "Starting UTM MAT139H5 Proof Distillation Studio at $Url ..." -ForegroundColor Green
+$DefaultLang = "en"
+if (Test-Path ".env") {
+    $langLine = Get-Content ".env" | Where-Object { $_ -match "^\s*DEFAULT_LANG\s*=" } | Select-Object -First 1
+    if ($langLine -and $langLine -match "zh") {
+        $DefaultLang = "zh"
+    }
+}
+
+if ($DefaultLang -eq "zh") {
+    Write-Host "正在启动 UTM MAT137 / MAT139 · Proof Studio ($Url · 默认中文，可在顶栏切换 EN / 中文)..." -ForegroundColor Green
+} else {
+    Write-Host "Starting UTM MAT137 / MAT139 · Proof Studio at $Url (default EN; live EN / 中文 switcher in top bar)..." -ForegroundColor Green
+}
 
 # Wait for /api/status readiness in background before opening browser (avoids connection refused flash)
 Start-Job -ScriptBlock {

@@ -324,3 +324,23 @@ def test_frontend_index_html_bilingual_contract_and_zero_hardcoded_cjk():
         if _CJK_RE.search(l) and not (zh_start <= i <= zh_end) and 'id="langBtnZh"' not in l and 'const sep = currentLang === "zh"' not in l
     ]
     assert not stray, f"Found hardcoded CJK outside I18N.zh: {stray}"
+
+
+def test_bilingual_docs_exist_cross_link_and_english_docs_clean():
+    root = Path(__file__).resolve().parents[1]
+    readme_en = (root / "README.md").read_text(encoding="utf-8")
+    readme_zh = (root / "README.zh-CN.md").read_text(encoding="utf-8")
+    cheat_en = (root / "docs" / "mat139-reviewer-cheat-sheet.en.md").read_text(encoding="utf-8")
+    cheat_zh = (root / "docs" / "mat139-reviewer-cheat-sheet.md").read_text(encoding="utf-8")
+
+    assert "README.zh-CN.md" in readme_en
+    assert "README.md" in readme_zh
+    assert "docs/mat139-reviewer-cheat-sheet.en.md" in readme_en
+    assert "docs/mat139-reviewer-cheat-sheet.md" in readme_zh
+    assert "mat139-reviewer-cheat-sheet.md" in cheat_en
+    assert "mat139-reviewer-cheat-sheet.en.md" in cheat_zh
+
+    # English docs should have zero stray Chinese outside explicit language-switcher labels
+    for label, content in (("README.md", readme_en), ("cheat_en", cheat_en)):
+        stripped = content.replace("简体中文", "").replace("中文", "")
+        _assert_no_cjk(stripped, label)
